@@ -6,3 +6,6 @@ test-results/
 .env*
 !.env.example
 .DS_Store
+
+.deploy/
+__pycache__/

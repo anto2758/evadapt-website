@@ -46,3 +46,23 @@ To deploy later, upload the **contents** of `out/` to cPanel's `public_html`. Ke
 Fonts are self-hosted Inter Tight and IBM Plex Mono; their licenses are included in `public/font-licenses/`. IBM Plex Mono is the web substitute for Paper's mono labels. No tracking or external font services are used.
 
 The current product name is Evadapt. The repository folder and historical Paper design exports retain the earlier BatchWise name. The wireframe illustration uses slightly softened orange (`#EF5B2A`); smaller brand accents retain the original orange.
+
+### Repeatable deployment from this Mac
+
+Save the existing cPanel password once in macOS Keychain (enter it in Terminal, never in source or chat):
+
+    npm run deploy:setup
+
+Then publish with:
+
+    npm run deploy
+
+This runs typecheck, tests and the production build before uploading over explicit FTPS with certificate validation and encrypted data connections. The password is read from Keychain in memory; it is never placed in command arguments, files or logs. macOS may ask to unlock Keychain or approve access. Run setup again after changing the hosting password.
+
+Unchanged live files are verified and skipped. Changed files are backed up in ignored `.deploy/backups/`, transferred under a temporary name, then renamed into place. Dependencies are published before HTML. Interrupted transfers reconnect up to three times; rerunning the command resumes by skipping matching files. `.htaccess` is preserved and remote files are not deleted. Each published file is checked against its HTTPS content, with a summary in `.deploy/latest.json`.
+
+To check an existing deployment without reading credentials or uploading:
+
+    npm run deploy:verify
+
+This is a macOS Keychain workflow; another machine needs its own credential setup. File replacements are atomic individually, not an atomic switch of the entire website.

@@ -16,6 +16,7 @@ This repository is the public website preview, separate from BatchWise ML Lab.
 - The canonical illustration is public/bioreactor.svg, exported from the current Paper homepage. Reuse it on Home and Approach; do not restore older raster renders.
 - Use Next.js static export with trailing slashes for cPanel. Do not add server-only features without reviewing the hosting implications.
 - The contact form is a local-only preview. Never claim delivery or add email/analytics/storage requests without owner authorization and a configured destination. Never put secrets in public assets or source.
+- For owner-authorized publication from this Mac, use npm run deploy. It reads the existing hosting password from macOS Keychain, retries interrupted FTPS transfers and verifies live files. The owner runs npm run deploy:setup once; never place a password in source, command arguments, logs or chat.
 - Verify npm run typecheck, npm test, npm run build. For interactive/responsive changes, run npm run test:browser against the built local preview. Browser tests use an isolated headless profile.
 - Keep shared styles/components small, accessible and consistent with Paper. Preserve unrelated edits. Do not deploy, buy hosting or publish source as part of local preview work.
 
