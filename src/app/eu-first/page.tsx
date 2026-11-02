@@ -1,0 +1,33 @@
+import type { Metadata } from 'next';
+import publicCopy from '@/content/public-pages.json';
+import styles from './eu-first.module.css';
+
+export const metadata: Metadata = {
+  title: 'EU first',
+  description: 'Evadapt’s European-first mission: advancing tech sovereignty through research, practical technology choices and customer control.',
+};
+const copy = publicCopy.euFirst;
+
+export default function EuFirstPage() {
+  return <>
+    <header className="container pageHero">
+      <p className="eyebrow">{copy.eyebrow}</p>
+      <h1 className={styles.headline}>{copy.title}</h1>
+      <p className="lead muted">{copy.lead}</p>
+    </header>
+    <div className="container">
+      {copy.sections.map((section, index) => <section className={styles.principle} key={section.title} aria-labelledby={`eu-principle-${index}`}>
+        <span className="eyebrow muted" aria-hidden="true">0{index + 1}</span>
+        <h2 id={`eu-principle-${index}`}>{section.title}</h2>
+        <div>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
+      </section>)}
+    </div>
+    <section className={`container section ${styles.closing}`} aria-labelledby="eu-invitation">
+      <h2 id="eu-invitation">{copy.closingTitle}</h2>
+      <div><p className="muted">{copy.closingText}</p><div className={styles.links}>
+        <a className="textLink" href="/build-with-us/">{copy.primaryCta} <span aria-hidden="true">↗</span></a>
+        <a className="textLink" href="/research/">{copy.secondaryCta} <span aria-hidden="true">↗</span></a>
+      </div></div>
+    </section>
+  </>;
+}

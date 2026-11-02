@@ -4,9 +4,9 @@
 .rule { width: 64px; height: 4px; background: #f4511e; }
 .articleContainer { padding-bottom: 64px; }
 .prose { max-width: 864px; margin-inline: auto; }
-.prose > p { color: #555; font-size: 19px; line-height: 28px; }
+.prose > p { color: var(--muted); font-size: 19px; line-height: 28px; }
 .prose > p + p { margin-top: 24px; }
-.collaboration { border-top: 1px solid #dcdcdc; padding-top: 48px; }
+.collaboration { border-top: 1px solid var(--line); padding-top: 48px; }
 .collaboration p { margin-top: 20px; }
 .collaboration a { display: inline-block; margin-top: 20px; }
 

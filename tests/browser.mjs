@@ -4,19 +4,22 @@ import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
-const routes = ['/', '/approach/', '/research/', '/progress/', '/progress/why-simulation/', '/build-with-us/', '/privacy/'];
+const routes = ['/', '/approach/', '/research/', '/progress/', '/progress/why-simulation/', '/build-with-us/', '/privacy/', '/eu-first/'];
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
 const results = [];
 await mkdir('test-results', { recursive: true });
 try {
+  for (const colorScheme of ['light', 'dark']) {
   for (const width of [1440, 768, 390, 320]) {
-    const context = await browser.newContext({ viewport: { width, height: 1000 } });
+    const context = await browser.newContext({ colorScheme, viewport: { width, height: 1000 } });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push({ route: page.url(), message: error.message }));
     for (const route of routes) {
       const response = await page.goto(base + route);
       assert.equal(response.status(), 200, route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+      await expect(page.getByRole('combobox', { name: 'Colour theme' })).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
@@ -26,11 +29,11 @@ try {
       }
       if ([1440, 390].includes(width)) {
         const name = route === '/' ? 'home' : route.replaceAll('/', '-').replace(/^-|-$/g, '');
-        await page.screenshot({ path: `test-results/${name}-${width}.png`, fullPage: true });
+        await page.screenshot({ path: `test-results/${name}-${colorScheme}-${width}.png`, fullPage: true });
         const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target) })), [], `Accessibility ${width}: ${route}`);
       }
-      results.push({ route, width, status: 'pass' });
+      results.push({ route, width, colorScheme, status: 'pass' });
     }
     assert.deepEqual(errors, [], `Client errors at ${width}`);
     if (width === 390) {
@@ -54,6 +57,8 @@ try {
       results.push({ check: 'Mobile menu open, Escape/focus, navigate', status: 'pass' });
     }
     await context.close();
+    console.log(`Responsive pages passed: ${colorScheme}, ${width}px`);
+  }
   }
 
   const page = await browser.newPage();
@@ -81,7 +86,8 @@ try {
   await page.getByRole('button', { name: 'Edit message' }).click();
   await expect(page.getByLabel('Email address')).toHaveValue('alex@example.com');
   assert.deepEqual(requests, [], 'Contact preview must make no network requests');
-  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0, 'No draft storage');
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(key => key !== 'evadapt-theme')), [], 'Only the display preference may be stored');
+  assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'No draft session storage');
   results.push({ check: 'Exact introduction, current SVG, contact errors, preserved draft, confirmation, no transmission/storage', status: 'pass' });
 
   for (const route of routes) assert.equal((await page.request.get(base + route)).status(), 200);

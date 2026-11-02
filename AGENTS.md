@@ -21,3 +21,5 @@ This repository is the public website preview, separate from BatchWise ML Lab.
 - Keep shared styles/components small, accessible and consistent with Paper. Preserve unrelated edits. Do not deploy, buy hosting or publish source as part of local preview work.
 
 The current public product name is Evadapt. The repository folder and historical Paper exports retain the earlier BatchWise name. Use Evadapt in all visitor-facing content. The illustration uses slightly softened orange #EF5B2A; brand controls retain the original accent.
+
+- Themes: preserve the System/Light/Dark selector, system default and preference key evadapt-theme. Use semantic colour tokens; keep text on orange dark in both themes. Include /eu-first/ in route/theme checks. Contact drafts must never enter preference storage.

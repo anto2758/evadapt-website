@@ -7,7 +7,7 @@
 }
 
 .introduction {
-  border-top: 1px solid #dcdcdc;
+  border-top: 1px solid var(--line);
   padding-top: 40px;
   padding-bottom: 64px;
 }
@@ -25,20 +25,20 @@
   display: flex;
   align-items: baseline;
   gap: 32px;
-  border-top: 1px solid #dcdcdc;
+  border-top: 1px solid var(--line);
   padding: 24px 0;
 }
 .number {
   width: 48px;
   flex-shrink: 0;
-  color: #555;
+  color: var(--muted);
   font-family: var(--font-mono), monospace;
   font-size: 12px;
   line-height: 18px;
 }
 .questionCopy { max-width: 800px; }
 .questionCopy h3 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; line-height: 34px; }
-.questionCopy p { margin-top: 14px; color: #555; font-size: 19px; line-height: 28px; }
+.questionCopy p { margin-top: 14px; color: var(--muted); font-size: 19px; line-height: 28px; }
 .orange { background: #f4511e; color: #202020; }
 .environment { padding-top: 48px; padding-bottom: 48px; }
 .environmentCopy { max-width: 700px; }

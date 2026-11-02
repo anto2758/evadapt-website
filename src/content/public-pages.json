@@ -82,8 +82,7 @@
     "updateLabel": "Development note",
     "updateTitle": "Why we start in a simulated process",
     "updateSummary": "The synthetic bioreactor environment is in use for development. Here is why it gives Evadapt a concrete starting point, and how it fits into the path towards industry collaboration.",
-    "updateLink": "Read update",
-    "note": "This page shares selected milestones and current activities. Research findings and technical implementation details remain private."
+    "updateLink": "Read update"
   },
   "update": {
     "eyebrow": "Progress / Development note",
@@ -96,5 +95,37 @@
     "collaborationTitle": "Help shape what comes next.",
     "collaboration": "Bring a manufacturing challenge, a research perspective or experience building industrial products. We welcome conversations that help turn this research ambition into useful work.",
     "collaborationLink": "Build with us"
+  },
+  "euFirst": {
+    "eyebrow": "EU first / Our commitment",
+    "title": "Help advance European tech sovereignty.",
+    "lead": "Evadapt’s mission is to build autonomous industrial intelligence and help advance European tech sovereignty. We want Europe to develop more of the knowledge, technology and infrastructure behind industrial AI—with customers retaining control.",
+    "sections": [
+      {
+        "title": "Turn European research into industrial capability.",
+        "paragraphs": [
+          "Europe has people and ideas capable of shaping the future of industrial AI. Our ambition is to help turn that knowledge into useful technology for manufacturing: intelligence that understands processes, adapts to change and learns from experience.",
+          "We want the expertise, skills and value created along that path to strengthen Europe’s technology ecosystem. That means building capability here, connecting research with industrial needs and seeking collaboration with European researchers, manufacturers and people building AI infrastructure."
+        ]
+      },
+      {
+        "title": "Choose European technology where practical.",
+        "paragraphs": [
+          "EU first is a practical preference that guides how we build. We aim to prioritise European research, technology providers and infrastructure where they fit the work and the needs of future customers.",
+          "It also means taking part in open research and open-source communities. European sovereignty grows through the ability to understand, develop and make informed choices about technology. Our long-term ambition is to contribute to an ecosystem with more of that capability in European hands."
+        ]
+      },
+      {
+        "title": "Keep customers in control.",
+        "paragraphs": [
+          "Manufacturing knowledge is valuable. Process data can reflect years of experience, careful decisions and hard-won improvements. Respect for that knowledge and the organisations responsible for it is a guiding principle for Evadapt.",
+          "We want customer control to shape the product as it develops: clear choices about how industrial intelligence is used and how sensitive information is handled. These are commitments that must guide future product and deployment decisions. Our work today remains early research in synthetic processes; industrial validation is still ahead."
+        ]
+      }
+    ],
+    "closingTitle": "Build Europe’s industrial intelligence with us.",
+    "closingText": "This is a long-term mission, built through practical choices and shared work. We welcome co-founders, manufacturing partners, researchers and infrastructure collaborators who want to help advance it.",
+    "primaryCta": "Build with us",
+    "secondaryCta": "Explore the research"
   }
 }

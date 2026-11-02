@@ -1,5 +1,5 @@
 .hero h1 { margin: 32px 0; font-size: 80px; font-weight: 600; line-height: 1; letter-spacing: -.05em; }
-.content { border-top: 1px solid #dcdcdc; }
+.content { border-top: 1px solid var(--line); }
 .content h2 { margin: 40px 0 16px; font-size: 30px; font-weight: 500; line-height: 35px; letter-spacing: -.025em; }
 .content h2:first-child { margin-top: 0; }
 .content p { margin: 0 0 24px; font-size: 19px; line-height: 29px; }

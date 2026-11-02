@@ -1,5 +1,5 @@
 .hero { padding-top: 80px; padding-bottom: 72px; }
-.stage { color: #c6380d; }
+.stage { color: var(--status-accent); }
 .headline { font-size: 80px; font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
 .hero > p:last-child { max-width: 620px; }
 .stages { list-style: none; margin: 0; padding: 0; }
@@ -8,23 +8,22 @@
   grid-template-columns: 80px minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 32px;
   align-items: start;
-  border-top: 1px solid #dcdcdc;
+  border-top: 1px solid var(--line);
   padding: 36px 0;
 }
-.number { color: #555; font-family: var(--font-mono), monospace; font-size: 12px; line-height: 18px; }
+.number { color: var(--muted); font-family: var(--font-mono), monospace; font-size: 12px; line-height: 18px; }
 .stages h2,
 .update h3 { font-size: 40px; font-weight: 600; letter-spacing: -0.035em; line-height: 44px; }
 .stages p,
-.update > div > p { color: #555; font-size: 19px; line-height: 28px; }
-.stages .status { color: #c6380d; font-family: var(--font-mono); font-size: 12px; line-height: 18px; margin-top: 16px; }
-.note { max-width: 760px; color: #555; font-size: 16px; line-height: 24px; margin-top: 32px; }
+.update > div > p { color: var(--muted); font-size: 19px; line-height: 28px; }
+.stages .status { color: var(--status-accent); font-family: var(--font-mono); font-size: 12px; line-height: 18px; margin-top: 16px; }
 .updates { padding-top: 72px; padding-bottom: 80px; }
 .update {
   display: grid;
   grid-template-columns: 176px minmax(0, 1fr);
   gap: 48px;
-  border-top: 1px solid #dcdcdc;
-  border-bottom: 1px solid #dcdcdc;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   margin-top: 40px;
   padding: 32px 0;
 }

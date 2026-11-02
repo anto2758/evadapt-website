@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { chromium, expect } from '@playwright/test';
+
+const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
+try {
+  const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(base + '/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const theme = page.getByRole('combobox', { name: 'Colour theme' });
+  await expect(theme).toBeVisible();
+  await expect(theme).toHaveValue('system');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await theme.selectOption('light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(theme).toHaveValue('light');
+  await page.goto(base + '/eu-first/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(theme).toHaveValue('light');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('European tech sovereignty');
+  await theme.selectOption('system');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  await menu.click();
+  await expect(theme).toBeVisible();
+  await theme.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  assert.deepEqual(errors, []);
+  await context.close();
+
+  const beforeHydration = await browser.newContext({ colorScheme: 'dark' });
+  const initialPage = await beforeHydration.newPage();
+  await initialPage.route('**/_next/**/*.js', route => route.abort());
+  await initialPage.goto(base + '/');
+  await expect(initialPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(initialPage.locator('body')).toHaveCSS('background-color', 'rgb(24, 24, 24)');
+  await beforeHydration.close();
+
+  const noJavascript = await browser.newContext({ colorScheme: 'dark', javaScriptEnabled: false });
+  const staticPage = await noJavascript.newPage();
+  await staticPage.goto(base + '/eu-first/');
+  await expect(staticPage.locator('body')).toHaveCSS('background-color', 'rgb(24, 24, 24)');
+  await expect(staticPage.getByRole('heading', { level: 1 })).toBeVisible();
+  await noJavascript.close();
+
+  const blocked = await browser.newContext({ colorScheme: 'dark' });
+  await blocked.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Storage disabled', 'SecurityError'); } });
+  });
+  const blockedPage = await blocked.newPage();
+  const blockedErrors = [];
+  blockedPage.on('pageerror', error => blockedErrors.push(error.message));
+  await blockedPage.goto(base + '/research/');
+  await expect(blockedPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await blockedPage.getByRole('combobox', { name: 'Colour theme' }).selectOption('light');
+  await expect(blockedPage.locator('html')).toHaveAttribute('data-theme', 'light');
+  assert.deepEqual(blockedErrors, []);
+  await blocked.close();
+  console.log('Theme behaviour passed: system changes, saved overrides, navigation, reset, mobile controls, unavailable storage, pre-hydration colour and a no-JavaScript fallback.');
+} finally { await browser.close(); }

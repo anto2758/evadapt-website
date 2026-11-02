@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           <h2>Contact form drafts</h2>
           <p>The form does not submit, email, or save your name, email address, or message. Your draft stays in the page’s memory while you use it and is cleared when you reload or leave the page. Previewing a message does not send it to Evadapt.</p>
           <h2>Tracking and storage</h2>
-          <p>This preview does not use analytics, tracking cookies, or local storage to record your contact draft or activity.</p>
+          <p>This preview does not use analytics, tracking cookies, or local storage to record your contact draft or activity. Your display preference (System, Light or Dark) is stored locally in your browser so it can be remembered on later visits. That preference is not sent to Evadapt.</p>
           <h2>Technical requests</h2>
           <p>Your browser requests page files from our Scaleway hosting. The browser and server may keep technical request logs. Contact form values are not included in those requests.</p>
           <h2>Contact</h2>

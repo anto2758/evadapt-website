@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { ThemeSelector } from './ThemeControls';
 
 const links = [
   { href: '/approach/', label: 'Approach' },
   { href: '/research/', label: 'Research' },
   { href: '/progress/', label: 'Progress' },
+  { href: '/eu-first/', label: 'EU first' },
   { href: '/build-with-us/', label: 'Build with us', primary: true },
 ];
 
@@ -15,9 +17,10 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
+  const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mobile = window.matchMedia('(max-width: 700px)');
+    const mobile = window.matchMedia('(max-width: 900px)');
     const closeOnDesktop = () => { if (!mobile.matches) setOpen(false); };
     mobile.addEventListener('change', closeOnDesktop);
     return () => mobile.removeEventListener('change', closeOnDesktop);
@@ -26,10 +29,10 @@ export default function Header() {
   useEffect(() => {
     if (!open) return;
     const handleKey = (event: KeyboardEvent) => {
-      if (!window.matchMedia('(max-width: 700px)').matches) return;
+      if (!window.matchMedia('(max-width: 900px)').matches) return;
       if (event.key === 'Escape') { setOpen(false); toggle.current?.focus(); }
       if (event.key !== 'Tab') return;
-      const items = [toggle.current, ...(nav.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [])].filter(Boolean) as HTMLElement[];
+      const items = [...(nav.current?.querySelectorAll<HTMLAnchorElement>('a') ?? []), ...(actions.current?.querySelectorAll<HTMLElement>('select, button') ?? [])].filter(Boolean) as HTMLElement[];
       const first = items[0], last = items.at(-1);
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -40,7 +43,6 @@ export default function Header() {
 
   return <header className="siteHeader"><div className="container headerInner">
     <a className="brand" href="/" aria-label="Evadapt home"><span className="brandMark" aria-hidden="true" />Evadapt</a>
-    <button ref={toggle} className="menuToggle" type="button" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
     <nav ref={nav} id="main-navigation" aria-label="Main navigation" className={`navigation${open ? ' isOpen' : ''}`}>
       <a className="mobileHome" href="/" onClick={() => setOpen(false)}>Home</a>
       {links.map(link => {
@@ -49,5 +51,8 @@ export default function Header() {
       })}
       <p className="mobileMission eyebrow">European-made.<br />Help advance European tech sovereignty.</p>
     </nav>
+    <div className="headerActions" ref={actions}><ThemeSelector />
+      <button ref={toggle} className="menuToggle" type="button" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
+    </div>
   </div></header>;
 }

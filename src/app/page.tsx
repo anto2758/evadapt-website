@@ -11,7 +11,7 @@ export default function HomePage() {
     <>
       <section className={`container ${styles.hero}`} aria-labelledby="home-title">
         <div className={styles.topline}>
-          <p className={styles.europe}>European-made. Help advance European tech sovereignty.</p>
+          <p className={styles.europe}><a href="/eu-first/">European-made. Help advance European tech sovereignty.</a></p>
           <p className="eyebrow">Research in progress · Europe</p>
         </div>
         <h1 id="home-title" className={styles.headline}>Autonomous intelligence.<br />Every batch smarter.</h1>

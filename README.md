@@ -33,6 +33,7 @@ Browser checks use an isolated headless Chrome profile (installed Google Chrome 
 - `/progress/`: broad stages with no fabricated completion status or dates.
 - `/progress/why-simulation/`: example public research note.
 - `/build-with-us/`: invitation and interactive contact preview.
+- `/eu-first/`: the European preference, sovereignty mission and customer-control principles.
 - `/privacy/`: factual notice for the local preview.
 
 Content lives in the corresponding `src/app/**/page.tsx` files. Shared design is in `src/app/globals.css`; page styles are CSS Modules. `src/components/BioreactorStory.tsx` reuses `public/bioreactor.svg`, including cropped vector views on mobile. `design-reference/` contains direct Paper JSX exports used during implementation, not private research documents. These references are not copied to the exported site.
@@ -66,3 +67,6 @@ To check an existing deployment without reading credentials or uploading:
     npm run deploy:verify
 
 This is a macOS Keychain workflow; another machine needs its own credential setup. File replacements are atomic individually, not an atomic switch of the entire website.
+
+
+The website follows the device colour scheme by default. The header selector offers System, Light and Dark, with the preference saved as `evadapt-theme` in browser local storage. The maintained next-themes provider applies the resolved theme before hydration; CSS follows the system when JavaScript is unavailable. Orange illustration/research panels retain their approved colours in either theme.

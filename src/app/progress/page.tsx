@@ -24,7 +24,6 @@ export default function ProgressPage() {
             <p>{stage.text}</p>
           </li>)}
         </ol>
-        <p className={styles.note}>{copy.note}</p>
       </section>
       <section className={`container ${styles.updates}`} aria-labelledby="updates-title">
         <h2 id="updates-title" className="sectionTitle">{copy.updatesTitle}</h2>
