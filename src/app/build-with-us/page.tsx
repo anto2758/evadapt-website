@@ -3,7 +3,7 @@ import ContactForm from '@/components/ContactForm';
 import styles from './contact.module.css';
 
 export const metadata: Metadata = {
-  title: 'Build with us — Evadapt',
+  title: 'Build with us',
   description: 'A big ambition. Room for you. Explore collaborating with Evadapt as a co-founder, manufacturing partner, or research and infrastructure collaborator.',
 };
 
@@ -37,7 +37,7 @@ export default function BuildWithUsPage() {
           <div className={styles.contactIntro}>
             <p className="eyebrow">START A CONVERSATION</p>
             <h2 id="contact-heading" className="sectionTitle">Tell us what<br />you’d like to build.</h2>
-            <p>Interested in working together?<br />Explore the contact form in this local preview.</p>
+            <p>Interested in working together?<br /><a className="textLink" href="mailto:joao@evadapt.eu">Email joao@evadapt.eu <span aria-hidden="true">↗</span></a></p>
           </div>
           <ContactForm />
         </div>

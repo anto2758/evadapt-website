@@ -2,7 +2,7 @@ import { BioreactorStory } from '@/components/BioreactorStory';
 import styles from './approach.module.css';
 
 export const metadata = {
-  title: 'Our approach — Evadapt',
+  title: 'Our approach',
   description: 'Understand the process. Adapt to what changes. Explore the ambition behind Evadapt and learning across manufacturing batches.',
 };
 

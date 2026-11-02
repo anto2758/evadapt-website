@@ -2,17 +2,17 @@ import type { Metadata } from 'next';
 import styles from './privacy.module.css';
 
 export const metadata: Metadata = {
-  title: 'Privacy notice — Evadapt preview',
-  description: 'How the local Evadapt website preview handles contact form drafts and technical requests.',
+  title: 'Privacy notice',
+  description: 'How the Evadapt website preview handles contact form drafts and technical requests.',
 };
 
 export default function PrivacyPage() {
   return (
     <>
       <section className={`container pageHero ${styles.hero}`}>
-        <p className="eyebrow">BATCHWISE / LOCAL PREVIEW</p>
+        <p className="eyebrow">EVADAPT / WEBSITE PREVIEW</p>
         <h1>Privacy notice.</h1>
-        <p className="lead">This website is a local working preview. The contact form lets you try the experience without sending a message.</p>
+        <p className="lead">This website is an early working preview hosted by Scaleway. The contact form lets you try the experience without sending a message.</p>
       </section>
       <section className={`container section ${styles.content}`}>
         <div className="prose">
@@ -21,9 +21,11 @@ export default function PrivacyPage() {
           <h2>Tracking and storage</h2>
           <p>This preview does not use analytics, tracking cookies, or local storage to record your contact draft or activity.</p>
           <h2>Technical requests</h2>
-          <p>Your browser requests page files from the local preview server. The browser and server may keep technical request logs. Contact form values are not included in those requests.</p>
-          <h2>Before a public launch</h2>
-          <p>A production privacy notice will be finalized before the website launches publicly or accepts messages. It will describe the actual operator, contact details, processing purposes, service providers, retention periods, and applicable rights.</p>
+          <p>Your browser requests page files from our Scaleway hosting. The browser and server may keep technical request logs. Contact form values are not included in those requests.</p>
+          <h2>Contact</h2>
+          <p>For enquiries, email <a href="mailto:joao@evadapt.eu">joao@evadapt.eu</a>. Email messages are handled through our Scaleway-hosted mailbox.</p>
+          <h2>Future changes</h2>
+          <p>This notice will be updated before the website contact form accepts messages. It will describe the actual operator, contact details, processing purposes, service providers, retention periods, and applicable rights.</p>
           <a className="textLink" href="/build-with-us/">Back to Build with us <span aria-hidden="true">↗</span></a>
         </div>
       </section>
