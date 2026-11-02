@@ -32,9 +32,12 @@ export default function ProgressPage() {
           <div>
             <h3><a href="/progress/why-simulation/">{copy.updateTitle}</a></h3>
             <p className="muted">{copy.updateSummary}</p>
-            <a className="textLink" href="/progress/why-simulation/">{copy.updateLink} <span aria-hidden="true">↗</span></a>
+            <a className="textLink" href="/progress/why-simulation/">{copy.updateLink} <span className="linkArrow" aria-hidden="true">↗</span></a>
           </div>
         </article>
+      </section>
+      <section className="container section" aria-labelledby="progress-invitation">
+        <div className="split"><h2 id="progress-invitation" className="sectionTitle">Help shape what comes next.</h2><div className="flow"><p className="muted">Bring software and AI experience, a manufacturing perspective or support for an early founding team.</p><a className="textLink" href="/build-with-us/">Start a conversation <span className="linkArrow" aria-hidden="true">↗</span></a></div></div>
       </section>
     </>
   );

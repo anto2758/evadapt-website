@@ -127,5 +127,89 @@
     "closingText": "This is a long-term mission, built through practical choices and shared work. We welcome co-founders, manufacturing partners, researchers and infrastructure collaborators who want to help advance it.",
     "primaryCta": "Build with us",
     "secondaryCta": "Explore the research"
+  },
+  "home": {
+    "earlyCta": "Build Evadapt with us",
+    "problemTitle": "When conditions change.",
+    "problem": "Raw materials vary, equipment drifts and unexpected faults interrupt a batch. The challenge is choosing a useful response when familiar solutions are no longer enough.",
+    "valueEyebrow": "02 / Why it matters",
+    "valueTitle": "Grounded decisions.\nLearning across batches.",
+    "vision": "We’re developing Evadapt to make autonomous decisions when process faults occur, grounded in an understanding of the process and its current operating conditions. The aim is to choose appropriate adjustments within defined limits, then use experience from each batch to improve decisions in later batches.",
+    "value": "For manufacturers, the intended value is a more consistent response to faults, less repeated troubleshooting and better use of the experience generated during production.",
+    "researchLink": "Explore the research",
+    "researchRows": [
+      {
+        "title": "Respond to unfamiliar faults",
+        "text": "Explore what a useful response would require when a fault was not anticipated.",
+        "href": "/research/#unfamiliar-faults"
+      },
+      {
+        "title": "Adapt to changing conditions",
+        "text": "Keep decisions connected to the process as its conditions change.",
+        "href": "/research/#changing-conditions"
+      },
+      {
+        "title": "Learn across batches",
+        "text": "Use earlier experience to inform a later response.",
+        "href": "/research/#learning-across-batches"
+      }
+    ],
+    "progressEyebrow": "03 / The foundations",
+    "progressTitle": "Where we are today.",
+    "progressLead": "Evadapt is in early research and prototype development. Work is taking place in a synthetic bioreactor environment.",
+    "progressRows": [
+      {
+        "status": "In use for development",
+        "title": "Simulation environment",
+        "text": "A synthetic bioreactor and supporting development tools have been built."
+      },
+      {
+        "status": "Under way",
+        "title": "Early prototype",
+        "text": "Early modelling and control components are implemented; development and checks continue in simulation."
+      },
+      {
+        "status": "Future stage",
+        "title": "Industry collaboration",
+        "text": "Work towards a bounded manufacturing problem with partners and separate industrial validation."
+      }
+    ],
+    "progressLink": "Follow the journey",
+    "closingEyebrow": "04 / Build with us",
+    "closingText": "We’re looking for a software/AI co-founder and incubator support to turn this early research into a useful industrial product. Manufacturing and research collaborators are welcome too.",
+    "closingWhyNow": "The technical foundations are taking shape. There is room to help define the product, the first industrial focus and the company around it.",
+    "closingCta": "Start a conversation",
+    "closingNote": "European technology / Customer control"
+  },
+  "collaboration": {
+    "eyebrow": "European-made / Build with us",
+    "lead": "Help shape industrial intelligence that makes grounded decisions when faults occur and learns from experience across batches. We’re looking for people who want to build the product and the company with us.",
+    "founderHeading": "The person behind Evadapt.",
+    "founderName": "João Pedro Gonçalves",
+    "founderRole": "Process engineer · Building Evadapt",
+    "founderBio": "João Pedro Gonçalves is a process engineer with an MSc in Applied Biotechnology from Uppsala University. His experience at Novo Nordisk spans manufacturing support, process validation, facility start-up and tools that help teams interpret production data. He is developing Evadapt to connect that industrial perspective with research into autonomous AI.",
+    "linkedinUrl": "https://www.linkedin.com/in/jpgoncalves24/",
+    "invitations": [
+      {
+        "id": "cofounders",
+        "title": "Technical co-founder",
+        "text": "We’re looking for a co-founder with software and AI experience to help shape the technical foundations and product. João brings process-engineering and manufacturing experience; the aim is to build the company and the system together.",
+        "cta": "Explore a co-founder conversation",
+        "subject": "Evadapt — co-founder conversation"
+      },
+      {
+        "id": "incubators",
+        "title": "Incubators & venture support",
+        "text": "We’re looking for support in developing the founding team, sharpening an early industrial customer focus and connecting with manufacturing partners. We’d welcome a conversation about where Evadapt could fit within your programme or network.",
+        "cta": "Discuss incubator support",
+        "subject": "Evadapt — incubator conversation"
+      }
+    ],
+    "secondaryTitle": "Bring an industrial or research perspective.",
+    "secondaryText": "Manufacturing teams, researchers and people building Europe’s AI infrastructure can help connect this ambition with a bounded process challenge. We welcome conversations that sharpen the questions and identify useful work.",
+    "contactHeading": "Start a conversation with João.",
+    "contactText": "Tell João what interests you about Evadapt and how you would like to contribute.",
+    "email": "joao@evadapt.eu",
+    "generalSubject": "Evadapt — let’s talk"
   }
 }

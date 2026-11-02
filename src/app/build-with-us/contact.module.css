@@ -1,25 +1,40 @@
 .hero h1 { margin: 32px 0; font-size: 80px; font-weight: 600; line-height: 1; letter-spacing: -.05em; }
-.intro { width: min(100%, 640px); margin-left: auto; }
+.introduction { width: min(100%, 720px); margin-left: auto; }
+.audienceLinks { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 28px; font-size: 16px; }
+.founder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; border-top: 1px solid var(--line); }
+.founder h2 { max-width: 360px; }
+.founderDetails { min-width: 0; }
+.founderDetails h3 { margin-bottom: 12px; }
+.founderRole { color: var(--muted); margin-bottom: 24px; }
+.founderDetails > p:not(.founderRole) { margin-bottom: 24px; }
+.founderDetails > a { font-size: 16px; }
 .invitations { border-top: 1px solid var(--line); }
-.invitation { display: grid; grid-template-columns: 80px minmax(0, 480px) minmax(0, 1fr); gap: 32px; padding: 28px 0; }
+.invitation { display: grid; grid-template-columns: 64px minmax(0, 400px) minmax(0, 1fr); gap: 32px; padding: 40px 0; scroll-margin-top: 24px; }
 .invitation + .invitation { border-top: 1px solid var(--line); }
 .number { padding-top: 5px; }
-.invitation h2 { margin: 0; font-size: 30px; font-weight: 500; line-height: 35px; letter-spacing: -.025em; }
-.invitation p { margin: 0; font-size: 19px; line-height: 28px; }
-.contactGrid { display: grid; grid-template-columns: minmax(0, 560fr) minmax(0, 640fr); gap: clamp(48px, 7.8vw, 112px); }
+.invitation h2, .secondary h2 { margin: 0; font-size: 30px; font-weight: 500; line-height: 35px; letter-spacing: -.025em; }
+.invitation p, .secondary p { margin: 0; font-size: 19px; line-height: 28px; }
+.invitationDetails { min-width: 0; }
+.invitationDetails a { margin-top: 24px; font-size: 16px; }
+.secondary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; border-top: 1px solid var(--line); padding: 40px 0 56px; }
+.secondary h2 { max-width: 400px; }
+.contactGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
 .contactIntro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 .contactIntro p { margin: 0; color: #ccc; }
-.contactIntro > p:last-child { font-size: 17px; line-height: 25px; }
-.contactIntro h2 { margin: 0; }
+.contactIntro > p:last-child { max-width: 420px; font-size: 19px; line-height: 28px; }
+.contactIntro h2 { margin: 0; max-width: 440px; }
 @media (max-width: 1000px) {
-  .invitation { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
-  .contactGrid { gap: 48px; }
+  .invitation { grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; }
+  .founder, .secondary, .contactGrid { gap: 40px; }
 }
 @media (max-width: 760px) {
   .hero h1 { font-size: 48px; line-height: 50px; }
-  .intro { margin-left: 0; }
-  .invitation { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
-  .invitation h2 { font-size: 27px; line-height: 32px; }
-  .invitation p { grid-column: 2; font-size: 18px; line-height: 27px; }
-  .contactGrid { grid-template-columns: 1fr; gap: 40px; }
+  .introduction { margin-left: 0; }
+  .audienceLinks { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .founder, .secondary, .contactGrid { grid-template-columns: 1fr; gap: 32px; }
+  .invitation { grid-template-columns: 24px minmax(0, 1fr); gap: 16px; padding: 32px 0; }
+  .invitation h2, .secondary h2 { font-size: 27px; line-height: 32px; }
+  .invitationDetails { grid-column: 2; }
+  .invitation p, .secondary p { font-size: 18px; line-height: 27px; }
+  .secondary { padding-bottom: 40px; gap: 24px; }
 }

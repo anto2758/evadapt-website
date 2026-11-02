@@ -25,8 +25,8 @@ export default function EuFirstPage() {
     <section className={`container section ${styles.closing}`} aria-labelledby="eu-invitation">
       <h2 id="eu-invitation">{copy.closingTitle}</h2>
       <div><p className="muted">{copy.closingText}</p><div className={styles.links}>
-        <a className="textLink" href="/build-with-us/">{copy.primaryCta} <span aria-hidden="true">↗</span></a>
-        <a className="textLink" href="/research/">{copy.secondaryCta} <span aria-hidden="true">↗</span></a>
+        <a className="textLink" href="/build-with-us/">{copy.primaryCta} <span className="linkArrow" aria-hidden="true">↗</span></a>
+        <a className="textLink" href="/research/">{copy.secondaryCta} <span className="linkArrow" aria-hidden="true">↗</span></a>
       </div></div>
     </section>
   </>;

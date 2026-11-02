@@ -14,6 +14,7 @@ export default function SimulationUpdatePage() {
       <header className={`container ${styles.hero}`}>
         <p className="eyebrow muted"><a href="/progress/">Progress</a> / Development note</p>
         <h1 className={styles.headline}>{copy.title}</h1>
+        <p className={`eyebrow muted ${styles.byline}`}>João Pedro Gonçalves · Reviewed <time dateTime="2026-11-02">2 November 2026</time></p>
         <div className={styles.rule} aria-hidden="true" />
       </header>
       <div className={`container ${styles.articleContainer}`}>
@@ -24,7 +25,7 @@ export default function SimulationUpdatePage() {
           <div className={styles.prose}>
             <h2 id="help-shape" className="sectionTitle">{copy.collaborationTitle}</h2>
             <p>{copy.collaboration}</p>
-            <a className="textLink" href="/build-with-us/">{copy.collaborationLink} <span aria-hidden="true">↗</span></a>
+            <a className="textLink" href="/build-with-us/">{copy.collaborationLink} <span className="linkArrow" aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>

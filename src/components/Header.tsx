@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ThemeSelector } from './ThemeControls';
+import styles from './header.module.css';
 
 const links = [
   { href: '/approach/', label: 'Approach' },
@@ -43,7 +44,7 @@ export default function Header() {
 
   return <header className="siteHeader"><div className="container headerInner">
     <a className="brand" href="/" aria-label="Evadapt home"><span className="brandMark" aria-hidden="true" />Evadapt</a>
-    <nav ref={nav} id="main-navigation" aria-label="Main navigation" className={`navigation${open ? ' isOpen' : ''}`}>
+    <nav ref={nav} id="main-navigation" aria-label="Main navigation" className={`navigation${open ? ` isOpen ${styles.open}` : ''}`}>
       <a className="mobileHome" href="/" onClick={() => setOpen(false)}>Home</a>
       {links.map(link => {
         const active = pathname.startsWith(link.href);

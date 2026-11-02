@@ -67,28 +67,13 @@ try {
   assert.equal(await page.locator('img[src="/bioreactor.svg"]').count(), 1);
 
   await page.goto(base + '/build-with-us/');
-  const send = page.getByRole('button', { name: /Preview message/ });
-  await expect(send).toBeEnabled();
-  const requests = [];
-  page.on('request', request => requests.push({ method: request.method(), url: request.url() }));
-  await send.click();
-  await expect(page.locator('#contact-name')).toBeFocused();
-  await expect(page.locator('#contact-name')).toHaveAttribute('aria-invalid', 'true');
-  await page.getByLabel('Your name').fill('Alex Example');
-  await page.getByLabel('Email address').fill('alex@');
-  await page.getByLabel('What would you like to build with us?').fill('Interested in collaborating on industrial intelligence.');
-  await send.click();
-  await expect(page.locator('#contact-email')).toBeFocused();
-  await expect(page.locator('#contact-name')).toHaveValue('Alex Example');
-  await page.getByLabel('Email address').fill('alex@example.com');
-  await send.click();
-  await expect(page.getByRole('status')).toHaveText('Preview complete. No message was sent.');
-  await page.getByRole('button', { name: 'Edit message' }).click();
-  await expect(page.getByLabel('Email address')).toHaveValue('alex@example.com');
-  assert.deepEqual(requests, [], 'Contact preview must make no network requests');
-  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(key => key !== 'evadapt-theme')), [], 'Only the display preference may be stored');
-  assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'No draft session storage');
-  results.push({ check: 'Exact introduction, current SVG, contact errors, preserved draft, confirmation, no transmission/storage', status: 'pass' });
+  await expect(page.locator('form')).toHaveCount(0);
+  const email = page.getByRole('link', { name: 'Email João', exact: true });
+  assert.ok((await email.getAttribute('href')).startsWith('mailto:joao@evadapt.eu?subject='));
+  await expect(page.getByRole('button', { name: 'Copy email address', exact: true })).toBeVisible();
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(key => key !== 'evadapt-theme')), [], 'Only display preference storage');
+  assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'No message session storage');
+  results.push({ check: 'Exact introduction, canonical SVG, direct email, no form or message storage', status: 'pass' });
 
   for (const route of routes) assert.equal((await page.request.get(base + route)).status(), 200);
   const missing = await page.goto(base + '/does-not-exist/');

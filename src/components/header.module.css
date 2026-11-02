@@ -1,0 +1,7 @@
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .open { animation: menuEntrance 180ms ease-out; }
+  @keyframes menuEntrance {
+    from { transform: translateY(6px); opacity: .96; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}

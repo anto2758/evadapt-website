@@ -1,45 +1,65 @@
 import type { Metadata } from 'next';
-import ContactForm from '@/components/ContactForm';
+import EmailContact from '@/components/EmailContact';
+import publicCopy from '@/content/public-pages.json';
 import styles from './contact.module.css';
 
 export const metadata: Metadata = {
   title: 'Build with us',
-  description: 'A big ambition. Room for you. Explore collaborating with Evadapt as a co-founder, manufacturing partner, or research and infrastructure collaborator.',
+  description: 'Help build Evadapt as a technical co-founder or support its founding team through an incubator. Meet the founder and start a conversation.',
 };
 
-const invitations = [
-  ['Co-founders', 'Help turn a research ambition into a useful industrial product.'],
-  ['Manufacturing partners', 'Help us understand a real process challenge and what meaningful progress would look like.'],
-  ['Research & infrastructure collaborators', 'Explore ideas and build the foundations with European technology and customer control in mind.'],
-];
+const copy = publicCopy.collaboration;
 
 export default function BuildWithUsPage() {
   return (
     <>
       <section className={`container pageHero ${styles.hero}`}>
-        <p className="eyebrow">EUROPEAN-MADE / BUILD WITH US</p>
+        <p className="eyebrow">{copy.eyebrow}</p>
         <h1>A big ambition.<br />Room for you.</h1>
-        <p className={`lead ${styles.intro}`}>We’re looking for co-founders, manufacturing partners and people building Europe’s AI infrastructure.</p>
+        <div className={styles.introduction}>
+          <p className="lead">{copy.lead}</p>
+          <nav aria-label="Collaboration opportunities" className={styles.audienceLinks}>
+            {copy.invitations.map(({ id, title }) => (
+              <a className="textLink" href={`#${id}`} key={id}>{title} <span className="linkArrow" aria-hidden="true">↓</span></a>
+            ))}
+          </nav>
+        </div>
+      </section>
+      <section className={`container section ${styles.founder}`} aria-labelledby="founder-heading">
+        <h2 id="founder-heading" className="sectionTitle">{copy.founderHeading}</h2>
+        <div className={styles.founderDetails}>
+          <h3>{copy.founderName}</h3>
+          <p className={`eyebrow ${styles.founderRole}`}>{copy.founderRole}</p>
+          <p>{copy.founderBio}</p>
+          <a className="textLink" href={copy.linkedinUrl}>LinkedIn <span className="linkArrow" aria-hidden="true">↗</span></a>
+        </div>
       </section>
       <section aria-label="Ways to build with us" className={styles.invitations}>
         <div className="container">
-          {invitations.map(([title, description], index) => (
-            <div className={styles.invitation} key={title}>
+          {copy.invitations.map(({ id, title, text, cta, subject }, index) => (
+            <article className={styles.invitation} id={id} key={id} aria-labelledby={`${id}-heading`}>
               <span className={`eyebrow ${styles.number}`} aria-hidden="true">0{index + 1}</span>
-              <h2>{title}</h2>
-              <p>{description}</p>
-            </div>
+              <h2 id={`${id}-heading`}>{title}</h2>
+              <div className={styles.invitationDetails}>
+                <p>{text}</p>
+                <a className="textLink" href={`mailto:${copy.email}?subject=${encodeURIComponent(subject)}`}>{cta} <span className="linkArrow" aria-hidden="true">↗</span></a>
+              </div>
+            </article>
           ))}
+          <div className={styles.secondary}>
+            <h2>{copy.secondaryTitle}</h2>
+            <p>{copy.secondaryText}</p>
+          </div>
         </div>
       </section>
-      <section className={`dark section ${styles.contact}`} aria-labelledby="contact-heading">
+      <section className="dark section" aria-labelledby="contact-heading">
         <div className={`container ${styles.contactGrid}`}>
           <div className={styles.contactIntro}>
             <p className="eyebrow">START A CONVERSATION</p>
-            <h2 id="contact-heading" className="sectionTitle">Tell us what<br />you’d like to build.</h2>
-            <p>Interested in working together?<br /><a className="textLink" href="mailto:joao@evadapt.eu">Email joao@evadapt.eu <span aria-hidden="true">↗</span></a></p>
+            <h2 id="contact-heading" className="sectionTitle">{copy.contactHeading}</h2>
+            <p>{copy.contactText}</p>
           </div>
-          <ContactForm />
+          <EmailContact />
         </div>
       </section>
     </>

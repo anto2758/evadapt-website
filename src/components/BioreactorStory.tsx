@@ -2,22 +2,26 @@ import styles from './bioreactor-story.module.css';
 import publicCopy from '@/content/public-pages.json';
 
 const scenes = [
-  { step: 'Batch 1 / Detect', title: 'Oxygen starts to fall.', description: 'Dissolved oxygen drops during the batch. The current model no longer explains what the sensors observe.', short: 'Unexpected change', summary: 'An unfamiliar fault changes the conditions.', offset: 0, plot: 'Oxygen falls' },
-  { step: 'Batch 1 / Adapt', title: 'More air. Less feed.', description: 'In this example, increase aeration and reduce nutrient feed to help dissolved oxygen recover.', short: 'Adaptive response', summary: 'The system adapts its response to the change.', offset: 450, plot: 'Oxygen recovers' },
-  { step: 'Batch 2 / Apply learning', title: 'Recognise it earlier next time.', description: 'Use checked knowledge from the previous batch to inform an earlier response. The goal: steadier oxygen.', short: 'Learning across batches', summary: 'Experience informs the next batch.', offset: 850, plot: 'Oxygen steadier' },
+  { stage: 'Detect', step: 'Batch 1 / Detect', title: 'Oxygen starts to fall.', description: 'Dissolved oxygen drops during the batch. The current model no longer explains what the sensors observe.', short: 'Unexpected change', summary: 'An unfamiliar fault changes the conditions.', offset: 0, plot: 'Oxygen falls' },
+  { stage: 'Adapt', step: 'Batch 1 / Adapt', title: 'More air. Less feed.', description: 'In this example, increase aeration and reduce nutrient feed to help dissolved oxygen recover.', short: 'Adaptive response', summary: 'The system adapts its response to the change.', offset: 450, plot: 'Oxygen recovers' },
+  { stage: 'Learn', step: 'Batch 2 / Apply learning', title: 'Recognise it earlier next time.', description: 'Use checked knowledge from the previous batch to inform an earlier response. The goal: steadier oxygen.', short: 'Learning across batches', summary: 'Experience informs the next batch.', offset: 850, plot: 'Oxygen steadier' },
 ];
 
 export function BioreactorStory({ compact = false }: { compact?: boolean }) {
+  const prefix = compact ? 'story-approach' : 'story-home';
   return <section className={styles.story} aria-label="A conceptual bioreactor story">
     <div className="container">
       <div className={styles.heading}><p className="eyebrow">Learning across bioreactor batches</p><p className="eyebrow">Concept illustration · not experimental results</p></div>
+      <nav className={styles.stageLinks} aria-label="Bioreactor story stages">
+        {scenes.map(scene => <a key={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
+      </nav>
       <div className={styles.panorama}>
         <img src="/bioreactor.svg" width="1312" height="430" alt="Three wireframe bioreactors: oxygen falls, a response changes aeration, and a record informs a later batch. Each vessel has the same liquid level." />
         <span className={styles.plotOne}>Oxygen falls</span><span className={styles.plotTwo}>Oxygen recovers</span><span className={styles.plotThree}>Oxygen steadier</span>
         {!compact && <><span className={styles.lessFeed}>Less feed</span><span className={styles.moreAir}>More air</span><span className={styles.record}>Incident record</span></>}
       </div>
       {!compact && <div className={styles.key}><p>Dissolved oxygen over time · shared scale</p><p>Dashed line = reference · schematic only</p></div>}
-      <div className={styles.scenes}>{scenes.map((scene, index) => <article className={styles.scene} key={scene.step}>
+      <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} key={scene.step}>
         <svg className={styles.mobileImage} role="img" aria-labelledby={`scene-${compact ? 'compact' : 'full'}-${index}`} viewBox={`${scene.offset} 0 ${index === 2 ? 462 : 412} 370`}>
           <title id={`scene-${compact ? 'compact' : 'full'}-${index}`}>{`${scene.short}: ${scene.plot.toLowerCase()} in a synthetic bioreactor.`}</title>
           <image href="/bioreactor.svg" width="1312" height="430" />

@@ -68,3 +68,5 @@
   .environment { padding-top: 40px; padding-bottom: 40px; }
   .collaboration { align-items: flex-start; flex-direction: column; gap: 24px; padding-top: 40px; padding-bottom: 48px; }
 }
+
+.questionList li{scroll-margin-top:32px}.questionList li:target h3{text-decoration:underline;text-underline-offset:6px}

@@ -15,7 +15,7 @@ This repository is the public website preview, separate from BatchWise ML Lab.
 - Preserve the approved homepage introduction unless the owner requests a change.
 - The canonical illustration is public/bioreactor.svg, exported from the current Paper homepage. Reuse it on Home and Approach; do not restore older raster renders.
 - Use Next.js static export with trailing slashes for cPanel. Do not add server-only features without reviewing the hosting implications.
-- The contact form is a local-only preview. Never claim delivery or add email/analytics/storage requests without owner authorization and a configured destination. Never put secrets in public assets or source.
+- Contact uses owner-approved mailto links to joao@evadapt.eu and a copy-address button. The website does not submit or store messages. Never claim a message was sent. Never add delivery/analytics requests or secrets without owner authorization.
 - For owner-authorized publication from this Mac, use npm run deploy. It reads the existing hosting password from macOS Keychain, retries interrupted FTPS transfers and verifies live files. The owner runs npm run deploy:setup once; never place a password in source, command arguments, logs or chat.
 - Verify npm run typecheck, npm test, npm run build. For interactive/responsive changes, run npm run test:browser against the built local preview. Browser tests use an isolated headless profile.
 - Keep shared styles/components small, accessible and consistent with Paper. Preserve unrelated edits. Do not deploy, buy hosting or publish source as part of local preview work.
@@ -23,3 +23,5 @@ This repository is the public website preview, separate from BatchWise ML Lab.
 The current public product name is Evadapt. The repository folder and historical Paper exports retain the earlier BatchWise name. Use Evadapt in all visitor-facing content. The illustration uses slightly softened orange #EF5B2A; brand controls retain the original accent.
 
 - Themes: preserve the System/Light/Dark selector, system default and preference key evadapt-theme. Use semantic colour tokens; keep text on orange dark in both themes. Include /eu-first/ in route/theme checks. Contact drafts must never enter preference storage.
+
+- The commercial story centres on autonomous fault-response decisions grounded in process conditions and learning across batches. Reusable deployment is a longer-term supporting goal. Use only the owner-approved public founder biography; private CVs and project-source documents never belong in public assets. Subtle CSS link/menu motion and native story anchors are approved; respect reduced motion and keep content readable before hydration.
