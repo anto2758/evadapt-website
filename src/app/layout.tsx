@@ -5,7 +5,7 @@ import './globals.css';
 import Header from '@/components/Header';
 
 export const metadata: Metadata = {
-  title: { default: 'BatchWise — Autonomous industrial intelligence', template: '%s — BatchWise' },
+  title: { default: 'Evadapt — Autonomous industrial intelligence', template: '%s — Evadapt' },
   description: 'European-made industrial intelligence. Research into adapting to unfamiliar faults and learning across batches.',
   robots: { index: false, follow: false },
   icons: { icon: '/favicon.svg' },
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <Header />
     <main id="content" tabIndex={-1}>{children}</main>
     <footer className="siteFooter"><div className="container footerInner">
-      <a className="footerBrand" href="/">BatchWise</a>
+      <a className="footerBrand" href="/">Evadapt</a>
       <span className="eyebrow">European-made / Industrial intelligence</span>
       <a href="/privacy/">Privacy</a>
     </div></footer>

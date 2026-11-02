@@ -2,7 +2,7 @@ import { BioreactorStory } from '@/components/BioreactorStory';
 import styles from './home.module.css';
 
 export const metadata = {
-  title: 'BatchWise — Autonomous intelligence. Every batch smarter.',
+  title: 'Evadapt — Autonomous intelligence. Every batch smarter.',
   description: 'European-made, research-led autonomous intelligence for manufacturing. Understanding processes, adapting to change and learning across batches.',
 };
 
@@ -54,7 +54,7 @@ export default function HomePage() {
       <section className={styles.progress} aria-labelledby="progress-title">
         <div className="container section">
           <div className={styles.sectionIntro}>
-            <p className="eyebrow">03 / Building BatchWise</p>
+            <p className="eyebrow">03 / Building Evadapt</p>
             <div>
               <h2 id="progress-title" className="sectionTitle">Follow the work.<br className={styles.mobileBreak} /> Not just the promise.</h2>
               <p className={styles.sectionCopy}>A public view of our questions, ambition and next steps.</p>

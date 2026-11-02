@@ -3,7 +3,7 @@ import styles from './research.module.css';
 
 export const metadata: Metadata = {
   title: 'Research',
-  description: 'The open questions guiding BatchWise’s early-stage research into adaptive industrial intelligence.',
+  description: 'The open questions guiding Evadapt’s early-stage research into adaptive industrial intelligence.',
 };
 
 export default function ResearchPage() {

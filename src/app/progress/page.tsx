@@ -3,7 +3,7 @@ import styles from './progress.module.css';
 
 export const metadata: Metadata = {
   title: 'Progress',
-  description: 'Follow BatchWise’s journey from early research in synthetic processes towards future industry collaboration.',
+  description: 'Follow Evadapt’s journey from early research in synthetic processes towards future industry collaboration.',
 };
 
 export default function ProgressPage() {

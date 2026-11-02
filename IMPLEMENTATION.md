@@ -1,4 +1,4 @@
-# BatchWise working preview
+# Evadapt working preview
 
 Framework: Next.js App Router, React, TypeScript, static export with trailing slashes. No API routes, server actions or live email sending. Root owns package/config/global CSS/layout/navigation/footer/BioreactorStory/tests. Agents own only assigned pages/components/styles. Do not modify Paper, ML Lab, or external services. No commits until coordinated review.
 

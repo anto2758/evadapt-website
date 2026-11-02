@@ -8,7 +8,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## BatchWise website
+## Evadapt website
 
 This repository is the public website preview, separate from BatchWise ML Lab.
 - Keep research/progress content high-level. Do not copy internal papers, algorithms, exact system combinations, experiment setup, evaluation details, results or task information into public pages.
@@ -18,3 +18,5 @@ This repository is the public website preview, separate from BatchWise ML Lab.
 - The contact form is a local-only preview. Never claim delivery or add email/analytics/storage requests without owner authorization and a configured destination. Never put secrets in public assets or source.
 - Verify npm run typecheck, npm test, npm run build. For interactive/responsive changes, run npm run test:browser against the built local preview. Browser tests use an isolated headless profile.
 - Keep shared styles/components small, accessible and consistent with Paper. Preserve unrelated edits. Do not deploy, buy hosting or publish source as part of local preview work.
+
+The current public product name is Evadapt. The repository folder and historical Paper exports retain the earlier BatchWise name. Use Evadapt in all visitor-facing content. The illustration uses slightly softened orange #EF5B2A; brand controls retain the original accent.

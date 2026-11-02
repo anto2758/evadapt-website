@@ -3,8 +3,8 @@ import ContactForm from '@/components/ContactForm';
 import styles from './contact.module.css';
 
 export const metadata: Metadata = {
-  title: 'Build with us — BatchWise',
-  description: 'A big ambition. Room for you. Explore collaborating with BatchWise as a co-founder, manufacturing partner, or research and infrastructure collaborator.',
+  title: 'Build with us — Evadapt',
+  description: 'A big ambition. Room for you. Explore collaborating with Evadapt as a co-founder, manufacturing partner, or research and infrastructure collaborator.',
 };
 
 const invitations = [

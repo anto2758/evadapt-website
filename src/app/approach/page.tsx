@@ -2,8 +2,8 @@ import { BioreactorStory } from '@/components/BioreactorStory';
 import styles from './approach.module.css';
 
 export const metadata = {
-  title: 'Our approach — BatchWise',
-  description: 'Understand the process. Adapt to what changes. Explore the ambition behind BatchWise and learning across manufacturing batches.',
+  title: 'Our approach — Evadapt',
+  description: 'Understand the process. Adapt to what changes. Explore the ambition behind Evadapt and learning across manufacturing batches.',
 };
 
 export default function ApproachPage() {

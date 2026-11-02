@@ -1,4 +1,4 @@
-# BatchWise website preview
+# Evadapt website preview
 
 Next.js App Router + React + TypeScript, exported as static files for the selected cPanel hosting. The source and preview are separate from the ML Lab. No credentials or private research artifacts are included.
 
@@ -44,3 +44,5 @@ The contact form is intentionally local-only. It validates input and shows an ex
 To deploy later, upload the **contents** of `out/` to cPanel's `public_html`. Keep directory structure and dotfiles. Static export needs no Node process in cPanel. The included `.htaccess` serves the site's custom 404; no SPA rewrite is required. Hosting purchase, live deployment, domain setup and mail delivery have not been performed. Remove the preview `robots` noindex setting only after public copy, privacy and contact delivery are ready.
 
 Fonts are self-hosted Inter Tight and IBM Plex Mono; their licenses are included in `public/font-licenses/`. IBM Plex Mono is the web substitute for Paper's mono labels. No tracking or external font services are used.
+
+The current product name is Evadapt. The repository folder and historical Paper design exports retain the earlier BatchWise name. The wireframe illustration uses slightly softened orange (`#EF5B2A`); smaller brand accents retain the original orange.

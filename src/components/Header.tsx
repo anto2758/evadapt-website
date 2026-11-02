@@ -39,7 +39,7 @@ export default function Header() {
   }, [open]);
 
   return <header className="siteHeader"><div className="container headerInner">
-    <a className="brand" href="/" aria-label="BatchWise home"><span className="brandMark" aria-hidden="true" />BatchWise</a>
+    <a className="brand" href="/" aria-label="Evadapt home"><span className="brandMark" aria-hidden="true" />Evadapt</a>
     <button ref={toggle} className="menuToggle" type="button" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
     <nav ref={nav} id="main-navigation" aria-label="Main navigation" className={`navigation${open ? ' isOpen' : ''}`}>
       <a className="mobileHome" href="/" onClick={() => setOpen(false)}>Home</a>

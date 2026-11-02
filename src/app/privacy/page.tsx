@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import styles from './privacy.module.css';
 
 export const metadata: Metadata = {
-  title: 'Privacy notice — BatchWise preview',
-  description: 'How the local BatchWise website preview handles contact form drafts and technical requests.',
+  title: 'Privacy notice — Evadapt preview',
+  description: 'How the local Evadapt website preview handles contact form drafts and technical requests.',
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <section className={`container section ${styles.content}`}>
         <div className="prose">
           <h2>Contact form drafts</h2>
-          <p>The form does not submit, email, or save your name, email address, or message. Your draft stays in the page’s memory while you use it and is cleared when you reload or leave the page. Previewing a message does not send it to BatchWise.</p>
+          <p>The form does not submit, email, or save your name, email address, or message. Your draft stays in the page’s memory while you use it and is cleared when you reload or leave the page. Previewing a message does not send it to Evadapt.</p>
           <h2>Tracking and storage</h2>
           <p>This preview does not use analytics, tracking cookies, or local storage to record your contact draft or activity.</p>
           <h2>Technical requests</h2>
