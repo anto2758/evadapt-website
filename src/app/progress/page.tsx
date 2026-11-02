@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import publicCopy from '@/content/public-pages.json';
 import styles from './progress.module.css';
 
 export const metadata: Metadata = {
   title: 'Progress',
-  description: 'Follow Evadapt’s journey from early research in synthetic processes towards future industry collaboration.',
+  description: 'Verified development milestones and current activities in Evadapt’s journey towards industrial intelligence.',
 };
+const copy = publicCopy.progress;
 
 export default function ProgressPage() {
   return (
@@ -12,37 +14,26 @@ export default function ProgressPage() {
       <header className={`container pageHero ${styles.hero}`}>
         <p className={`eyebrow ${styles.stage}`}>Early-stage research</p>
         <h1 className={styles.headline}>Follow the journey.</h1>
-        <p className="lead muted">A considered path from research in synthetic processes to a useful product, shaped with people who understand manufacturing.</p>
+        <p className="lead muted">{copy.lead}</p>
       </header>
-
-      <section className="container" aria-label="The path ahead">
+      <section className="container" aria-label="Development milestones and current activities">
         <ol className={styles.stages}>
-          <li>
-            <span className={styles.number} aria-hidden="true">01</span>
-            <h2>Research foundations</h2>
-            <p>Explore how industrial intelligence could adapt to changing conditions.</p>
-          </li>
-          <li>
-            <span className={styles.number} aria-hidden="true">02</span>
-            <h2>Prototype development</h2>
-            <p>Bring the research into an early prototype of adaptive industrial intelligence.</p>
-          </li>
-          <li>
-            <span className={styles.number} aria-hidden="true">03</span>
-            <h2>Future industry collaboration</h2>
-            <p>Connect the work with manufacturing expertise and the realities of day-to-day operations.</p>
-          </li>
+          {copy.stages.map((stage, index) => <li key={stage.title}>
+            <span className={styles.number} aria-hidden="true">0{index + 1}</span>
+            <div><h2>{stage.title}</h2><p className={styles.status}>{stage.status}</p></div>
+            <p>{stage.text}</p>
+          </li>)}
         </ol>
+        <p className={styles.note}>{copy.note}</p>
       </section>
-
       <section className={`container ${styles.updates}`} aria-labelledby="updates-title">
-        <h2 id="updates-title" className="sectionTitle">Updates</h2>
+        <h2 id="updates-title" className="sectionTitle">{copy.updatesTitle}</h2>
         <article className={styles.update}>
-          <p className="eyebrow muted">Research note</p>
+          <p className="eyebrow muted">{copy.updateLabel}</p>
           <div>
-            <h3><a href="/progress/why-simulation/">Why we start in a simulated process</a></h3>
-            <p className="muted">A synthetic environment gives early research room to ask better questions before real-world collaboration.</p>
-            <a className="textLink" href="/progress/why-simulation/">Read update <span aria-hidden="true">↗</span></a>
+            <h3><a href="/progress/why-simulation/">{copy.updateTitle}</a></h3>
+            <p className="muted">{copy.updateSummary}</p>
+            <a className="textLink" href="/progress/why-simulation/">{copy.updateLink} <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </section>

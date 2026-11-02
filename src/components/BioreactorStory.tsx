@@ -1,4 +1,5 @@
 import styles from './bioreactor-story.module.css';
+import publicCopy from '@/content/public-pages.json';
 
 const scenes = [
   { step: 'Batch 1 / Detect', title: 'Oxygen starts to fall.', description: 'Dissolved oxygen drops during the batch. The current model no longer explains what the sensors observe.', short: 'Unexpected change', summary: 'An unfamiliar fault changes the conditions.', offset: 0, plot: 'Oxygen falls' },
@@ -22,10 +23,10 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
           <image href="/bioreactor.svg" width="1312" height="430" />
         </svg>
         <p className="eyebrow">{scene.step}</p>
-        <h3>{compact ? scene.short : scene.title}</h3>
-        <p>{compact ? scene.summary : scene.description}</p>
+        <h3>{compact ? publicCopy.approach.story[index].title : scene.title}</h3>
+        <p>{compact ? publicCopy.approach.story[index].text : scene.description}</p>
       </article>)}</div>
-      {compact && <p className={styles.concept}>A conceptual illustration of the ambition. Our work is early research using synthetic data.</p>}
+      {compact && <p className={styles.concept}>{publicCopy.approach.qualification}</p>}
     </div>
   </section>;
 }

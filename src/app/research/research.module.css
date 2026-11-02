@@ -36,7 +36,9 @@
   font-size: 12px;
   line-height: 18px;
 }
-.questionList p { font-size: 26px; letter-spacing: -0.02em; line-height: 34px; }
+.questionCopy { max-width: 800px; }
+.questionCopy h3 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; line-height: 34px; }
+.questionCopy p { margin-top: 14px; color: #555; font-size: 19px; line-height: 28px; }
 .orange { background: #f4511e; color: #202020; }
 .environment { padding-top: 48px; padding-bottom: 48px; }
 .environmentCopy { max-width: 700px; }
@@ -61,7 +63,8 @@
   .questions { padding-bottom: 40px; }
   .questionList li { gap: 16px; }
   .number { width: 24px; }
-  .questionList p { font-size: 23px; line-height: 31px; }
+  .questionCopy h3 { font-size: 23px; line-height: 31px; }
+  .questionCopy p { font-size: 17px; line-height: 25px; }
   .environment { padding-top: 40px; padding-bottom: 40px; }
   .collaboration { align-items: flex-start; flex-direction: column; gap: 24px; padding-top: 40px; padding-bottom: 48px; }
 }

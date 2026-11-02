@@ -1,0 +1,100 @@
+{
+  "approach": {
+    "lead": "Raw materials vary. Equipment drifts. An unexpected disturbance can change how a batch behaves. Evadapt’s ambition is to understand those changes, respond to unfamiliar faults and carry useful experience into the next batch.",
+    "principles": [
+      {
+        "title": "Understand",
+        "text": "A sensor reading matters in the context of the process around it. We want Evadapt to build a useful understanding of how a batch is behaving and recognise when that picture is no longer enough. For manufacturing teams, the aim is intelligence that understands the process it operates."
+      },
+      {
+        "title": "Respond",
+        "text": "Recognising a change is only part of the challenge. The ambition is to adapt the operating response when conditions become unfamiliar, while respecting the process’s operating limits. We’re exploring how to move from identifying a problem towards helping a batch recover, even when the fault was not anticipated."
+      },
+      {
+        "title": "Learn",
+        "text": "An incident should leave something useful behind. We want experience from one batch to help the system recognise related changes and respond more effectively in later batches. The research question is how to carry that experience forward while recognising that a new batch may need a different response."
+      }
+    ],
+    "story": [
+      {
+        "title": "Unexpected change",
+        "text": "In this conceptual example, dissolved oxygen begins to fall. The batch is moving away from its intended conditions, and the cause is unfamiliar."
+      },
+      {
+        "title": "Adaptive response",
+        "text": "Aeration and nutrient feed are adjusted with the aim of bringing oxygen back towards the intended conditions. The illustration shows the desired behaviour, rather than an experimental result."
+      },
+      {
+        "title": "Learning across batches",
+        "text": "Experience from that incident informs a later batch. The ambition is to recognise a related change earlier and make a more appropriate response."
+      }
+    ],
+    "qualification": "A conceptual illustration of the ambition. Our work is early research using synthetic data.",
+    "context": "The longer-term goal is a plug-and-play system that adapts to different processes with less process-specific rebuilding. Reaching that goal will require work on integration, process understanding and evidence from industry. We are beginning with a synthetic bioreactor environment; cross-industry deployment is an ambition, not a capability we have demonstrated.",
+    "links": [
+      "Explore the research",
+      "Discuss collaboration"
+    ]
+  },
+  "research": {
+    "lead": "We’re investigating how industrial intelligence could respond to unfamiliar faults, adapt as conditions change and learn across batches. Computer science, machine learning and process control provide the foundations for this work.",
+    "introduction": "Physical process models give a way to describe how a process behaves. Machine learning offers ways to learn from observations and experience. AI reasoning can help interpret a situation in context. We’re exploring their contribution to a purpose-built industrial system, with LLMs as one component. The ambition extends beyond a standalone or fine-tuned language model; it depends on understanding and acting within a physical process.",
+    "questions": [
+      {
+        "title": "Responding to unfamiliar faults",
+        "text": "A useful system needs to handle situations that were not anticipated during development. We’re asking how it could recognise that its current understanding is incomplete and still make a useful contribution to recovery. This is a research objective, not a capability established by the work so far."
+      },
+      {
+        "title": "Adapting to changing conditions",
+        "text": "A process can change between batches as well as within one. We’re investigating how intelligence could remain useful as those conditions evolve, reducing the need to rebuild a solution for each variation. The challenge includes knowing when past experience is relevant and when it needs to be reconsidered."
+      },
+      {
+        "title": "Learning usefully across batches",
+        "text": "Recording an incident is different from learning something that improves a later response. We’re exploring what useful learning would mean for a manufacturing process: experience that can inform future decisions while remaining sensitive to the circumstances of the current batch. This remains part of the work ahead."
+      }
+    ],
+    "environmentTitle": "A first environment for research.",
+    "environment": "Our starting point is a synthetic bioreactor, where oxygen availability, nutrient supply and changing process conditions provide a concrete setting for development. It gives us room to investigate interacting behaviour before an industry trial. Simulation can support the development of ideas and software; industrial validation requires separate evidence from real processes, their equipment and the people responsible for them.",
+    "collaborationTitle": "Research grows through dialogue.",
+    "collaboration": "We welcome researchers and manufacturing specialists who can sharpen the questions, challenge assumptions and help connect this work with a useful industrial problem.",
+    "collaborationLink": "Explore collaboration"
+  },
+  "progress": {
+    "lead": "Evadapt has moved from an idea into a working research environment and early prototype development. We are building and checking the foundations in simulation, with the longer-term goal of bringing adaptive intelligence into industrial processes.",
+    "stages": [
+      {
+        "title": "Simulation environment",
+        "status": "In use for development",
+        "text": "A synthetic bioreactor environment and supporting development tooling have been built. They provide a place to develop early ideas and run repeatable development studies. Work on the environment continues as the prototype takes shape."
+      },
+      {
+        "title": "Prototype development",
+        "status": "Under way",
+        "text": "Early modelling and control components have been implemented. Development and checks continue in simulation, including work to improve and check simulation performance. These are building milestones; completed autonomous operation and useful learning across batches remain goals for the wider system."
+      },
+      {
+        "title": "Industry collaboration",
+        "status": "Future stage",
+        "text": "The next setting for the ambition is a bounded industrial problem, shaped with manufacturing partners. That will involve understanding a process, practical constraints and what meaningful value would look like. Industrial validation is a separate stage; no industrial deployment or performance is being claimed."
+      }
+    ],
+    "updatesTitle": "From the development work",
+    "updateLabel": "Development note",
+    "updateTitle": "Why we start in a simulated process",
+    "updateSummary": "The synthetic bioreactor environment is in use for development. Here is why it gives Evadapt a concrete starting point, and how it fits into the path towards industry collaboration.",
+    "updateLink": "Read update",
+    "note": "This page shares selected milestones and current activities. Research findings and technical implementation details remain private."
+  },
+  "update": {
+    "eyebrow": "Progress / Development note",
+    "title": "Why we start in a simulated process",
+    "paragraphs": [
+      "We have built a synthetic bioreactor environment and supporting development tooling as a starting point for Evadapt. A bioreactor gives the ambition a concrete setting: oxygen availability, nutrient supply and changing operating conditions are connected parts of a process. An unexpected change can make the question of how to respond tangible. Our illustration uses falling oxygen to explain the intended experience, without presenting it as a result from the research.",
+      "The environment is now in use for prototype development. Early modelling and control components have been implemented, and work continues on developing and checking them in simulation. Repeatable development studies give us a way to revisit a situation as the software changes. Current activity also includes improving and checking simulation performance so the environment remains practical for ongoing development. These are milestones in building the foundations; they do not establish completed autonomous operation, unfamiliar-fault recovery or useful learning across batches.",
+      "Simulation is a starting environment, not an industrial deployment. A useful product will also need to work with real equipment, process constraints and the people responsible for production. We want future collaboration to begin with a bounded manufacturing problem and a shared understanding of what would make a difference. Evidence from that setting will be needed to assess industrial value. For now, the public story is the work being built and the questions motivating it. Research methods, findings and detailed implementation remain private."
+    ],
+    "collaborationTitle": "Help shape what comes next.",
+    "collaboration": "Bring a manufacturing challenge, a research perspective or experience building industrial products. We welcome conversations that help turn this research ambition into useful work.",
+    "collaborationLink": "Build with us"
+  }
+}

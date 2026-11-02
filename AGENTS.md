@@ -11,7 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Evadapt website
 
 This repository is the public website preview, separate from BatchWise ML Lab.
-- Keep research/progress content high-level. Do not copy internal papers, algorithms, exact system combinations, experiment setup, evaluation details, results or task information into public pages.
+- Public narrative: Explain industrial problems, intended capabilities and broad research foundations using the concepts already approved on the homepage. Publish manually curated, verified milestones and current activities. Keep selected papers, algorithms, exact system combinations, architecture, experiment configurations, evaluation procedures, findings, results, metrics, technical blockers, internal task names and deadlines private. Separate ambition, implemented components and validated capability. Use Planban through its tools for status verification; keep internal references out of public assets.
 - Preserve the approved homepage introduction unless the owner requests a change.
 - The canonical illustration is public/bioreactor.svg, exported from the current Paper homepage. Reuse it on Home and Approach; do not restore older raster renders.
 - Use Next.js static export with trailing slashes for cPanel. Do not add server-only features without reviewing the hosting implications.
