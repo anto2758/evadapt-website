@@ -1,0 +1,22 @@
+.form { width: 100%; min-width: 0; }
+.previewNote { margin: 0 0 28px; color: #fff; font-size: 15px; line-height: 1.5; }
+.field { margin-bottom: 24px; }
+.field label { display: block; color: #ddd; font-size: 17px; line-height: 24px; }
+.required { color: #ccc; font-size: 13px; }
+.field input, .field textarea { display: block; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid #888; border-radius: 0; background: transparent; color: #fff; font: inherit; font-size: 18px; line-height: 1.5; }
+.field textarea { resize: vertical; min-height: 112px; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 2px solid #f4511e; outline-offset: 5px; }
+.field input[aria-invalid='true'], .field textarea[aria-invalid='true'] { border-bottom-color: #ffb59f; }
+.error { margin: 10px 0 0; color: #ffb59f; font-size: 15px; line-height: 1.5; }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.privacy { margin: 0; color: #ccc; font-size: 13px; line-height: 20px; }
+.privacy a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.button { flex-shrink: 0; min-height: 48px; padding: 14px 24px; border: 0; border-radius: 0; color: #202020; background: #f4511e; cursor: pointer; font: inherit; font-size: 17px; line-height: 22px; }
+.button:hover { background: #ff7043; }
+.button:disabled { opacity: .6; cursor: default; }
+.confirmation { margin: 24px 0 0; color: #fff; font-size: 17px; line-height: 25px; }
+.confirmation:empty { display: none; }
+@media (max-width: 600px) {
+  .actions { align-items: flex-start; flex-direction: column; }
+  .button { width: 100%; }
+}

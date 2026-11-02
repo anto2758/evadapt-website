@@ -1,0 +1,122 @@
+(
+    <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: 'fit-content', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', WebkitFontSmoothing: 'antialiased', width: '1440px' }}>
+      <div style={{ alignItems: 'center', borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '28px', paddingInline: '64px', width: '1440px' }}>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
+          <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '24px' }} />
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 700, letterSpacing: '-0.05em', lineHeight: '36px' }}>
+            BatchWise
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Approach
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Research
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Progress
+          </div>
+          <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', paddingBlock: '12px', paddingInline: '20px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontWeight: 600, lineHeight: '20px', textDecoration: 'underline 1px', textUnderlineOffset: '4px' }}>
+              Build with us ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '32px', paddingBottom: '64px', paddingInline: '64px', paddingTop: '56px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+          EUROPEAN-MADE / BUILD WITH US
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '80px', fontWeight: 600, letterSpacing: '-0.05em', lineHeight: '80px', whiteSpace: 'pre-wrap' }}>
+          A big ambition.<br />Room for you.
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', justifyContent: 'end' }}>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '20px', lineHeight: '29px', width: '640px' }}>
+            We’re looking for co-founders, manufacturing partners and people building Europe’s AI infrastructure.
+          </div>
+        </div>
+      </div>
+      <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '32px', paddingBlock: '28px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '80px' }}>
+          01
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 500, letterSpacing: '-0.025em', lineHeight: '35px', width: '480px' }}>
+          Co-founders
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '620px' }}>
+          Help turn a research ambition into a useful industrial product.
+        </div>
+      </div>
+      <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '32px', paddingBlock: '28px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '80px' }}>
+          02
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 500, letterSpacing: '-0.025em', lineHeight: '35px', width: '480px' }}>
+          Manufacturing partners
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '620px' }}>
+          Help us understand a real process challenge and what meaningful progress would look like.
+        </div>
+      </div>
+      <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '32px', paddingBlock: '28px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '80px' }}>
+          03
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 500, letterSpacing: '-0.025em', lineHeight: '35px', width: '480px' }}>
+          Research &amp; infrastructure collaborators
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '620px' }}>
+          Explore ideas and build the foundations with European technology and customer control in mind.
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', display: 'flex', gap: '112px', padding: '64px', width: '1440px' }}>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '20px', width: '560px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+            START A CONVERSATION
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', letterSpacing: '-0.03em', lineHeight: '44px', whiteSpace: 'pre-wrap' }}>
+            Tell us what<br />you’d like to build.
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '25px', whiteSpace: 'pre-wrap' }}>
+            Interested in working together?<br />Leave a message and we’ll take it from there.
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '22px', width: '640px' }}>
+          <div style={{ borderBottomColor: '#777777', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '58px', width: '640px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#DDDDDD', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '24px' }}>
+              Your name
+            </div>
+          </div>
+          <div style={{ borderBottomColor: '#777777', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '58px', width: '640px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#DDDDDD', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '24px' }}>
+              Email address
+            </div>
+          </div>
+          <div style={{ borderBottomColor: '#777777', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '112px', width: '640px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#DDDDDD', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '24px' }}>
+              What would you like to build with us?
+            </div>
+          </div>
+          <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '20px', justifyContent: 'space-between' }}>
+            <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '13px', lineHeight: '19px', whiteSpace: 'pre-wrap' }}>
+              We’ll use your details to reply.<br />No mailing lists. Privacy notice ↗
+            </div>
+            <div style={{ alignItems: 'center', backgroundColor: '#F4511E', boxSizing: 'border-box', display: 'flex', minHeight: '48px', paddingBlock: '14px', paddingInline: '24px' }}>
+              <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+                Send a message ↗
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', borderTopColor: '#555555', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '25px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          BATCHWISE / AUTONOMOUS INTELLIGENCE
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          WEBSITE CONCEPT · NOVEMBER 2026
+        </div>
+      </div>
+    </div>
+  )

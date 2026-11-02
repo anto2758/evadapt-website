@@ -1,0 +1,67 @@
+(
+    <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSize: '12px', fontSynthesis: 'none', height: 'fit-content', lineHeight: '16px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', WebkitFontSmoothing: 'antialiased', width: '1440px' }}>
+      <div style={{ alignItems: 'center', borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '28px', paddingInline: '64px', width: '1440px' }}>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
+          <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '24px' }} />
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 700, letterSpacing: '-0.05em', lineHeight: '36px' }}>
+            BatchWise
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Approach
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Research
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#F4511E', fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}>
+            Progress
+          </div>
+          <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', paddingBlock: '12px', paddingInline: '20px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+              Build with us ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '36px', paddingBottom: '56px', paddingInline: '64px', paddingTop: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+          Progress / Research note
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '80px', fontWeight: 600, letterSpacing: '-0.05em', lineHeight: '80px', maxWidth: '1080px' }}>
+          Why we start in a simulated process
+        </div>
+        <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', flexShrink: 0, height: '4px', width: '64px' }} />
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '64px', paddingInline: '288px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+          Manufacturing decisions are shaped by a complex mix of changing conditions, practical experience and competing priorities. Before bringing a new idea into that setting, there is value in creating space to explore what a useful tool should help people understand.
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+          BatchWise begins with early-stage research in synthetic processes. A simulated environment makes it possible to revisit questions, examine different situations and build a shared language for discussing them. It gives the work a deliberate starting point, where ideas can become clearer before they meet the complexity of everyday operations.
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+          The longer-term ambition is to connect this foundation with people who know manufacturing from the inside. Their questions, constraints and judgement will matter in shaping a product that belongs in real working environments. Starting in simulation is one part of that journey: a way to learn with focus, make the purpose tangible and prepare for meaningful collaboration.
+        </div>
+      </div>
+      <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '64px', paddingInline: '288px', paddingTop: '48px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px' }}>
+          Help shape what comes next.
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+          Bring your perspective on manufacturing, research or building useful products.
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', display: 'inline-block', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', fontWeight: 600, lineHeight: '28px' }}>
+          Build with us ↗
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', borderTopColor: '#555555', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '25px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          BATCHWISE / AUTONOMOUS INTELLIGENCE
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          WEBSITE CONCEPT · NOVEMBER 2026
+        </div>
+      </div>
+    </div>
+  )

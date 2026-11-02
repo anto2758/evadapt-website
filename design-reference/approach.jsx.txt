@@ -1,0 +1,111 @@
+(
+    <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSynthesis: 'none', height: 'fit-content', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', WebkitFontSmoothing: 'antialiased', width: '1440px' }}>
+      <div style={{ alignItems: 'center', borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '28px', paddingInline: '64px', width: '1440px' }}>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
+          <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '24px' }} />
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 700, letterSpacing: '-0.05em', lineHeight: '36px' }}>
+            BatchWise
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#F4511E', fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}>
+            Approach
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Research
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Progress
+          </div>
+          <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', paddingBlock: '12px', paddingInline: '20px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+              Build with us ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '28px', paddingBottom: '72px', paddingInline: '64px', paddingTop: '80px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', letterSpacing: '0.04em', lineHeight: '18px' }}>
+          OUR APPROACH
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '80px', fontWeight: 600, letterSpacing: '-0.05em', lineHeight: '80px', whiteSpace: 'pre-wrap', width: '1180px' }}>
+          Understand the process.<br />Adapt to what changes.
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '600px' }}>
+          Our ambition is to understand a process, respond to unfamiliar faults, and learn across batches.
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', paddingBottom: '64px', paddingInline: '64px' }}>
+        <div style={{ alignItems: 'center', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '40px', paddingBlock: '28px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '64px' }}>
+            01
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px', width: '400px' }}>
+            Understand
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '600px' }}>
+            Build a clearer picture of how a process behaves.
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '40px', paddingBlock: '28px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '64px' }}>
+            02
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px', width: '400px' }}>
+            Respond
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '600px' }}>
+            Adapt when unfamiliar faults change the conditions.
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '40px', paddingBlock: '28px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '64px' }}>
+            03
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px', width: '400px' }}>
+            Learn
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '600px' }}>
+            Carry useful understanding from one batch to the next.
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', paddingInline: '64px' }}>
+        <div style={{ backgroundColor: '#F4511E', backgroundImage: 'url(https://app.paper.design/file-assets/01M6EC4F8241WVNF212ZCEBFQG/01M6EER32HCJVY03RRDV84MAAX.png)', backgroundPosition: '50%', backgroundRepeat: 'no-repeat', backgroundSize: 'contain', boxSizing: 'border-box', flexShrink: 0, height: '438px', left: '0px', position: 'relative', top: '0px', width: '1312px' }} />
+        <div style={{ boxSizing: 'border-box', display: 'flex', gap: '40px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '410px' }}>
+            Unexpected change
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '410px' }}>
+            Adaptive response
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: 0, fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '410px' }}>
+            Learning across batches
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '16px', lineHeight: '24px', width: '760px' }}>
+          A conceptual illustration of the ambition. Our work is early research using synthetic data.
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', gap: '48px', paddingBottom: '72px', paddingInline: '64px', paddingTop: '64px' }}>
+        <div style={{ borderBottomColor: '#202020', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBottom: '6px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+            Explore the research ↗
+          </div>
+        </div>
+        <div style={{ borderBottomColor: '#202020', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBottom: '6px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+            Follow the journey ↗
+          </div>
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', borderTopColor: '#555555', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '25px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          BATCHWISE / AUTONOMOUS INTELLIGENCE
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          WEBSITE CONCEPT · NOVEMBER 2026
+        </div>
+      </div>
+    </div>
+  )

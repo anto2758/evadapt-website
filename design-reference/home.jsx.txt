@@ -1,0 +1,445 @@
+(
+    <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSize: '12px', fontSynthesis: 'none', height: 'fit-content', lineHeight: '16px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', WebkitFontSmoothing: 'antialiased', width: '1440px' }}>
+      <div style={{ alignItems: 'center', borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '28px', paddingInline: '64px', width: '1440px' }}>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
+          <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '24px' }} />
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 700, letterSpacing: '-0.05em', lineHeight: '36px' }}>
+            BatchWise
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Approach
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Research
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Progress
+          </div>
+          <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', paddingBlock: '12px', paddingInline: '20px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+              Build with us ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '32px', paddingBottom: '48px', paddingInline: '64px', paddingTop: '56px' }}>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '20px', fontWeight: 600, lineHeight: '26px' }}>
+            European-made. Help advance European tech sovereignty.
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', letterSpacing: '0.04em', lineHeight: '16px' }}>
+            RESEARCH IN PROGRESS · EUROPE
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '88px', fontWeight: 600, letterSpacing: '-0.055em', lineHeight: '88px', whiteSpace: 'pre-wrap' }}>
+          Autonomous intelligence.<br />Every batch smarter.
+        </div>
+        <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', gap: '80px', justifyContent: 'space-between' }}>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '18px', paddingTop: '4px' }}>
+            <div style={{ borderBottomColor: '#202020', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', paddingBottom: '10px', width: '210px' }}>
+              <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+                Explore the approach ↗
+              </div>
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#666666', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', whiteSpace: 'pre-wrap', width: '360px' }}>
+              Currently developing and testing the<br />foundations on synthetic processes.
+            </div>
+          </div>
+          <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '20px', width: '640px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '20px', lineHeight: '29px', width: '640px' }}>
+              We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '25px', width: '640px' }}>
+              A research-led system, not a standalone or fine-tuned LLM. Physical models, machine learning, planning and memory work together—with LLMs as one component.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '24px', paddingBlock: '32px', paddingInline: '64px', width: '1440px' }}>
+        <div style={{ boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', width: '1312px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '18px' }}>
+            LEARNING ACROSS BIOREACTOR BATCHES
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '18px' }}>
+            CONCEPT ILLUSTRATION · NOT EXPERIMENTAL RESULTS
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexShrink: '0', height: '404px', position: 'relative', width: '1312px' }}>
+          <svg xmlns="http://www.w3.org/2000/svg" width="1312" height="430" viewBox="0 0 1312 430" style={{ display: 'inline-block', left: '0px', position: 'absolute', top: '0px' }}>
+            <g transform="translate(0 0)">
+              <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M113 87V293M145 80V300M205 80V300M237 87V293" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.55' }} />
+              <ellipse cx="175" cy="131" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="157" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="183" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="209" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="235" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="261" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <rect x="159" y="39" width="32" height="22" fill="#202020" stroke="#202020" strokeWidth="1.5" />
+              <path d="M175 61V282" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M152 199L175 192L198 199L175 205Z M152 251L175 244L198 251L175 257Z" fill="none" stroke="#202020" strokeWidth="1.2" />
+              <path d="M118 302V328M232 302V328" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#202020" style={{ opacity: '0.6' }} />
+              <path d="M116 94V64H46" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#F4511E" stroke="#202020" strokeWidth="1.5" />
+              <path d="M68 52H90" fill="none" stroke="#202020" strokeWidth="2" />
+              <path d="M103 278H58V317H32" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M100 278H237" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M234 100L220 147" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M232 105L296 105V202H326" fill="none" stroke="#202020" strokeWidth="1.5" strokeDasharray="4 5" />
+              <rect x="287" y="202" width="100" height="93" rx="1" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M297 215V274H376" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M299 230H375" fill="none" stroke="#202020" strokeWidth="0.8" strokeDasharray="4 4" />
+              <path d="M299 229L312 232L324 239L337 241L350 251L362 260L375 264" fill="none" stroke="#FFFFFF" strokeWidth="2.2" />
+              <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#202020" strokeWidth="1.5" />
+            </g>
+            <circle cx="137" cy="219" r="2" fill="#FFFFFF" />
+            <circle cx="211" cy="242" r="2.5" fill="#FFFFFF" />
+            <circle cx="153" cy="267" r="2" fill="#FFFFFF" />
+            <circle cx="191" cy="196" r="2" fill="#FFFFFF" />
+            <g transform="translate(450 0)">
+              <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M113 87V293M145 80V300M205 80V300M237 87V293" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.55' }} />
+              <ellipse cx="175" cy="131" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="157" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="183" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="209" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="235" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="261" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <rect x="159" y="39" width="32" height="22" fill="#202020" stroke="#202020" strokeWidth="1.5" />
+              <path d="M175 61V282" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M152 199L175 192L198 199L175 205Z M152 251L175 244L198 251L175 257Z" fill="none" stroke="#202020" strokeWidth="1.2" />
+              <path d="M118 302V328M232 302V328" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#202020" style={{ opacity: '0.6' }} />
+              <path d="M116 94V64H46" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#F4511E" stroke="#202020" strokeWidth="1.5" />
+              <path d="M79 53V75" fill="none" stroke="#202020" strokeWidth="2" />
+              <path d="M103 278H58V317H32" fill="none" stroke="#FFFFFF" strokeWidth="2.5" />
+              <path d="M100 278H237" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M234 100L220 147" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M232 105L296 105V202H326" fill="none" stroke="#202020" strokeWidth="1.5" strokeDasharray="4 5" />
+              <rect x="287" y="202" width="100" height="93" rx="1" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M297 215V274H376" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M299 230H375" fill="none" stroke="#202020" strokeWidth="0.8" strokeDasharray="4 4" />
+              <path d="M299 264L311 260L324 252L337 241L350 233L363 229L375 230" fill="none" stroke="#FFFFFF" strokeWidth="2.2" />
+              <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#202020" strokeWidth="1.5" />
+            </g>
+            <circle cx="572" cy="184" r="2.6" fill="#FFFFFF" />
+            <circle cx="601" cy="203" r="1.7" fill="#FFFFFF" />
+            <circle cx="630" cy="222" r="1.7" fill="#FFFFFF" />
+            <circle cx="659" cy="241" r="2.6" fill="#FFFFFF" />
+            <circle cx="578" cy="260" r="1.7" fill="#FFFFFF" />
+            <circle cx="607" cy="185" r="1.7" fill="#FFFFFF" />
+            <circle cx="636" cy="204" r="2.6" fill="#FFFFFF" />
+            <circle cx="665" cy="223" r="1.7" fill="#FFFFFF" />
+            <circle cx="584" cy="242" r="1.7" fill="#FFFFFF" />
+            <circle cx="613" cy="261" r="2.6" fill="#FFFFFF" />
+            <circle cx="642" cy="186" r="1.7" fill="#FFFFFF" />
+            <circle cx="671" cy="205" r="1.7" fill="#FFFFFF" />
+            <circle cx="590" cy="224" r="2.6" fill="#FFFFFF" />
+            <circle cx="619" cy="243" r="1.7" fill="#FFFFFF" />
+            <circle cx="648" cy="262" r="1.7" fill="#FFFFFF" />
+            <circle cx="677" cy="187" r="2.6" fill="#FFFFFF" />
+            <circle cx="596" cy="206" r="1.7" fill="#FFFFFF" />
+            <circle cx="625" cy="225" r="1.7" fill="#FFFFFF" />
+            <circle cx="654" cy="244" r="2.6" fill="#FFFFFF" />
+            <circle cx="573" cy="263" r="1.7" fill="#FFFFFF" />
+            <circle cx="602" cy="188" r="1.7" fill="#FFFFFF" />
+            <circle cx="631" cy="207" r="2.6" fill="#FFFFFF" />
+            <circle cx="660" cy="226" r="1.7" fill="#FFFFFF" />
+            <g transform="translate(900 0)">
+              <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M113 87V293M145 80V300M205 80V300M237 87V293" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.55' }} />
+              <ellipse cx="175" cy="131" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="157" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="183" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="209" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="235" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <ellipse cx="175" cy="261" rx="89" ry="26" fill="none" stroke="#202020" strokeWidth="0.65" style={{ opacity: '0.5' }} />
+              <rect x="159" y="39" width="32" height="22" fill="#202020" stroke="#202020" strokeWidth="1.5" />
+              <path d="M175 61V282" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M152 199L175 192L198 199L175 205Z M152 251L175 244L198 251L175 257Z" fill="none" stroke="#202020" strokeWidth="1.2" />
+              <path d="M118 302V328M232 302V328" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#202020" style={{ opacity: '0.6' }} />
+              <path d="M116 94V64H46" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#F4511E" stroke="#202020" strokeWidth="1.5" />
+              <path d="M68 52H90" fill="none" stroke="#202020" strokeWidth="2" />
+              <path d="M103 278H58V317H32" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M100 278H237" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M234 100L220 147" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M232 105L296 105V202H326" fill="none" stroke="#202020" strokeWidth="1.5" strokeDasharray="4 5" />
+              <rect x="287" y="202" width="100" height="93" rx="1" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M297 215V274H376" fill="none" stroke="#202020" strokeWidth="1.5" />
+              <path d="M299 230H375" fill="none" stroke="#202020" strokeWidth="0.8" strokeDasharray="4 4" />
+              <path d="M299 231L311 228L324 232L337 229L350 231L363 228L375 230" fill="none" stroke="#FFFFFF" strokeWidth="2.2" />
+              <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#202020" strokeWidth="1.5" />
+            </g>
+            <circle cx="1022" cy="184" r="2.6" fill="#FFFFFF" />
+            <circle cx="1051" cy="203" r="1.7" fill="#FFFFFF" />
+            <circle cx="1080" cy="222" r="1.7" fill="#FFFFFF" />
+            <circle cx="1109" cy="241" r="2.6" fill="#FFFFFF" />
+            <circle cx="1028" cy="260" r="1.7" fill="#FFFFFF" />
+            <circle cx="1057" cy="185" r="1.7" fill="#FFFFFF" />
+            <circle cx="1086" cy="204" r="2.6" fill="#FFFFFF" />
+            <circle cx="1115" cy="223" r="1.7" fill="#FFFFFF" />
+            <circle cx="1034" cy="242" r="1.7" fill="#FFFFFF" />
+            <circle cx="1063" cy="261" r="2.6" fill="#FFFFFF" />
+            <circle cx="1092" cy="186" r="1.7" fill="#FFFFFF" />
+            <circle cx="1121" cy="205" r="1.7" fill="#FFFFFF" />
+            <circle cx="1040" cy="224" r="2.6" fill="#FFFFFF" />
+            <path d="M398 197H424M418 191L424 197L418 203" fill="none" stroke="#202020" strokeWidth="1.5" />
+            <path d="M837 203V52H860M854 46L860 52L854 58" fill="none" stroke="#202020" strokeDasharray="4 5" />
+            <path d="M865 28H900L911 39V77H865Z M900 28V39H911 M873 48H902 M873 57H897 M873 66H902" fill="none" stroke="#202020" strokeWidth="1.3" />
+            <path d="M917 52H1236V195M1231 189L1236 195L1241 189" fill="none" stroke="#202020" strokeDasharray="4 5" />
+          </svg>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', left: '287px', lineHeight: '16px', position: 'absolute', top: '308px', width: 'max-content' }}>
+            OXYGEN FALLS
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', left: '737px', lineHeight: '16px', position: 'absolute', top: '308px', width: 'max-content' }}>
+            OXYGEN RECOVERS
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', left: '1187px', lineHeight: '16px', position: 'absolute', top: '308px', width: 'max-content' }}>
+            OXYGEN STEADIER
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', left: '487px', lineHeight: '16px', position: 'absolute', top: '30px', width: 'max-content' }}>
+            LESS FEED
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', left: '475px', lineHeight: '16px', position: 'absolute', top: '345px', width: 'max-content' }}>
+            MORE AIR
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', left: '813px', lineHeight: '16px', position: 'absolute', top: '84px', width: 'max-content' }}>
+            INCIDENT RECORD
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', width: '1312px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+            DISSOLVED OXYGEN OVER TIME · SHARED SCALE
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+            DASHED LINE = REFERENCE · SCHEMATIC ONLY
+          </div>
+        </div>
+        <div style={{ borderTopColor: '#202020', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '40px', paddingTop: '24px', width: '1312px' }}>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '10px', width: '410px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+              BATCH 1 / DETECT
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '23px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: '27px' }}>
+              Oxygen starts to fall.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '24px' }}>
+              Dissolved oxygen drops during the batch. The current model no longer explains what the sensors observe.
+            </div>
+          </div>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '10px', width: '410px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+              BATCH 1 / ADAPT
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '23px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: '27px' }}>
+              More air. Less feed.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '24px' }}>
+              In this example, increase aeration and reduce nutrient feed to help dissolved oxygen recover.
+            </div>
+          </div>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '10px', width: '410px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+              BATCH 2 / APPLY LEARNING
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '23px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: '27px' }}>
+              Recognise it earlier next time.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '17px', lineHeight: '24px' }}>
+              Use checked knowledge from the previous batch to inform an earlier response. The goal: steadier oxygen.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '40px', paddingBlock: '72px', paddingInline: '64px' }}>
+        <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px' }}>
+            02 / THE RESEARCH
+          </div>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '22px', width: '864px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '48px', letterSpacing: '-0.035em', lineHeight: '51px', whiteSpace: 'pre-wrap' }}>
+              Grounded in physics.<br />Built to keep learning.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: 'system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '650px' }}>
+              We’re exploring how process models, machine learning and AI reasoning can work together, drawing on current research in computer science and process control. We test these ideas in synthetic processes, measuring what works and where the limits remain.
+            </div>
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ alignItems: 'center', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '25px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#666666', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px', width: '50px' }}>
+              01
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: 'system-ui, sans-serif', fontSize: '25px', letterSpacing: '-0.02em', lineHeight: '30px', width: '350px' }}>
+              Understand the process
+            </div>
+            <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '8px', width: '560px' }}>
+              <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+                Combine physical knowledge with patterns learned from data.
+              </div>
+              <div style={{ boxSizing: 'border-box', color: '#666666', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '11px', lineHeight: '14px' }}>
+                HYBRID MODELS
+              </div>
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexBasis: '0%', flexGrow: '1', fontFamily: 'system-ui, sans-serif', fontSize: '24px', lineHeight: '30px', textAlign: 'right' }}>
+              ↗
+            </div>
+          </div>
+          <div style={{ alignItems: 'center', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '25px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#666666', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px', width: '50px' }}>
+              02
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: 'system-ui, sans-serif', fontSize: '25px', letterSpacing: '-0.02em', lineHeight: '30px', width: '350px' }}>
+              Explore possible responses
+            </div>
+            <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '8px', width: '560px' }}>
+              <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+                Use predictions and constraints to compare candidate actions.
+              </div>
+              <div style={{ boxSizing: 'border-box', color: '#666666', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '11px', lineHeight: '14px' }}>
+                MODEL-BASED PLANNING
+              </div>
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexBasis: '0%', flexGrow: '1', fontFamily: 'system-ui, sans-serif', fontSize: '24px', lineHeight: '30px', textAlign: 'right' }}>
+              ↗
+            </div>
+          </div>
+          <div style={{ alignItems: 'center', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '25px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#666666', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px', width: '50px' }}>
+              03
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: 'system-ui, sans-serif', fontSize: '25px', letterSpacing: '-0.02em', lineHeight: '30px', width: '350px' }}>
+              Learn from experience
+            </div>
+            <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '8px', width: '560px' }}>
+              <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+                Investigate how each batch can inform the next decision.
+              </div>
+              <div style={{ boxSizing: 'border-box', color: '#666666', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '11px', lineHeight: '14px' }}>
+                ADAPTATION + MEMORY
+              </div>
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexBasis: '0%', flexGrow: '1', fontFamily: 'system-ui, sans-serif', fontSize: '24px', lineHeight: '30px', textAlign: 'right' }}>
+              ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#EEEEEE', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: '0', gap: '35px', paddingBlock: '56px', paddingInline: '64px' }}>
+        <div style={{ alignItems: 'start', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px' }}>
+            03 / BUILDING BATCHWISE
+          </div>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '16px', width: '864px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '44px', letterSpacing: '-0.035em', lineHeight: '48px' }}>
+              Follow the work. Not just the promise.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+              A public view of our questions, experiments and next steps.
+            </div>
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ alignItems: 'center', borderTopColor: '#CCCCCC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '23px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px', width: '424px' }}>
+              FOUNDATION
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: 'system-ui, sans-serif', fontSize: '23px', lineHeight: '28px', width: '400px' }}>
+              Build the experimental world
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: 0, fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px', width: '440px' }}>
+              Synthetic processes and reproducible evaluation.
+            </div>
+          </div>
+          <div style={{ alignItems: 'center', borderTopColor: '#CCCCCC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '23px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px', width: '424px' }}>
+              PROOF OF CONCEPT
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: 'system-ui, sans-serif', fontSize: '23px', lineHeight: '28px', width: '400px' }}>
+              Test the combined approach
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: 0, fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px', width: '440px' }}>
+              Compare methods. Report findings and limitations.
+            </div>
+          </div>
+          <div style={{ alignItems: 'center', borderTopColor: '#CCCCCC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '24px', paddingBlock: '23px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px', width: '424px' }}>
+              FUTURE PILOTS
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#000000', flexShrink: '0', fontFamily: 'system-ui, sans-serif', fontSize: '23px', lineHeight: '28px', width: '400px' }}>
+              Learn with manufacturing teams
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: 0, fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px', width: '440px' }}>
+              Find a bounded problem with measurable value.
+            </div>
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#666666', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          ILLUSTRATIVE MILESTONES — LIVE STATUS WILL BE VERIFIED BEFORE PUBLICATION.
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', display: 'flex', flexShrink: '0', gap: '112px', paddingBlock: '72px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '28px', width: '640px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '13px', lineHeight: '16px' }}>
+            04 / BUILD WITH US
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: 'system-ui, sans-serif', fontSize: '64px', letterSpacing: '-0.04em', lineHeight: '65px', whiteSpace: 'pre-wrap' }}>
+            A big ambition.<br />Room for you.
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: 'system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '480px' }}>
+            We’re looking for co-founders, manufacturing partners and people building Europe’s AI infrastructure.
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+            EU-FIRST TECHNOLOGY / CUSTOMER-DATA PRIVACY
+          </div>
+        </div>
+        <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0, gap: '20px', width: '560px' }}>
+          <div style={{ borderBottomColor: '#777777', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '45px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#DDDDDD', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+              Your name
+            </div>
+          </div>
+          <div style={{ borderBottomColor: '#777777', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '45px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#DDDDDD', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+              Email address
+            </div>
+          </div>
+          <div style={{ borderBottomColor: '#777777', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: 0, height: '95px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#DDDDDD', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+              What would you like to build with us?
+            </div>
+          </div>
+          <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '30px', justifyContent: 'space-between' }}>
+            <div style={{ boxSizing: 'border-box', color: '#CCCCCC', flexShrink: 0, fontFamily: 'system-ui, sans-serif', fontSize: '13px', lineHeight: '19px', whiteSpace: 'pre-wrap', width: '300px' }}>
+              We’ll use your details to reply.<br />No mailing lists. Privacy notice ↗
+            </div>
+            <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', display: 'flex', paddingBlock: '16px', paddingInline: '23px' }}>
+              <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: 'system-ui, sans-serif', fontSize: '17px', lineHeight: '22px' }}>
+                Send a message ↗
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', borderTopColor: '#555555', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '25px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          BATCHWISE / AUTONOMOUS INTELLIGENCE
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          WEBSITE CONCEPT · NOVEMBER 2026
+        </div>
+      </div>
+    </div>
+  )

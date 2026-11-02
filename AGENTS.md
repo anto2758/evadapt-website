@@ -1,0 +1,20 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## BatchWise website
+
+This repository is the public website preview, separate from BatchWise ML Lab.
+- Keep research/progress content high-level. Do not copy internal papers, algorithms, exact system combinations, experiment setup, evaluation details, results or task information into public pages.
+- Preserve the approved homepage introduction unless the owner requests a change.
+- The canonical illustration is public/bioreactor.svg, exported from the current Paper homepage. Reuse it on Home and Approach; do not restore older raster renders.
+- Use Next.js static export with trailing slashes for cPanel. Do not add server-only features without reviewing the hosting implications.
+- The contact form is a local-only preview. Never claim delivery or add email/analytics/storage requests without owner authorization and a configured destination. Never put secrets in public assets or source.
+- Verify npm run typecheck, npm test, npm run build. For interactive/responsive changes, run npm run test:browser against the built local preview. Browser tests use an isolated headless profile.
+- Keep shared styles/components small, accessible and consistent with Paper. Preserve unrelated edits. Do not deploy, buy hosting or publish source as part of local preview work.

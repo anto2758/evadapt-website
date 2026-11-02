@@ -1,0 +1,103 @@
+(
+    <div style={{ backgroundColor: '#FFFFFF', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', fontSize: '12px', fontSynthesis: 'none', height: 'fit-content', lineHeight: '16px', MozOsxFontSmoothing: 'grayscale', overflow: 'clip', overflowWrap: 'anywhere', WebkitFontSmoothing: 'antialiased', width: '1440px' }}>
+      <div style={{ alignItems: 'center', borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '28px', paddingInline: '64px', width: '1440px' }}>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '12px' }}>
+          <div style={{ backgroundColor: '#F4511E', boxSizing: 'border-box', flexShrink: 0, height: '24px', width: '24px' }} />
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '30px', fontWeight: 700, letterSpacing: '-0.05em', lineHeight: '36px' }}>
+            BatchWise
+          </div>
+        </div>
+        <div style={{ alignItems: 'center', boxSizing: 'border-box', display: 'flex', gap: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Approach
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#000000', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+            Research
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#F4511E', fontFamily: 'system-ui, sans-serif', fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}>
+            Progress
+          </div>
+          <div style={{ backgroundColor: '#202020', boxSizing: 'border-box', paddingBlock: '12px', paddingInline: '20px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#FFFFFF', fontFamily: 'system-ui, sans-serif', fontSize: '16px', lineHeight: '20px' }}>
+              Build with us ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '72px', paddingInline: '64px', paddingTop: '80px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#F4511E', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px' }}>
+          EARLY-STAGE RESEARCH
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '80px', fontWeight: 600, letterSpacing: '-0.055em', lineHeight: '80px' }}>
+          Follow the journey.
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', width: '620px' }}>
+          A considered path from research in synthetic processes to a useful product, shaped with people who understand manufacturing.
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', paddingInline: '64px' }}>
+        <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '32px', paddingBlock: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '80px' }}>
+            01
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px', width: '555px' }}>
+            Research foundations
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexBasis: '0%', flexGrow: '1', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+            Explore how industrial intelligence could adapt to changing conditions.
+          </div>
+        </div>
+        <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '32px', paddingBlock: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '80px' }}>
+            02
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px', width: '555px' }}>
+            Prototype development
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexBasis: '0%', flexGrow: '1', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+            Bring the research into an early prototype of adaptive industrial intelligence.
+          </div>
+        </div>
+        <div style={{ borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '32px', paddingBlock: '36px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '80px' }}>
+            03
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#202020', flexShrink: '0', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px', width: '555px' }}>
+            Future industry collaboration
+          </div>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexBasis: '0%', flexGrow: '1', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px' }}>
+            Connect the work with manufacturing expertise and the realities of day-to-day operations.
+          </div>
+        </div>
+      </div>
+      <div style={{ boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '40px', paddingBottom: '80px', paddingInline: '64px', paddingTop: '72px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px' }}>
+          Updates
+        </div>
+        <div style={{ borderBottomColor: '#DCDCDC', borderBottomStyle: 'solid', borderBottomWidth: '1px', borderTopColor: '#DCDCDC', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', gap: '48px', paddingBlock: '32px' }}>
+          <div style={{ boxSizing: 'border-box', color: '#555555', flexShrink: '0', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '18px', width: '176px' }}>
+            RESEARCH NOTE
+          </div>
+          <div style={{ boxSizing: 'border-box', display: 'flex', flexBasis: '0%', flexDirection: 'column', flexGrow: '1', gap: '18px' }}>
+            <div style={{ boxSizing: 'border-box', color: '#202020', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '40px', fontWeight: 600, letterSpacing: '-0.035em', lineHeight: '44px' }}>
+              Why we start in a simulated process
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#555555', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', lineHeight: '28px', maxWidth: '680px' }}>
+              A synthetic environment gives early research room to ask better questions before real-world collaboration.
+            </div>
+            <div style={{ boxSizing: 'border-box', color: '#202020', display: 'inline-block', fontFamily: '"Inter Tight", system-ui, sans-serif', fontSize: '19px', fontWeight: 600, lineHeight: '28px' }}>
+              Read update ↗
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{ backgroundColor: '#202020', borderTopColor: '#555555', borderTopStyle: 'solid', borderTopWidth: '1px', boxSizing: 'border-box', display: 'flex', flexShrink: '0', justifyContent: 'space-between', paddingBlock: '25px', paddingInline: '64px' }}>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          BATCHWISE / AUTONOMOUS INTELLIGENCE
+        </div>
+        <div style={{ boxSizing: 'border-box', color: '#CCCCCC', fontFamily: '"Paper Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace', fontSize: '12px', lineHeight: '16px' }}>
+          WEBSITE CONCEPT · NOVEMBER 2026
+        </div>
+      </div>
+    </div>
+  )
