@@ -28,7 +28,7 @@ try {
     const entranceWidth = (await frame.boundingBox()).width;
     const scroll = async progress => {
       await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), bounds.top + (bounds.height - height) * progress);
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(700); // scrub smoothing settles
     };
     // Removing the phone sticky layout or scroll-linked timeline must fail these checks.
     const positions = [];

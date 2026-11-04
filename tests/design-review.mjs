@@ -13,7 +13,7 @@ try {
     const positions = [.22, .32, 1 / 3, .34, .35, .36, .55, .66, 2 / 3, .68, .69, .7, .88, .95];
     for (const progress of [...positions, ...positions.toReversed()]) {
       await story.evaluate((e, progress) => scrollTo({ top: scrollY + e.getBoundingClientRect().top + (e.offsetHeight - innerHeight) * progress, behavior: 'instant' }), progress);
-      await page.waitForTimeout(50);
+      await page.waitForTimeout(700); // scrub smoothing settles
       const state = await story.evaluate(root => {
         const visible = e => getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > .001;
         return {

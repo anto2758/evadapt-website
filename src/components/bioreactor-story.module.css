@@ -29,7 +29,7 @@
 
 .frames{display:none}
 .stage{background:var(--paper)}
-:global([data-motion-story][data-enhanced="true"]){height:290svh}
+:global([data-motion-story][data-enhanced="true"]){height:380svh}
 :global([data-motion-story][data-enhanced="true"]) .story{height:100%;padding:0}
 :global([data-motion-story][data-enhanced="true"]) .layout{height:100%}
 :global([data-motion-story][data-enhanced="true"]) .stage{position:sticky;top:0;height:100svh;padding-block:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:clamp(32px,6vw,80px);row-gap:20px}

@@ -46,17 +46,18 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
       };
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+        // scrub: .5 eases toward the scroll position, smoothing coarse mouse-wheel steps.
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true },
         onUpdate: () => select(Math.min(2, Math.floor(timeline.time() + .1))), // switch at the middle of each pan
       });
       frames.forEach((frame, index) => {
         if (index) {
-          // Scroll-linked pan just before the boundary: vessels slide side by side, as along the panorama, so line art never overlaps.
-          const start = index - .2, pan = { duration: .2, ease: 'power2.inOut' };
+          // Camera-like pan across each boundary over ~40% of a chapter, so it reads at scrolling pace rather than as a cut.
+          const start = index - .3, pan = { duration: .4, ease: 'sine.inOut' };
           timeline.to(frames[index - 1], { xPercent: -100, autoAlpha: 0, ...pan }, start)
             .fromTo(frame, { xPercent: 100, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, immediateRender: false, ...pan }, start)
-            .to(captions[index - 1], { autoAlpha: 0, y: -12, duration: .1, ease: 'power1.in' }, start)
-            .fromTo(captions[index], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .1, ease: 'power1.out', immediateRender: false }, start + .1);
+            .to(captions[index - 1], { autoAlpha: 0, y: -12, duration: .18, ease: 'sine.in' }, start)
+            .fromTo(captions[index], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .2, ease: 'sine.out', immediateRender: false }, index - .1);
         }
         frame.querySelectorAll<SVGPathElement>(`[data-draw="${index}"]`).forEach(path => {
           const trace = path.hasAttribute('data-trace');
@@ -82,6 +83,7 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
         const y = trigger.start + (index + .65) / 3 * (trigger.end - trigger.start);
         window.scrollTo({ top: y, behavior: 'instant' });
         ScrollTrigger.update();
+        trigger.getTween()?.progress(1); // direct jumps skip scrub smoothing so the caption is visible before focus
         if (focus) captions[index].focus({ preventScroll: true });
       };
       const hash = () => {
