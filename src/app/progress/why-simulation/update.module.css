@@ -4,7 +4,7 @@
 .rule { width: 64px; height: 4px; background: var(--orange); }
 .articleContainer { padding-bottom: 64px; }
 .prose { max-width: 864px; margin-inline: auto; }
-.prose > p { color: var(--muted); font-size: 19px; line-height: 28px; }
+.prose > p { color: var(--muted); font-size:var(--text-body); line-height: 28px; }
 .prose > p + p { margin-top: 24px; }
 .collaboration { border-top: 1px solid var(--line); padding-top: 48px; }
 .collaboration p { margin-top: 20px; }
@@ -17,4 +17,4 @@
   .collaboration { padding-top: 40px; }
 }
 
-.byline{font-size:14px;line-height:20px;text-transform:none}
+.byline{font-size:var(--text-caption);line-height:20px;text-transform:none}

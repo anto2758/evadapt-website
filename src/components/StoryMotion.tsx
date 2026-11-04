@@ -1,107 +1,116 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { useAnimate } from 'motion/react';
+import { useRef, type ReactNode } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { useGSAP } from '@gsap/react';
 
-export function StoryMotion({ children }: { children: ReactNode }) {
-  const [scope, animate] = useAnimate<HTMLDivElement>();
-  const [enhanced, setEnhanced] = useState(false);
+gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin, useGSAP);
 
-  useEffect(() => {
-    const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setEnhanced(!preference.matches);
-    update();
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    const root = scope.current;
-    const scenes = Array.from(root.querySelectorAll<HTMLElement>('article[data-stage]'));
-    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav a'));
-    const stage = root.querySelector<HTMLElement>('nav')?.parentElement;
-    if (!stage) return;
-    let current = -1;
-    let frame = 0;
-    let holdUntil = 0;
-    const played = new Set<number>();
-    let controls: ReturnType<typeof animate>[] = [];
-    const originals = new Map(Array.from(root.querySelectorAll<SVGElement>('[data-draw], [data-flow]')).map(path => [path,
-      ['stroke-dasharray', 'stroke-dashoffset', 'pathLength'].map(name => [name, path.getAttribute(name)] as const),
-    ]));
-    const stop = () => { controls.forEach(control => control.stop()); controls = []; };
-    const restore = () => originals.forEach((attributes, path) => {
-      path.style.removeProperty('stroke-dasharray');
-      path.style.removeProperty('stroke-dashoffset');
-      attributes.forEach(([name, value]) => value === null ? path.removeAttribute(name) : path.setAttribute(name, value));
-    });
-    const select = (index: number, replay = false) => {
-      if (index === current || index < 0) return;
-      current = index;
-      links.forEach((link, i) => i === index ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current'));
-      stop(); restore();
-      if (!enhanced || (played.has(index) && !replay)) return;
-      played.add(index);
-      const visible = (element: SVGElement) => element.getBoundingClientRect().width > 0;
-      const paths = Array.from(root.querySelectorAll<SVGElement>(`[data-draw="${index}"]`)).filter(visible);
-      const flows = Array.from(root.querySelectorAll<SVGElement>(`[data-flow="${index}"]`)).filter(visible);
-      if (flows.length) controls.push(animate(36, 0, {
-        duration: 1.2, ease: 'linear',
-        onUpdate: value => flows.forEach(path => path.setAttribute('stroke-dashoffset', String(value))),
-        onComplete: () => flows.forEach(path => path.removeAttribute('stroke-dashoffset')),
-      }));
-      paths.forEach(path => {
-        path.setAttribute('pathLength', '1');
-        path.setAttribute('stroke-dasharray', '1');
-        path.setAttribute('stroke-dashoffset', '1');
-        const trace = path.getAttribute('d')?.startsWith('M299');
-        // Write attributes in the value callback so cancellation cannot queue a stale SVG render.
-        controls.push(animate(0, 1, {
-          duration: trace ? 1.1 : .55, delay: trace && index > 0 ? .4 : 0, ease: [.22, 1, .36, 1],
-          onUpdate: value => path.setAttribute('stroke-dashoffset', String(1 - value)),
-          onComplete: () => {
-            path.removeAttribute('pathLength'); path.removeAttribute('stroke-dasharray'); path.removeAttribute('stroke-dashoffset');
-          },
-        }));
+export function StoryMotion({ children, walkthrough = false }: { children: ReactNode; walkthrough?: boolean }) {
+  const scope = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const root = scope.current!;
+    const media = gsap.matchMedia();
+    media.add({ motion: '(prefers-reduced-motion: no-preference)', tall: '(min-height: 620px)', wide: '(min-width: 901px)' }, context => {
+      if (!context.conditions!.motion) return;
+      if (walkthrough && !context.conditions!.wide) {
+        root.dataset.motionLayout = 'walkthrough';
+        root.querySelectorAll<HTMLElement>('article[data-stage]').forEach((scene, index) => {
+          const timeline = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: scene, start: 'top 85%', end: 'top 20%', scrub: true } });
+          scene.querySelectorAll(`[data-draw="${index}"]`).forEach(path => {
+            const trace = path.hasAttribute('data-trace');
+            timeline.fromTo(path, { drawSVG: '0%' }, { drawSVG: '100%', duration: trace ? .6 : .3 }, trace && index ? .3 : 0);
+          });
+          if (index === 2) timeline.to(scene.querySelector('[data-experience]'), { motionPath: { path: 'M917 52H1236V195' }, duration: .6 }, 0);
+        });
+        return () => { delete root.dataset.motionLayout; };
+      }
+      if (!context.conditions!.tall) return;
+      const frames = gsap.utils.toArray<HTMLElement>('[data-story-frame]', root);
+      const captions = gsap.utils.toArray<HTMLElement>('article[data-stage]', root);
+      const links = gsap.utils.toArray<HTMLAnchorElement>('nav a', root);
+      root.dataset.enhanced = 'true';
+      gsap.from(root.querySelector('[data-story-viewport]'), {
+        scale: .84, transformOrigin: '50% 50%', ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top 85%', end: 'top top', scrub: true },
       });
-    };
-    const measure = () => {
-      frame = 0;
-      root.style.setProperty('--story-stage-height', `${stage.getBoundingClientRect().height + 32}px`);
-      if (!enhanced || performance.now() < holdUntil) return;
-      const rect = root.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight * .8) return;
-      const sticky = getComputedStyle(stage).position === 'sticky';
-      const line = sticky ? stage.getBoundingClientRect().bottom + 100 : innerHeight * .55;
-      const index = scenes.reduce((active, scene, i) => scene.getBoundingClientRect().top <= line ? i : active, 0);
-      select(index);
-    };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    const fragment = () => {
-      const index = scenes.findIndex(scene => `#${scene.id}` === location.hash);
-      if (index >= 0) { holdUntil = performance.now() + 1000; select(index); }
-    };
-    const click = (event: MouseEvent) => {
-      const link = (event.target as Element).closest('a');
-      const index = links.indexOf(link as HTMLAnchorElement);
-      if (index >= 0) { holdUntil = performance.now() + 1000; current = -1; select(index, true); }
-    };
-    root.addEventListener('click', click);
-    window.addEventListener('hashchange', fragment);
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    const resize = new ResizeObserver(queue);
-    resize.observe(stage);
-    fragment(); queue();
-    return () => {
-      stop(); restore(); cancelAnimationFrame(frame); resize.disconnect();
-      root.removeEventListener('click', click);
-      window.removeEventListener('hashchange', fragment);
-      window.removeEventListener('scroll', queue);
-      window.removeEventListener('resize', queue);
-      links.forEach(link => link.removeAttribute('aria-current'));
-    };
-  }, [animate, enhanced, scope]);
+      let activeStage = -1;
+      const select = (index: number) => {
+        if (activeStage === index) return;
+        activeStage = index;
+        root.dataset.activeStage = String(index);
+        links.forEach((link, i) => i === index ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current'));
+      };
+      const timeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+        onUpdate: () => select(Math.min(2, Math.floor(timeline.time()))),
+      });
+      frames.forEach((frame, index) => {
+        if (index) {
+          timeline.set(frames[index - 1], { autoAlpha: 0 }, index)
+            .set(frame, { autoAlpha: 1 }, index)
+            .set(captions[index - 1], { autoAlpha: 0 }, index)
+            .set(captions[index], { autoAlpha: 1 }, index)
+            .fromTo(captions[index], { y: 20 }, { y: 0, duration: .18 }, index);
+        }
+        frame.querySelectorAll<SVGPathElement>(`[data-draw="${index}"]`).forEach(path => {
+          const trace = path.hasAttribute('data-trace');
+          timeline.fromTo(path, { drawSVG: '0%' },
+            { drawSVG: '100%', duration: trace ? .5 : .25 }, index + (index && trace ? .4 : .15));
+        });
+        const view = frame.querySelector('svg')!.viewBox.baseVal;
+        const bubbles = Array.from(frame.querySelectorAll('circle')).filter(circle => circle.cx.baseVal.value >= view.x && circle.cx.baseVal.value <= view.x + view.width);
+        timeline.fromTo(bubbles, { y: 12 }, { y: index === 1 ? -35 : -18, duration: .9 }, index);
+        if (index === 2) {
+          timeline.fromTo(frame.querySelectorAll('[data-flow]'), { strokeDashoffset: 45 }, { strokeDashoffset: 0, duration: .9 }, index);
+          timeline.to(frame.querySelector('[data-experience]'), {
+            motionPath: { path: 'M917 52H1236V195', autoRotate: false }, duration: .65,
+          }, index + .12);
+        }
+      });
+      // A short reading interval follows the final response within the bounded scroll.
+      timeline.to({}, { duration: .1 }, 2.9);
+      select(0);
 
-  return <div ref={scope} data-motion-story data-enhanced={enhanced}>{children}</div>;
+      const go = (index: number, focus = false) => {
+        const trigger = timeline.scrollTrigger!;
+        const y = trigger.start + (index + .65) / 3 * (trigger.end - trigger.start);
+        window.scrollTo({ top: y, behavior: 'instant' });
+        ScrollTrigger.update();
+        if (focus) captions[index].focus({ preventScroll: true });
+      };
+      const hash = () => {
+        const index = captions.findIndex(caption => `#${caption.id}` === location.hash);
+        if (index >= 0) go(index);
+      };
+      const click = (event: MouseEvent) => {
+        const link = (event.target as Element).closest('a');
+        const index = links.indexOf(link as HTMLAnchorElement);
+        if (index < 0 || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash !== link!.hash) history.pushState(null, '', link!.hash);
+        go(index, true);
+      };
+      root.addEventListener('click', click);
+      window.addEventListener('hashchange', hash);
+      let active = true;
+      // Fonts can change the height of the introduction above the scroll trigger.
+      void document.fonts.ready.then(() => { if (active) { ScrollTrigger.refresh(); hash(); } });
+      return () => {
+        active = false;
+        root.dataset.enhanced = 'false';
+        delete root.dataset.activeStage;
+        links.forEach(link => link.removeAttribute('aria-current'));
+        root.removeEventListener('click', click);
+        window.removeEventListener('hashchange', hash);
+      };
+    }, scope);
+    return () => media.revert();
+  }, { scope });
+
+  return <div ref={scope} data-motion-story data-enhanced="false">{children}</div>;
 }

@@ -1,3 +1,5 @@
+
+import { Arrow } from '@/components/Arrow';
 import type { Metadata } from 'next';
 import publicCopy from '@/content/public-pages.json';
 import styles from './privacy.module.css';
@@ -28,7 +30,7 @@ export default function PrivacyPage() {
           <p>For enquiries, email <a href={`mailto:${publicCopy.collaboration.email}`}>{publicCopy.collaboration.email}</a>.</p>
           <h2>Future changes</h2>
           <p>We will update this notice if the way the website handles personal information changes.</p>
-          <a className="textLink" href="/build-with-us/">Back to Build with us <span className="linkArrow" aria-hidden="true">↗</span></a>
+          <a className="textLink" href="/build-with-us/">Back to Build with us <Arrow /></a>
         </div>
       </section>
     </>

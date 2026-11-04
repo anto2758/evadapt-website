@@ -1,5 +1,5 @@
-// Geometry exported from the approved Paper illustration; animation targets are the only additions.
-export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label }: { className?: string; viewBox?: string; label: string }) {
+// Approved Paper geometry; the moving record is only added to the enhanced Learn frame.
+export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, experience = false }: { className?: string; viewBox?: string; label: string; experience?: boolean }) {
   return <svg className={className} viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
 
         <g transform="translate(0 0)">
@@ -28,7 +28,7 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label }
           <rect x="287" y="202" width="100" height="93" rx="1" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M297 215V274H376" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M299 230H375" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 4" />
-          <path data-draw="0" d="M299 229L312 232L324 239L337 241L350 251L362 260L375 264" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
+          <path data-trace data-draw="0" d="M299 229L312 232L324 239L337 241L350 251L362 260L375 264" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
           <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         </g>
         <circle cx="137" cy="219" r="2" fill="#FFFFFF" />
@@ -61,7 +61,7 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label }
           <rect x="287" y="202" width="100" height="93" rx="1" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M297 215V274H376" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M299 230H375" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 4" />
-          <path data-draw="1" d="M299 264L311 260L324 252L337 241L350 233L363 229L375 230" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
+          <path data-trace data-draw="1" d="M299 264L311 260L324 252L337 241L350 233L363 229L375 230" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
           <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         </g>
         <circle cx="572" cy="184" r="2.6" fill="#FFFFFF" />
@@ -113,7 +113,7 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label }
           <rect x="287" y="202" width="100" height="93" rx="1" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M297 215V274H376" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M299 230H375" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 4" />
-          <path data-draw="2" d="M299 231L311 228L324 232L337 229L350 231L363 228L375 230" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
+          <path data-trace data-draw="2" d="M299 231L311 228L324 232L337 229L350 231L363 228L375 230" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
           <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         </g>
         <circle cx="1022" cy="184" r="2.6" fill="#FFFFFF" />
@@ -134,5 +134,9 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label }
         <path d="M865 28H900L911 39V77H865Z M900 28V39H911 M873 48H902 M873 57H897 M873 66H902" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         <path data-flow="2" d="M917 52H1236V195M1231 189L1236 195L1241 189" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 5" />
       
+        {experience && <g data-experience transform="translate(917 52)">
+          <g transform="scale(2.2)"><path d="M-7-10H3L7-6V10H-7Z" fill="#EE783C" stroke="#0A0A0A" strokeWidth="2.25" />
+          <path d="M-3-2H3M-3 3H3" fill="none" stroke="#0A0A0A" strokeWidth="1.5" /></g>
+        </g>}
   </svg>;
 }

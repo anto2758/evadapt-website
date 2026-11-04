@@ -1,5 +1,7 @@
 'use client';
 
+import { Arrow } from '@/components/Arrow';
+
 import { useState } from 'react';
 import publicCopy from '@/content/public-pages.json';
 import styles from './email-contact.module.css';
@@ -24,13 +26,13 @@ export default function EmailContact() {
       <p className={styles.address}>{copy.email}</p>
       <div className={styles.actions}>
         <a className={`button buttonOrange ${styles.emailButton}`} href={`mailto:${copy.email}?subject=${encodeURIComponent(copy.generalSubject)}`}>
-          Email João <span className="linkArrow" aria-hidden="true">↗</span>
+          Email João <Arrow />
         </a>
         <button className={styles.copyButton} type="button" onClick={copyEmail}>Copy email address</button>
       </div>
       <p className={styles.note}>Opens your email app. You choose what to send.</p>
       <p className={styles.status} role="status" aria-live="polite">{status}</p>
-      <a className={styles.privacy} href="/privacy/">Privacy notice <span className="linkArrow" aria-hidden="true">↗</span></a>
+      <a className={styles.privacy} href="/privacy/">Privacy notice <Arrow /></a>
     </div>
   );
 }

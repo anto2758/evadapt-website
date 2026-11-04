@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path';
 
 const root = resolve('out');
 const port = Number(process.env.PORT || 4173);
+const host = process.env.PREVIEW_HOST || '127.0.0.1';
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json' };
 
 createServer(async (request, response) => {
@@ -23,4 +24,4 @@ createServer(async (request, response) => {
     response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     response.end(request.method === 'HEAD' ? undefined : await readFile(resolve(root, '404.html')).catch(() => 'Not found'));
   }
-}).listen(port, '127.0.0.1', () => console.log(`Evadapt preview: http://127.0.0.1:${port}`));
+}).listen(port, host, () => console.log(`Evadapt preview: http://${host}:${port}`));

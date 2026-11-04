@@ -12,12 +12,13 @@
     "deploy:setup": "python3 -B scripts/deploy.py --setup",
     "deploy": "npm run typecheck && npm test && npm run build && python3 -B scripts/deploy.py",
     "deploy:verify": "python3 -B scripts/deploy.py --verify",
-    "test:motion": "node tests/motion.mjs"
+    "test:motion": "node tests/motion.mjs && node tests/preview-completion.mjs && node tests/design-review.mjs && node tests/navigation-review.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter-tight": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
-    "motion": "14.9.1",
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
     "next": "^16.4.4",
     "next-themes": "0.4.6",
     "react": "^19.3.1",
