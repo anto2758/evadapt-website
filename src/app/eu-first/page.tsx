@@ -15,11 +15,12 @@ export default function EuFirstPage() {
       <h1 className={styles.headline}>{copy.title}</h1>
       <p className="lead muted">{copy.lead}</p>
     </header>
-    <div className="container">
-      {copy.sections.map((section, index) => <section className={styles.principle} key={section.title} aria-labelledby={`eu-principle-${index}`}>
-        <span className="eyebrow muted" aria-hidden="true">0{index + 1}</span>
+    <div>
+      {copy.sections.map((section, index) => <section className={index === 1 ? styles.commitment : undefined} key={section.title} aria-labelledby={`eu-principle-${index}`}>
+        <div className={`container ${styles.principle}`}>
         <h2 id={`eu-principle-${index}`}>{section.title}</h2>
         <div>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
+        </div>
       </section>)}
     </div>
     <section className={`container section ${styles.closing}`} aria-labelledby="eu-invitation">

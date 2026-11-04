@@ -11,22 +11,22 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
   const prefix = compact ? 'story-approach' : 'story-home';
   return <section className={styles.story} aria-label="A conceptual bioreactor story">
     <div className="container">
-      <div className={styles.heading}><p className="eyebrow">Learning across bioreactor batches</p><p className="eyebrow">Concept illustration · not experimental results</p></div>
+      {!compact && <div className={styles.heading}><p className="eyebrow">Learning across bioreactor batches</p><p className="eyebrow">Concept illustration · not experimental results</p></div>}
       <nav className={styles.stageLinks} aria-label="Bioreactor story stages">
         {scenes.map(scene => <a key={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
       </nav>
       <div className={styles.panorama}>
         <img src="/bioreactor.svg" width="1312" height="430" alt="Three wireframe bioreactors: oxygen falls, a response changes aeration, and a record informs a later batch. Each vessel has the same liquid level." />
         <span className={styles.plotOne}>Oxygen falls</span><span className={styles.plotTwo}>Oxygen recovers</span><span className={styles.plotThree}>Oxygen steadier</span>
-        {!compact && <><span className={styles.lessFeed}>Less feed</span><span className={styles.moreAir}>More air</span><span className={styles.record}>Incident record</span></>}
+        <><span className={styles.lessFeed}>Less feed</span><span className={styles.moreAir}>More air</span><span className={styles.record}>Incident record</span></>
       </div>
       {!compact && <div className={styles.key}><p>Dissolved oxygen over time · shared scale</p><p>Dashed line = reference · schematic only</p></div>}
-      <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} key={scene.step}>
+      <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} data-stage={scene.stage} key={scene.step}>
         <svg className={styles.mobileImage} role="img" aria-labelledby={`scene-${compact ? 'compact' : 'full'}-${index}`} viewBox={`${scene.offset} 0 ${index === 2 ? 462 : 412} 370`}>
           <title id={`scene-${compact ? 'compact' : 'full'}-${index}`}>{`${scene.short}: ${scene.plot.toLowerCase()} in a synthetic bioreactor.`}</title>
           <image href="/bioreactor.svg" width="1312" height="430" />
         </svg>
-        <p className="eyebrow">{scene.step}</p>
+        {!compact && <p className="eyebrow">{scene.step}</p>}
         <h3>{compact ? publicCopy.approach.story[index].title : scene.title}</h3>
         <p>{compact ? publicCopy.approach.story[index].text : scene.description}</p>
       </article>)}</div>

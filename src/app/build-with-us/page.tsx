@@ -15,30 +15,32 @@ export default function BuildWithUsPage() {
     <>
       <section className={`container pageHero ${styles.hero}`}>
         <p className="eyebrow">{copy.eyebrow}</p>
-        <h1>A big ambition.<br />Room for you.</h1>
-        <div className={styles.introduction}>
+        <div className={styles.heroGrid}>
+          <h1>A big ambition.<br />Room for you.</h1>
+          <div className={styles.introduction}>
+          <h2 className={styles.founderName}>{copy.founderName}</h2>
+          <p className={styles.founderRole}>{copy.founderRole}</p>
           <p className="lead">{copy.lead}</p>
+          <a className={`button buttonOrange ${styles.heroEmail}`} href={`mailto:${copy.email}?subject=${encodeURIComponent(copy.generalSubject)}`}>Email João <span className="linkArrow" aria-hidden="true">↗</span></a>
           <nav aria-label="Collaboration opportunities" className={styles.audienceLinks}>
             {copy.invitations.map(({ id, title }) => (
               <a className="textLink" href={`#${id}`} key={id}>{title} <span className="linkArrow" aria-hidden="true">↓</span></a>
             ))}
           </nav>
+          </div>
         </div>
       </section>
       <section className={`container section ${styles.founder}`} aria-labelledby="founder-heading">
         <h2 id="founder-heading" className="sectionTitle">{copy.founderHeading}</h2>
         <div className={styles.founderDetails}>
-          <h3>{copy.founderName}</h3>
-          <p className={`eyebrow ${styles.founderRole}`}>{copy.founderRole}</p>
           <p>{copy.founderBio}</p>
           <a className="textLink" href={copy.linkedinUrl}>LinkedIn <span className="linkArrow" aria-hidden="true">↗</span></a>
         </div>
       </section>
       <section aria-label="Ways to build with us" className={styles.invitations}>
         <div className="container">
-          {copy.invitations.map(({ id, title, text, cta, subject }, index) => (
+          {copy.invitations.map(({ id, title, text, cta, subject }) => (
             <article className={styles.invitation} id={id} key={id} aria-labelledby={`${id}-heading`}>
-              <span className={`eyebrow ${styles.number}`} aria-hidden="true">0{index + 1}</span>
               <h2 id={`${id}-heading`}>{title}</h2>
               <div className={styles.invitationDetails}>
                 <p>{text}</p>
@@ -55,7 +57,7 @@ export default function BuildWithUsPage() {
       <section className="dark section" aria-labelledby="contact-heading">
         <div className={`container ${styles.contactGrid}`}>
           <div className={styles.contactIntro}>
-            <p className="eyebrow">START A CONVERSATION</p>
+            <p className="eyebrow">Start a conversation</p>
             <h2 id="contact-heading" className="sectionTitle">{copy.contactHeading}</h2>
             <p>{copy.contactText}</p>
           </div>

@@ -20,7 +20,7 @@ export default function EmailContact() {
 
   return (
     <div className={styles.panel}>
-      <p className="eyebrow">DIRECT EMAIL</p>
+      <p className="eyebrow">Direct email</p>
       <p className={styles.address}>{copy.email}</p>
       <div className={styles.actions}>
         <a className={`button buttonOrange ${styles.emailButton}`} href={`mailto:${copy.email}?subject=${encodeURIComponent(copy.generalSubject)}`}>

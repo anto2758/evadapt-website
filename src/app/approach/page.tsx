@@ -16,11 +16,6 @@ export default function ApproachPage() {
         <h1 id="approach-title">Understand the process.<br />Adapt to what changes.</h1>
         <p className={`lead ${styles.lead}`}>{copy.lead}</p>
       </section>
-      <section className={`container ${styles.principles}`} aria-label="Three parts of the ambition">
-        {copy.principles.map((principle, index) => <div className={styles.row} key={principle.title}>
-          <span className="eyebrow">0{index + 1}</span><h2>{principle.title}</h2><p>{principle.text}</p>
-        </div>)}
-      </section>
       <BioreactorStory compact />
       <section className={`container ${styles.context}`} aria-label="The plug-and-play ambition">
         <p>{copy.context}</p>

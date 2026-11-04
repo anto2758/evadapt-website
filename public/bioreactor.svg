@@ -16,7 +16,7 @@
     <path d="M118 302V328M232 302V328" fill="none" stroke="#111111" stroke-width="1.9" />
     <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#111111" style="opacity: 0.8" stroke-width="1.4" />
     <path d="M116 94V64H46" fill="none" stroke="#111111" stroke-width="1.9" />
-    <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#EF5B2A" stroke="#111111" stroke-width="1.9" />
+    <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#E0643C" stroke="#111111" stroke-width="1.9" />
     <path d="M68 52H90" fill="none" stroke="#111111" stroke-width="2.2" />
     <path d="M103 278H58V317H32" fill="none" stroke="#111111" stroke-width="1.9" />
     <path d="M100 278H237" fill="none" stroke="#111111" stroke-width="1.9" />
@@ -49,7 +49,7 @@
     <path d="M118 302V328M232 302V328" fill="none" stroke="#111111" stroke-width="1.9" />
     <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#111111" style="opacity: 0.8" stroke-width="1.4" />
     <path d="M116 94V64H46" fill="none" stroke="#111111" stroke-width="1.9" />
-    <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#EF5B2A" stroke="#111111" stroke-width="1.9" />
+    <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#E0643C" stroke="#111111" stroke-width="1.9" />
     <path d="M79 53V75" fill="none" stroke="#111111" stroke-width="2.2" />
     <path d="M103 278H58V317H32" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
     <path d="M100 278H237" fill="none" stroke="#111111" stroke-width="1.9" />
@@ -101,7 +101,7 @@
     <path d="M118 302V328M232 302V328" fill="none" stroke="#111111" stroke-width="1.9" />
     <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#111111" style="opacity: 0.8" stroke-width="1.4" />
     <path d="M116 94V64H46" fill="none" stroke="#111111" stroke-width="1.9" />
-    <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#EF5B2A" stroke="#111111" stroke-width="1.9" />
+    <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#E0643C" stroke="#111111" stroke-width="1.9" />
     <path d="M68 52H90" fill="none" stroke="#111111" stroke-width="2.2" />
     <path d="M103 278H58V317H32" fill="none" stroke="#111111" stroke-width="1.9" />
     <path d="M100 278H237" fill="none" stroke="#111111" stroke-width="1.9" />

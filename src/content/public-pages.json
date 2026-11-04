@@ -1,32 +1,18 @@
 {
   "approach": {
     "lead": "Raw materials vary. Equipment drifts. An unexpected disturbance can change how a batch behaves. Evadapt’s ambition is to understand those changes, respond to unfamiliar faults and carry useful experience into the next batch.",
-    "principles": [
-      {
-        "title": "Understand",
-        "text": "A sensor reading matters in the context of the process around it. We want Evadapt to build a useful understanding of how a batch is behaving and recognise when that picture is no longer enough. For manufacturing teams, the aim is intelligence that understands the process it operates."
-      },
-      {
-        "title": "Respond",
-        "text": "Recognising a change is only part of the challenge. The ambition is to adapt the operating response when conditions become unfamiliar, while respecting the process’s operating limits. We’re exploring how to move from identifying a problem towards helping a batch recover, even when the fault was not anticipated."
-      },
-      {
-        "title": "Learn",
-        "text": "An incident should leave something useful behind. We want experience from one batch to help the system recognise related changes and respond more effectively in later batches. The research question is how to carry that experience forward while recognising that a new batch may need a different response."
-      }
-    ],
     "story": [
       {
-        "title": "Unexpected change",
-        "text": "In this conceptual example, dissolved oxygen begins to fall. The batch is moving away from its intended conditions, and the cause is unfamiliar."
+        "title": "Understand the process",
+        "text": "A sensor reading matters in the context of the process around it. In this conceptual example, dissolved oxygen begins to fall and the cause is unfamiliar. We want Evadapt to recognise that its current understanding is no longer enough, so a manufacturing team can see the change in the context of the batch."
       },
       {
-        "title": "Adaptive response",
-        "text": "Aeration and nutrient feed are adjusted with the aim of bringing oxygen back towards the intended conditions. The illustration shows the desired behaviour, rather than an experimental result."
+        "title": "Respond within limits",
+        "text": "Recognising a change is only part of the challenge. Here, aeration and nutrient feed are adjusted with the aim of bringing oxygen back towards its intended conditions. We’re exploring how Evadapt could choose a useful response to an unfamiliar fault while respecting the process’s operating limits. This illustrates the intended behaviour; it is not an experimental result."
       },
       {
-        "title": "Learning across batches",
-        "text": "Experience from that incident informs a later batch. The ambition is to recognise a related change earlier and make a more appropriate response."
+        "title": "Learn across batches",
+        "text": "An incident should leave something useful behind. Experience from the first batch informs a later one, with the ambition of recognising a related change earlier and responding more appropriately. The research question is how to carry that experience forward while remaining sensitive to the current batch, which may need a different response."
       }
     ],
     "qualification": "A conceptual illustration of the ambition. Our work is early research using synthetic data.",
@@ -53,7 +39,7 @@
         "text": "Recording an incident is different from learning something that improves a later response. We’re exploring what useful learning would mean for a manufacturing process: experience that can inform future decisions while remaining sensitive to the circumstances of the current batch. This remains part of the work ahead."
       }
     ],
-    "environmentTitle": "A first environment for research.",
+    "environmentTitle": "A place to begin.",
     "environment": "Our starting point is a synthetic bioreactor, where oxygen availability, nutrient supply and changing process conditions provide a concrete setting for development. It gives us room to investigate interacting behaviour before an industry trial. Simulation can support the development of ideas and software; industrial validation requires separate evidence from real processes, their equipment and the people responsible for them.",
     "collaborationTitle": "Research grows through dialogue.",
     "collaboration": "We welcome researchers and manufacturing specialists who can sharpen the questions, challenge assumptions and help connect this work with a useful industrial problem.",
@@ -65,17 +51,17 @@
       {
         "title": "Simulation environment",
         "status": "In use for development",
-        "text": "A synthetic bioreactor environment and supporting development tooling have been built. They provide a place to develop early ideas and run repeatable development studies. Work on the environment continues as the prototype takes shape."
+        "text": "A synthetic bioreactor environment and supporting development tools have been built and are being used to develop the prototype."
       },
       {
         "title": "Prototype development",
         "status": "Under way",
-        "text": "Early modelling and control components have been implemented. Development and checks continue in simulation, including work to improve and check simulation performance. These are building milestones; completed autonomous operation and useful learning across batches remain goals for the wider system."
+        "text": "Early modelling and control components have been implemented. Development and checks continue in simulation; autonomous operation and useful learning across batches remain goals."
       },
       {
         "title": "Industry collaboration",
         "status": "Future stage",
-        "text": "The next setting for the ambition is a bounded industrial problem, shaped with manufacturing partners. That will involve understanding a process, practical constraints and what meaningful value would look like. Industrial validation is a separate stage; no industrial deployment or performance is being claimed."
+        "text": "The next stage is a bounded manufacturing problem with partners and separate industrial validation. No industrial deployment or performance is being claimed."
       }
     ],
     "updatesTitle": "From the development work",
@@ -130,42 +116,21 @@
   },
   "home": {
     "earlyCta": "Build Evadapt with us",
-    "problemTitle": "When conditions change.",
-    "problem": "Raw materials vary, equipment drifts and unexpected faults interrupt a batch. The challenge is choosing a useful response when familiar solutions are no longer enough.",
-    "valueEyebrow": "02 / Why it matters",
     "valueTitle": "Grounded decisions.\nLearning across batches.",
     "vision": "We’re developing Evadapt to make autonomous decisions when process faults occur, grounded in an understanding of the process and its current operating conditions. The aim is to choose appropriate adjustments within defined limits, then use experience from each batch to improve decisions in later batches.",
     "value": "For manufacturers, the intended value is a more consistent response to faults, less repeated troubleshooting and better use of the experience generated during production.",
     "researchLink": "Explore the research",
-    "researchRows": [
-      {
-        "title": "Respond to unfamiliar faults",
-        "text": "Explore what a useful response would require when a fault was not anticipated.",
-        "href": "/research/#unfamiliar-faults"
-      },
-      {
-        "title": "Adapt to changing conditions",
-        "text": "Keep decisions connected to the process as its conditions change.",
-        "href": "/research/#changing-conditions"
-      },
-      {
-        "title": "Learn across batches",
-        "text": "Use earlier experience to inform a later response.",
-        "href": "/research/#learning-across-batches"
-      }
-    ],
-    "progressEyebrow": "03 / The foundations",
-    "progressTitle": "Where we are today.",
-    "progressLead": "Evadapt is in early research and prototype development. Work is taking place in a synthetic bioreactor environment.",
+    "progressTitle": "Building the prototype.",
+    "progressLead": "Our current phase is prototype development in simulation. The bioreactor environment is in use; industrial validation is a separate, future stage.",
     "progressRows": [
       {
-        "status": "In use for development",
+        "status": "Foundation in use",
         "title": "Simulation environment",
         "text": "A synthetic bioreactor and supporting development tools have been built."
       },
       {
-        "status": "Under way",
-        "title": "Early prototype",
+        "status": "Current phase",
+        "title": "Prototype development",
         "text": "Early modelling and control components are implemented; development and checks continue in simulation."
       },
       {
@@ -174,17 +139,18 @@
         "text": "Work towards a bounded manufacturing problem with partners and separate industrial validation."
       }
     ],
-    "progressLink": "Follow the journey",
-    "closingEyebrow": "04 / Build with us",
+    "progressLink": "Explore development progress",
     "closingText": "We’re looking for a software/AI co-founder and incubator support to turn this early research into a useful industrial product. Manufacturing and research collaborators are welcome too.",
     "closingWhyNow": "The technical foundations are taking shape. There is room to help define the product, the first industrial focus and the company around it.",
     "closingCta": "Start a conversation",
-    "closingNote": "European technology / Customer control"
+    "closingNote": "European technology / Customer control",
+    "founderHeading": "Built from industrial experience.",
+    "founderBio": "A process engineer with experience in manufacturing and biotechnology, building Evadapt to connect an industrial perspective with research into autonomous AI. There is room for a co-founder to help shape both the technology and the company."
   },
   "collaboration": {
     "eyebrow": "European-made / Build with us",
     "lead": "Help shape industrial intelligence that makes grounded decisions when faults occur and learns from experience across batches. We’re looking for people who want to build the product and the company with us.",
-    "founderHeading": "The person behind Evadapt.",
+    "founderHeading": "An industrial perspective.",
     "founderName": "João Pedro Gonçalves",
     "founderRole": "Process engineer · Building Evadapt",
     "founderBio": "João Pedro Gonçalves is a process engineer with an MSc in Applied Biotechnology from Uppsala University. His experience at Novo Nordisk spans manufacturing support, process validation, facility start-up and tools that help teams interpret production data. He is developing Evadapt to connect that industrial perspective with research into autonomous AI.",
@@ -193,7 +159,7 @@
       {
         "id": "cofounders",
         "title": "Technical co-founder",
-        "text": "We’re looking for a co-founder with software and AI experience to help shape the technical foundations and product. João brings process-engineering and manufacturing experience; the aim is to build the company and the system together.",
+        "text": "We’re looking for a co-founder with software and AI experience to help shape the technical foundations and product. João brings process-engineering and manufacturing experience; the aim is to build the company and the system together. We’d like to start by tackling a concrete challenge together to see how we collaborate.",
         "cta": "Explore a co-founder conversation",
         "subject": "Evadapt — co-founder conversation"
       },

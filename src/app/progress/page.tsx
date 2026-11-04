@@ -18,23 +18,24 @@ export default function ProgressPage() {
       </header>
       <section className="container" aria-label="Development milestones and current activities">
         <ol className={styles.stages}>
-          {copy.stages.map((stage, index) => <li key={stage.title}>
-            <span className={styles.number} aria-hidden="true">0{index + 1}</span>
+          {copy.stages.map(stage => <li key={stage.title}>
             <div><h2>{stage.title}</h2><p className={styles.status}>{stage.status}</p></div>
             <p>{stage.text}</p>
           </li>)}
         </ol>
       </section>
-      <section className={`container ${styles.updates}`} aria-labelledby="updates-title">
+      <section className={styles.journal} aria-labelledby="updates-title">
+        <div className={`container ${styles.updates}`}>
         <h2 id="updates-title" className="sectionTitle">{copy.updatesTitle}</h2>
         <article className={styles.update}>
-          <p className="eyebrow muted">{copy.updateLabel}</p>
+          <p className="eyebrow muted">{copy.updateLabel}<br />Reviewed <time dateTime="2026-11-02">2 November 2026</time></p>
           <div>
             <h3><a href="/progress/why-simulation/">{copy.updateTitle}</a></h3>
             <p className="muted">{copy.updateSummary}</p>
             <a className="textLink" href="/progress/why-simulation/">{copy.updateLink} <span className="linkArrow" aria-hidden="true">↗</span></a>
           </div>
         </article>
+        </div>
       </section>
       <section className="container section" aria-labelledby="progress-invitation">
         <div className="split"><h2 id="progress-invitation" className="sectionTitle">Help shape what comes next.</h2><div className="flow"><p className="muted">Bring software and AI experience, a manufacturing perspective or support for an early founding team.</p><a className="textLink" href="/build-with-us/">Start a conversation <span className="linkArrow" aria-hidden="true">↗</span></a></div></div>

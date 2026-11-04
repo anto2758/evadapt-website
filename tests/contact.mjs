@@ -21,7 +21,7 @@ async function openContact(options = {}) {
 test('direct email links address the chosen audience without a website form', async () => {
   const { context, page } = await openContact();
   try {
-    const general = page.getByRole('link', { name: 'Email João', exact: true });
+    const general = page.locator('section[aria-labelledby="contact-heading"]').getByRole('link', { name: 'Email João', exact: true });
     const href = new URL(await general.getAttribute('href'));
     assert.equal(href.protocol, 'mailto:');
     assert.equal(href.pathname, 'joao@evadapt.eu');
@@ -94,7 +94,7 @@ test('contact remains readable and accessible in both themes at 320px', async ()
     try {
       await page.evaluate(() => document.fonts.ready);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Contact overflow in ${colorScheme}`);
-      await expect(page.getByRole('link', { name: 'Email João', exact: true })).toBeVisible();
+      await expect(page.locator('section[aria-labelledby="contact-heading"]').getByRole('link', { name: 'Email João', exact: true })).toBeVisible();
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })), []);
       await page.screenshot({ path: `/private/tmp/evadapt-contact-${colorScheme}-320.png`, fullPage: true });
