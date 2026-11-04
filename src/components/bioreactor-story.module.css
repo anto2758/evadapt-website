@@ -11,10 +11,11 @@
 .scene h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.025em;font-weight:550;margin:12px 0}
 .scene>p:last-child{font-size:var(--text-body);line-height:27px}
 .mobileImage{display:none}
+.step{font-family:var(--font-mono);text-transform:uppercase}
 .concept{font-size:var(--text-caption);line-height:20px;margin-top:28px}
 .story :global(.eyebrow){color:inherit}
 .stageLinks{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px;font-size:var(--text-control);line-height:20px}
-.stageLinks a{background:var(--button-bg);color:var(--button-fg);display:inline-flex;align-items:center;min-height:44px;padding:12px 18px 9px;border-bottom:3px solid transparent}
+.stageLinks a{background:var(--button-bg);color:var(--button-fg);font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:12px 18px 9px;border-bottom:3px solid transparent}
 .stageLinks a:hover{text-decoration:underline}
 :where(.story:not(:has(.scene:target))) .stageLinks a:first-child,
 :where(.story:has(.scene[data-stage="Detect"]:target)) .stageLinks a[href$="-detect"],
@@ -33,7 +34,7 @@
 :global([data-motion-story][data-enhanced="true"]) .layout{height:100%}
 :global([data-motion-story][data-enhanced="true"]) .stage{position:sticky;top:0;height:100svh;padding-block:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:clamp(32px,6vw,80px);row-gap:20px}
 :global([data-motion-story][data-enhanced="true"]) .heading{grid-column:1/-1}
-:global([data-motion-story][data-enhanced="true"]) .stageLinks{grid-column:1/-1;margin:0;gap:8px}
+:global([data-motion-story][data-enhanced="true"]) .stageLinks{grid-column:1/-1;margin:0;gap:24px}
 :global([data-motion-story][data-enhanced="true"]) .stageLinks a{background:var(--button-bg);color:var(--button-fg);border-bottom-color:transparent}
 :global([data-motion-story][data-enhanced="true"]) .stageLinks a[aria-current="step"]{background:var(--button-bg);color:var(--button-fg);border-bottom-color:var(--on-orange);font-weight:600}
 :global([data-motion-story][data-enhanced="true"]) .panorama,
@@ -48,7 +49,7 @@
 :global([data-motion-story][data-enhanced="true"]) .scenes{display:grid;grid-template-columns:minmax(0,1fr);grid-column:2;grid-row:3;align-content:center;gap:0;padding:0}
 :global([data-motion-story][data-enhanced="true"]) .scene{grid-area:1/1;align-self:center;scroll-margin:0}
 :global([data-motion-story][data-enhanced="true"]) :is(.frame,.scene):not(:first-child){opacity:0;visibility:hidden}
-:global([data-motion-story][data-enhanced="true"]) .scene h3{font-size:var(--text-heading);line-height:1.04;margin-block:20px;text-decoration:none}
+:global([data-motion-story][data-enhanced="true"]) .scene h3{font-size:var(--text-heading);line-height:1.04;margin-block:20px;letter-spacing:-.02em;text-decoration:none}
 :global([data-motion-story][data-enhanced="true"]) .scene>p:last-child{max-width:460px}
 @media(max-width:900px){
   :global([data-motion-story][data-enhanced="true"]) .stage{padding-block:16px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,380px) auto auto;align-content:center;gap:12px}

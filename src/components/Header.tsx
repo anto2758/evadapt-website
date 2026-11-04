@@ -1,7 +1,5 @@
 'use client';
 
-import { Arrow } from '@/components/Arrow';
-
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
@@ -95,7 +93,7 @@ export default function Header() {
       <a className="mobileHome" href="/" onClick={() => setOpen(false)}>Home</a>
       {links.map(link => {
         const active = pathname.startsWith(link.href);
-        return <a key={link.href} className={`${link.primary ? 'navCta' : ''}${active ? ' active' : ''}`} href={link.href} aria-current={active ? 'page' : undefined} onClick={() => setOpen(false)}>{link.label}{link.primary && <Arrow />}</a>;
+        return <a key={link.href} className={`${link.primary ? 'navCta' : ''}${active ? ' active' : ''}`} href={link.href} aria-current={active ? 'page' : undefined} onClick={() => setOpen(false)}>{link.label}</a>;
       })}
       <p className="mobileMission eyebrow">European-made.<br />Help advance European tech sovereignty.</p>
     </nav>

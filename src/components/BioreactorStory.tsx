@@ -35,7 +35,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
       {<p className={styles.key}>Dissolved oxygen · shared scale · dashed line: reference level</p>}
       <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} data-stage={scene.stage} data-reveal={compact ? undefined : 'scene'} key={scene.step}>
         <BioreactorDrawing className={styles.mobileImage} viewBox={`${scene.offset} 0 ${index === 2 ? 462 : 412} 370`} label={`${scene.short}: ${scene.plot.toLowerCase()} in a synthetic bioreactor.`} experience={compact && index === 2} />
-        {<p className="eyebrow">{scene.step}</p>}
+        <p className={`eyebrow ${styles.step}`}>{scene.step}</p>
         <h3>{compact ? publicCopy.approach.story[index].title : scene.title}</h3>
         <p>{compact ? publicCopy.approach.story[index].text : scene.description}</p>
       </article>)}</div>
