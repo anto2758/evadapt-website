@@ -42,7 +42,7 @@
 :global([data-motion-story][data-enhanced="true"]) .frames{display:grid;grid-column:1;grid-row:3;min-height:0;background:var(--illustration-ground);border:1px solid var(--illustration-line);color:var(--on-orange);overflow:clip}
 .frame{grid-area:1/1;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:20px}
 .frame svg{height:100%;width:100%;min-height:0}
-.frame:not(:last-child) :global(svg>path){visibility:hidden}
+.frame:not(:last-child) :global(:is(svg,[data-clip])>path){visibility:hidden}
 .frameNote,.frameLabel{font-size:var(--text-control);line-height:22px;font-weight:550;letter-spacing:0}
 .frameLabel{padding-top:8px}
 :global([data-motion-story][data-enhanced="true"]) .key{display:block;grid-column:1;grid-row:4;margin:0;font-size:var(--text-caption);line-height:18px}
@@ -71,4 +71,4 @@
   :global([data-motion-layout="walkthrough"]) .scenes{display:flex;flex-direction:column;gap:48px}
   :global([data-motion-layout="walkthrough"]) .mobileImage{display:block;width:100%;height:auto;background:var(--illustration-ground);border:1px solid var(--illustration-line);margin-bottom:24px}
 }
-.scene:not([data-stage="Learn"]) .mobileImage>:global(path){visibility:hidden}
+.scene:not([data-stage="Learn"]) .mobileImage :global(:is(svg,[data-clip])>path){visibility:hidden}

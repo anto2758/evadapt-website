@@ -1,6 +1,7 @@
 // Approved Paper geometry: black structure on a light ground; orange marks what changes (liquid, the Adapt response, the Learn record). The moving record is only added to the enhanced Learn frame.
-export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, experience = false }: { className?: string; viewBox?: string; label: string; experience?: boolean }) {
-  return <svg className={className} viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
+const panorama = '0 0 1312 430';
+export function BioreactorDrawing({ className, viewBox = panorama, label, experience = false }: { className?: string; viewBox?: string; label: string; experience?: boolean }) {
+  const body = <>
 
         <g transform="translate(0 0)">
           <path d="M86 176V277C86 311 264 311 264 277V176Z" fill="#EE783C" />
@@ -139,12 +140,20 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, 
         <circle cx="1040" cy="224" r="2.6" fill="#FFFFFF" />
         <path d="M398 197H424M418 191L424 197L418 203" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         <path data-flow="2" d="M837 203V52H860M854 46L860 52L854 58" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 5" />
-        <path d="M865 28H900L911 39V77H865Z M900 28V39H911 M873 48H902 M873 57H897 M873 66H902" fill="#EE783C" stroke="#0A0A0A" strokeWidth="2.25" />
+        <path d="M865 28H900L911 39V77H865Z M900 28V39H911 M873 48H902 M873 57H897 M873 66H902" fill={experience ? 'none' : '#EE783C'} stroke="#0A0A0A" strokeWidth="2.25" />
         <path data-flow="2" d="M917 52H1236V195M1231 189L1236 195L1241 189" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 5" />
       
         {experience && <g data-experience transform="translate(917 52)">
           <g transform="scale(2.2)"><path d="M-7-10H3L7-6V10H-7Z" fill="#EE783C" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M-3-2H3M-3 3H3" fill="none" stroke="#0A0A0A" strokeWidth="1.5" /></g>
         </g>}
+  </>;
+  if (viewBox === panorama) return <svg className={className} viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">{body}</svg>;
+  // A cropped scene is wider than its slice inside the frame; clip so neighbouring vessels never show at the edges.
+  const [x, y, width, height] = viewBox.split(' ').map(Number);
+  const id = `scene-clip-${className ? 'm' : 'f'}-${x}`;
+  return <svg className={className} viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id={id}><rect x={x} y={y} width={width} height={height} /></clipPath></defs>
+    <g data-clip clipPath={`url(#${id})`}>{body}</g>
   </svg>;
 }

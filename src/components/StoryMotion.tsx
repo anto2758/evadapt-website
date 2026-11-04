@@ -47,15 +47,16 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
-        onUpdate: () => select(Math.min(2, Math.floor(timeline.time()))),
+        onUpdate: () => select(Math.min(2, Math.floor(timeline.time() + .1))), // switch at the middle of each pan
       });
       frames.forEach((frame, index) => {
         if (index) {
-          timeline.set(frames[index - 1], { autoAlpha: 0 }, index)
-            .set(frame, { autoAlpha: 1 }, index)
-            .set(captions[index - 1], { autoAlpha: 0 }, index)
-            .set(captions[index], { autoAlpha: 1 }, index)
-            .fromTo(captions[index], { y: 20 }, { y: 0, duration: .18 }, index);
+          // Scroll-linked pan just before the boundary: vessels slide side by side, as along the panorama, so line art never overlaps.
+          const start = index - .2, pan = { duration: .2, ease: 'power2.inOut' };
+          timeline.to(frames[index - 1], { xPercent: -100, autoAlpha: 0, ...pan }, start)
+            .fromTo(frame, { xPercent: 100, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, immediateRender: false, ...pan }, start)
+            .to(captions[index - 1], { autoAlpha: 0, y: -12, duration: .1, ease: 'power1.in' }, start)
+            .fromTo(captions[index], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .1, ease: 'power1.out', immediateRender: false }, start + .1);
         }
         frame.querySelectorAll<SVGPathElement>(`[data-draw="${index}"]`).forEach(path => {
           const trace = path.hasAttribute('data-trace');

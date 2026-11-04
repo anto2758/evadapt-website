@@ -18,14 +18,17 @@ try {
         const visible = e => getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > .001;
         return {
           stage: root.dataset.activeStage,
+          // Chapters crossfade near each boundary: the clearest frame and caption must match the selected stage.
           frames: [...root.querySelectorAll('[data-story-frame]')].filter(visible).map(e => e.dataset.storyFrame),
-          captions: [...root.querySelectorAll('article[data-stage]')].filter(visible).map(e => e.dataset.stage),
+          clearestFrame: [...root.querySelectorAll('[data-story-frame]')].sort((a, b) => getComputedStyle(b).opacity - getComputedStyle(a).opacity)[0].dataset.storyFrame,
+          clearestCaption: [...root.querySelectorAll('article[data-stage]')].sort((a, b) => getComputedStyle(b).opacity - getComputedStyle(a).opacity)[0].dataset.stage,
           selected: [...root.querySelectorAll('nav a')].filter(e => getComputedStyle(e).borderBottomColor === 'rgb(238, 120, 60)').map(e => e.textContent),
         };
       });
       const name = ['Detect', 'Adapt', 'Learn'][Number(state.stage)];
-      assert.deepEqual(state.frames, [state.stage], `One complete frame at ${width}px, progress ${progress}`);
-      assert.deepEqual(state.captions, [name], `Caption matches frame at ${width}px`);
+      assert.ok(state.frames.length <= 2 && state.frames.includes(state.stage), `At most a two-frame crossfade at ${width}px, progress ${progress}`);
+      assert.equal(state.clearestFrame, state.stage, `Clearest frame matches stage at ${width}px, progress ${progress}`);
+      assert.equal(state.clearestCaption, name, `Clearest caption matches frame at ${width}px, progress ${progress}`);
       assert.deepEqual(state.selected, [name], `One selected stage at ${width}px`);
       if (width < 700) {
         await expect(story.locator('article[data-stage="' + name + '"]')).toBeInViewport({ ratio: 1 });
@@ -43,5 +46,5 @@ try {
     }
     await page.close();
   }
-  console.log('Design review regressions passed: readable chapter boundaries forward/reverse, one selected stage, mobile composition and introduction order.');
+  console.log('Design review regressions passed: panned chapter boundaries forward/reverse, one selected stage, mobile composition and introduction order.');
 } finally { await browser.close(); }
