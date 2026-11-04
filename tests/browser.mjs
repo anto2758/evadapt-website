@@ -69,7 +69,7 @@ try {
   const page = await browser.newPage();
   await page.goto(base + '/');
   await expect(page.getByText('We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.', { exact: true })).toBeVisible();
-  assert.equal(await page.locator('img[src="/bioreactor.svg"]').count(), 1);
+  await expect(page.getByRole('img', { name: 'Three bioreactors: oxygen falls, an adaptive response, and learning carried into a later batch. Equal liquid levels.', exact: true })).toHaveCount(1);
   await expect(page.getByText('When conditions change.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Building the prototype.', exact: true })).toBeVisible();
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });

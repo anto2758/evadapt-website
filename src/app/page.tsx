@@ -1,3 +1,4 @@
+import { HomeMotion } from '@/components/HomeMotion';
 import { BioreactorStory } from '@/components/BioreactorStory';
 import publicCopy from '@/content/public-pages.json';
 import styles from './home.module.css';
@@ -12,12 +13,13 @@ const copy = publicCopy.home;
 export default function HomePage() {
   return (
     <>
+      <HomeMotion />
       <section className={`container ${styles.hero}`} aria-labelledby="home-title">
         <div className={styles.topline}>
           <p className={styles.europe}><a href="/eu-first/">European-made. Help advance European tech sovereignty.</a></p>
           <p className="eyebrow">Industrial AI · Research in progress</p>
         </div>
-        <h1 id="home-title" className={styles.headline}>Autonomous intelligence.<br />Every batch smarter.</h1>
+        <h1 id="home-title" className={styles.headline}><span className={styles.headlineLine}>Autonomous intelligence.</span><br /><span className={styles.headlineLine}>Every batch smarter.</span></h1>
         <div className={styles.introduction}>
           <div className={styles.heroAside}>
             <a className={`button buttonOrange ${styles.earlyLink}`} href="/build-with-us/">{copy.earlyCta} <span className="linkArrow" aria-hidden="true">↗</span></a>
@@ -33,7 +35,7 @@ export default function HomePage() {
 
       <BioreactorStory />
 
-      <section className={`container section ${styles.valueSection}`} aria-labelledby="research-title">
+      <section className={`container section ${styles.valueSection}`} data-reveal="editorial" aria-labelledby="research-title">
         <h2 id="research-title" className={`sectionTitle ${styles.valueTitle}`}>{copy.valueTitle}</h2>
         <div className={styles.valueDetails}>
           <p>{copy.vision}</p>
@@ -51,7 +53,7 @@ export default function HomePage() {
             </div>
           </div>
           <ol className={styles.progressRows}>
-            {copy.progressRows.map(row => <li key={row.title} className={row.status === 'Current phase' ? styles.currentPhase : undefined}>
+            {copy.progressRows.map(row => <li data-reveal="milestone" key={row.title} className={row.status === 'Current phase' ? styles.currentPhase : undefined}>
               <span className="eyebrow">{row.status}</span><h3>{row.title}</h3><p>{row.text}</p>
             </li>)}
           </ol>
@@ -59,7 +61,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`container section ${styles.founder}`} aria-labelledby="home-founder">
+      <section className={`container section ${styles.founder}`} data-reveal="editorial" aria-labelledby="home-founder">
         <h2 id="home-founder" className="sectionTitle">{copy.founderHeading}</h2>
         <div className={styles.founderDetails}>
           <h3>{publicCopy.collaboration.founderName}</h3>
@@ -69,7 +71,7 @@ export default function HomePage() {
       </section>
 
       <section className={`dark ${styles.closing}`} aria-labelledby="build-title">
-        <div className={`container ${styles.closingInner}`}>
+        <div data-reveal="invitation" className={`container ${styles.closingInner}`}>
           <div>
             <h2 id="build-title">A big ambition.<br />Room for you.</h2>
           </div>

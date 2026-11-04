@@ -32,7 +32,7 @@ try {
         await page.goto(base + route + `#story-${prefix}-adapt`);
         await expect(page.locator(`#story-${prefix}-adapt h3`)).toHaveCSS('text-decoration-line', 'underline');
         await expect(page.locator(`#story-${prefix}-adapt`)).toBeInViewport();
-        if (width === 1440) await expect(page.locator('img[src="/bioreactor.svg"]')).toBeInViewport({ ratio: 0.8 });
+        if (width === 1440) await expect(page.locator(route === '/' ? '[data-motion-story] svg' : 'img[src="/bioreactor.svg"]' ).first()).toBeInViewport({ ratio: 0.8 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No story overflow');
       }
       await context.close();
@@ -50,12 +50,11 @@ try {
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
       await expect(navigation).toBeVisible();
       const animation = await navigation.evaluate(element => ({ name: getComputedStyle(element).animationName, duration: getComputedStyle(element).animationDuration, timing: getComputedStyle(element).animationTimingFunction, transition: getComputedStyle(element).transitionDuration }));
-      assert.ok(parseFloat(animation.transition) <= 0.00001, 'No menu transition (including the global reduced-motion override)');
-      if (reducedMotion === 'reduce') assert.equal(animation.name, 'none');
-      else {
-        assert.notEqual(animation.name, 'none');
-        assert.equal(animation.duration, '0.18s');
-        assert.equal(animation.timing, 'ease-out');
+      if (reducedMotion === 'reduce') {
+        assert.equal(animation.name, 'none');
+        assert.ok(parseFloat(animation.transition) <= 0.00001);
+      } else {
+        assert.ok(parseFloat(animation.transition) > 0 && parseFloat(animation.transition) <= .28);
       }
       const home = navigation.getByRole('link', { name: 'Home', exact: true });
       await home.focus();

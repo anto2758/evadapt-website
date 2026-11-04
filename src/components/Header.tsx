@@ -16,13 +16,15 @@ const links = [
 export default function Header() {
   const pathname = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
   const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 900px)');
-    const closeOnDesktop = () => { if (!mobile.matches) setOpen(false); };
+    const closeOnDesktop = () => { setMobile(mobile.matches); if (!mobile.matches) setOpen(false); };
+    closeOnDesktop();
     mobile.addEventListener('change', closeOnDesktop);
     return () => mobile.removeEventListener('change', closeOnDesktop);
   }, []);
@@ -44,7 +46,7 @@ export default function Header() {
 
   return <header className="siteHeader"><div className="container headerInner">
     <a className="brand" href="/" aria-label="Evadapt home"><span className="brandMark" aria-hidden="true" />Evadapt</a>
-    <nav ref={nav} id="main-navigation" aria-label="Main navigation" className={`navigation${open ? ` isOpen ${styles.open}` : ''}`}>
+    <nav ref={nav} id="main-navigation" aria-label="Main navigation" inert={mobile && !open} className={`navigation ${styles.menu}${open ? ' isOpen' : ''}`}>
       <a className="mobileHome" href="/" onClick={() => setOpen(false)}>Home</a>
       {links.map(link => {
         const active = pathname.startsWith(link.href);

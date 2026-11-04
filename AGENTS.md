@@ -20,8 +20,10 @@ This repository is the public website preview, separate from BatchWise ML Lab.
 - Verify npm run typecheck, npm test, npm run build. For interactive/responsive changes, run npm run test:browser against the built local preview. Browser tests use an isolated headless profile.
 - Keep shared styles/components small, accessible and consistent with Paper. Preserve unrelated edits. Do not deploy, buy hosting or publish source as part of local preview work.
 
-The current public product name is Evadapt. The repository folder and historical Paper exports retain the earlier BatchWise name. Use Evadapt in all visitor-facing content. The illustration and brand controls share the approved softened orange #E0643C. Keep the semantic orange token consistent across light/dark themes and SVG fills.
+The current public product name is Evadapt. The repository folder and historical Paper exports retain the earlier BatchWise name. Use Evadapt in all visitor-facing content. The illustration and brand controls share the approved softened orange #EE783C. Keep the semantic orange token consistent across light/dark themes and SVG fills.
 
-- Themes: preserve the System/Light/Dark selector, system default and preference key evadapt-theme. Use semantic colour tokens; keep text on orange dark in both themes. Include /eu-first/ in route/theme checks. Contact drafts must never enter preference storage.
+- Themes: preserve the System/Light/Dark selector, system default and preference key evadapt-theme. Use semantic colour tokens; keep text on orange #0A0A0A in both themes. Include /eu-first/ in route/theme checks. Contact drafts must never enter preference storage.
 
 - The commercial story centres on autonomous fault-response decisions grounded in process conditions and learning across batches. Reusable deployment is a longer-term supporting goal. Use only the owner-approved public founder biography; private CVs and project-source documents never belong in public assets. Subtle CSS link/menu motion and native story anchors are approved; respect reduced motion and keep content readable before hydration.
+
+- Homepage motion preview: CSS for interaction feedback; Motion for scoped SVG sequences. Keep native fragments, all explanatory text and static illustrations usable without JavaScript. Respect runtime reduced-motion changes. Deployment remains separate.

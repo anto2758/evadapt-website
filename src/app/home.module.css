@@ -32,8 +32,16 @@
 .closingCopy{display:flex;flex-direction:column;align-items:flex-start;gap:28px}
 .closingCopy>p:first-child{font-size:20px;line-height:29px;max-width:480px;color:#ccc}
 .closingWhyNow{font-size:18px;line-height:27px;max-width:480px;color:#ccc}
-.contactLink{display:inline-flex;gap:36px;align-items:center;color:var(--on-orange);background:var(--orange);padding:17px 24px;font-size:18px}
+.contactLink{display:inline-flex;gap:36px;align-items:center;color:#202020;background:#fff;padding:17px 24px;font-size:18px;font-weight:600}
 .contactLink:hover{filter:brightness(.96);text-decoration:none}
 .closingNote{font-size:14px;line-height:20px;color:#ccc}
 @media(max-width:1100px){.topline{align-items:flex-start;flex-direction:column;gap:12px}.introduction,.valueSection,.founder,.closingInner{grid-template-columns:1fr 1.4fr;gap:32px}.progressRows{gap:24px}.progressRows .currentPhase h3{font-size:28px;line-height:32px}}
 @media(max-width:700px){.hero{padding-top:36px;padding-bottom:40px}.europe{font-size:16px;line-height:21px}.headline{font-size:clamp(32px,9.74vw,38px);line-height:1.05;letter-spacing:-.05em;margin:28px 0}.introduction,.valueSection,.founder,.closingInner{display:flex;flex-direction:column;gap:28px}.introCopy{gap:20px}.intro{font-size:18px;line-height:27px}.architecture{font-size:18px;line-height:27px}.desktopBreak{display:none}.heroAside{width:100%}.heroAside .status{max-width:342px}.sectionIntro h2{font-size:38px;line-height:40px}.progressRows{grid-template-columns:1fr;gap:32px;margin-block:28px}.progressRows h3{font-size:28px;line-height:32px}.progressRows .currentPhase h3{font-size:32px;line-height:34px}.founder h2{font-size:28px;line-height:32px}.founderDetails h3{font-size:28px}.closing{padding-block:48px}.closing h2{font-size:40px;line-height:42px}}
+
+@media(prefers-reduced-motion:no-preference){
+  .headlineLine{display:inline-block;animation:headlineSettle 650ms cubic-bezier(.22,1,.36,1) both}
+  .headlineLine:last-child{animation-delay:80ms}
+  .introduction{animation:introSettle 700ms cubic-bezier(.22,1,.36,1) both}
+  @keyframes headlineSettle{from{transform:translateY(14px)}to{transform:translateY(0)}}
+  @keyframes introSettle{from{transform:translateY(8px);opacity:.8}to{transform:translateY(0);opacity:1}}
+}

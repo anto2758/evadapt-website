@@ -1,7 +1,5 @@
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .open { animation: menuEntrance 180ms ease-out; }
-  @keyframes menuEntrance {
-    from { transform: translateY(6px); opacity: .96; }
-    to { transform: translateY(0); opacity: 1; }
-  }
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  .menu{opacity:0;transform:translateY(-8px);transition:opacity 240ms ease-out,transform 240ms cubic-bezier(.22,1,.36,1),display 240ms allow-discrete}
+  .menu:global(.isOpen){opacity:1;transform:translateY(0)}
+  @starting-style{.menu:global(.isOpen){opacity:0;transform:translateY(-8px)}}
 }
