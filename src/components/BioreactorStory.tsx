@@ -43,7 +43,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
 
     </div>
   </section>;
-  return <><StoryMotion walkthrough={compact}>{content}</StoryMotion>{compact && <p className={`container ${styles.concept}`}>{publicCopy.approach.qualification}</p>}</>;
+  return <><StoryMotion walkthrough={compact}>{content}</StoryMotion>{compact && <p className={`container eyebrow liveLabel ${styles.concept}`}>{publicCopy.approach.qualification}</p>}</>;
 }
 
 export default BioreactorStory;

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <>
       <section className={`container pageHero ${styles.hero}`}>
-        <p className="eyebrow">EVADAPT / WEBSITE PREVIEW</p>
+        <p className="eyebrow liveLabel">Evadapt / Website preview</p>
         <h1>Privacy notice.</h1>
         <p className="lead">This website is an early working preview hosted by Scaleway. You can contact João directly through your email app.</p>
       </section>

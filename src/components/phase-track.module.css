@@ -1,0 +1,25 @@
+/* Phase track: done = filled square, current = orange square with ink outline, future = hollow square. */
+.track{list-style:none;padding:0;margin:48px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.track li{display:flex;flex-direction:column;gap:24px;min-width:0}
+.marker{display:flex;align-items:center;height:24px}
+.marker::before{content:"";box-sizing:border-box;width:16px;height:16px;flex-shrink:0;background:var(--ink)}
+.marker::after{content:"";flex:1;height:2px;background:var(--ink)}
+.current .marker::before{width:24px;height:24px;background:var(--orange);border:2px solid var(--ink)}
+.current .marker::after{height:0;background:none;border-top:2px dashed var(--ink)}
+.future .marker::before{background:transparent;border:2px solid var(--ink)}
+.future .marker::after{display:none}
+.item{display:flex;flex-direction:column;gap:12px}
+.done .item,.future .item{padding:24px 40px 0 0}
+.current .item{margin-right:40px;padding:24px;background:var(--phase-bg);color:var(--phase-fg)}
+.track :is(h2,h3){font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
+.track p{font-size:var(--text-body);line-height:27px}
+@media(max-width:700px){
+  .track{grid-template-columns:1fr;gap:0;margin-block:32px}
+  .track li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:16px}
+  .marker{flex-direction:column;height:auto;align-self:stretch}
+  .marker::before{margin-inline:auto}
+  .marker::after{width:2px;height:auto;min-height:32px}
+  .current .marker::after{width:0;border-top:0;border-left:2px dashed var(--ink)}
+  .done .item,.future .item{padding:0 0 32px}
+  .current .item{margin:0 0 32px}
+}

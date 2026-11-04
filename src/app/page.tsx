@@ -2,6 +2,7 @@
 import { Arrow } from '@/components/Arrow';
 import AnimatedContent from '@/components/react-bits/AnimatedContent';
 import { BioreactorStory } from '@/components/BioreactorStory';
+import { PhaseTrack } from '@/components/PhaseTrack';
 import publicCopy from '@/content/public-pages.json';
 import styles from './home.module.css';
 
@@ -11,7 +12,6 @@ export const metadata = {
 };
 
 const copy = publicCopy.home;
-const currentIndex = copy.progressRows.findIndex(row => row.status === 'Current phase');
 
 export default function HomePage() {
   return (
@@ -39,7 +39,7 @@ export default function HomePage() {
 
       <section className={`container section ${styles.valueSection}`} aria-labelledby="research-title">
         <h2 id="research-title" className={`statement ${styles.valueTitle}`}>{copy.valueTitle}</h2>
-        <AnimatedContent className={`accentRule ${styles.ledger}`} stagger={.08}>
+        <AnimatedContent className="accentRule ledger" stagger={.08}>
           <div><p className="eyebrow">01 · {copy.visionLabel}</p><p>{copy.vision}</p></div>
           <div><p className="eyebrow">02 · {copy.valueLabel}</p><p>{copy.value}</p><a className="textLink" href="/research/">{copy.researchLink} <Arrow /></a></div>
         </AnimatedContent>
@@ -53,18 +53,7 @@ export default function HomePage() {
               <p className={styles.sectionCopy}>{copy.progressLead}</p>
             </div>
           </div>
-          <ol className={styles.progressRows} data-phase-list>
-            {copy.progressRows.map((row, index) => {
-              const current = row.status === 'Current phase';
-              const state = current ? styles.currentPhase : index < currentIndex ? styles.donePhase : styles.futurePhase;
-              return <li key={row.title} data-current-phase={current ? '' : undefined} aria-current={current ? 'step' : undefined} className={state}>
-                <span className={styles.marker} aria-hidden="true" />
-                <div className={styles.progressItem}>
-                  <span className="eyebrow"><span aria-hidden="true">{String(index + 1).padStart(2, '0')} · </span><span>{row.status}</span></span><h3>{row.title}</h3><p>{row.text}</p>
-                </div>
-              </li>;
-            })}
-          </ol>
+          <PhaseTrack rows={copy.progressRows} current="Current phase" />
           <a className="textLink" href="/progress/">{copy.progressLink} <Arrow /></a>
         </div>
       </section>
@@ -83,16 +72,16 @@ export default function HomePage() {
         </AnimatedContent>
       </section>
 
-      <section className={`dark ${styles.closing}`} aria-labelledby="build-title">
-        <div className={`container ${styles.closingInner}`} data-closing-content>
-          <div className={`accentTick ${styles.closingLead}`}>
+      <section className="dark closing" aria-labelledby="build-title">
+        <div className="container closingInner" data-closing-content>
+          <div className="accentTick closingLead">
             <h2 id="build-title" className="statement">A big ambition.<br />Room for you.</h2>
             <a className="button buttonOrange" data-button href="/build-with-us/">{copy.closingCta} <Arrow /></a>
           </div>
-          <div className={styles.closingCopy}>
+          <div className="closingCopy">
             <p>{copy.closingText}</p>
             <p className={styles.closingWhyNow}>{copy.closingWhyNow}</p>
-            <p className={`eyebrow ${styles.closingNote}`}>{copy.closingNote}</p>
+            <p className="eyebrow">{copy.closingNote}</p>
           </div>
         </div>
       </section>

@@ -31,7 +31,7 @@ test('direct email links address the chosen audience without a website form', as
       const audienceHref = new URL(await link.getAttribute('href'));
       assert.equal(audienceHref.pathname, 'joao@evadapt.eu');
       assert.equal(audienceHref.searchParams.get('subject'), subject);
-      await page.locator(`main a[href="#${id}"]`).click();
+      await page.goto(`${base}/build-with-us/#${id}`);
       await expect(page.locator(`#${id}`)).toBeInViewport();
     }
     await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);

@@ -1,5 +1,6 @@
 
 import { Arrow } from '@/components/Arrow';
+import { PageIntro } from '@/components/PageIntro';
 import type { Metadata } from 'next';
 import publicCopy from '@/content/public-pages.json';
 import styles from './eu-first.module.css';
@@ -12,25 +13,28 @@ const copy = publicCopy.euFirst;
 
 export default function EuFirstPage() {
   return <>
-    <header className="container pageHero">
-      <p className="eyebrow">{copy.eyebrow}</p>
-      <h1 className={styles.headline}>{copy.title}</h1>
-      <p className="lead muted">{copy.lead}</p>
-    </header>
-    <div>
-      {copy.sections.map((section, index) => <section className={index === 1 ? styles.commitment : undefined} key={section.title} aria-labelledby={`eu-principle-${index}`}>
-        <div className={`container ${styles.principle}`} data-motion-group="commitment">
-        <h2 id={`eu-principle-${index}`}>{section.title}</h2>
-        <div>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
+    <PageIntro eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+    <section className={styles.principles} aria-label="Our principles">
+      <div className="container">
+        <ol className="accentRule ledgerRows" data-motion-group="commitment">
+          {copy.sections.map((section, index) => <li key={section.title}>
+            <div className={styles.principleHead}><span className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><h2 id={`eu-principle-${index}`} className="ledgerTitle">{section.title}</h2></div>
+            <div className={styles.principleText}>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
+          </li>)}
+        </ol>
+      </div>
+    </section>
+    <section className="dark closing" aria-labelledby="eu-invitation">
+      <div className="container closingInner" data-motion-group="invitation">
+        <div className="accentTick closingLead">
+          <h2 id="eu-invitation" className="sectionTitle">{copy.closingTitle}</h2>
+          <div className={styles.links}>
+            <a className="button buttonOrange" href="/build-with-us/">{copy.primaryCta} <Arrow /></a>
+            <a className="textLink" href="/research/">{copy.secondaryCta} <Arrow /></a>
+          </div>
         </div>
-      </section>)}
-    </div>
-    <section className={`container section ${styles.closing}`} aria-labelledby="eu-invitation" data-motion-group="invitation">
-      <h2 id="eu-invitation">{copy.closingTitle}</h2>
-      <div><p className="muted">{copy.closingText}</p><div className={styles.links}>
-        <a className="textLink" href="/build-with-us/">{copy.primaryCta} <Arrow /></a>
-        <a className="textLink" href="/research/">{copy.secondaryCta} <Arrow /></a>
-      </div></div>
+        <div className="closingCopy"><p>{copy.closingText}</p></div>
+      </div>
     </section>
   </>;
 }

@@ -1,11 +1,10 @@
-.hero h1 { margin: 32px 0; font-size: 80px; font-weight: 600; line-height: 1; letter-spacing: -.05em; }
 .content { border-top: 1px solid var(--line); }
-.content h2 { margin: 40px 0 16px; font-size:var(--text-subhead); font-weight: 500; line-height: 35px; letter-spacing: -.025em; }
+.content :global(.prose) { margin-inline: 0; }
+.content h2 { margin: 40px 0 16px; font-size:var(--text-subhead); font-weight: 550; line-height: 34px; letter-spacing: -.025em; }
 .content h2:first-child { margin-top: 0; }
 .content p { margin: 0 0 24px; font-size:var(--text-body); line-height: 29px; }
 .content a { display: inline-block; margin-top: 16px; }
 @media (max-width: 760px) {
-  .hero h1 { font-size:var(--text-heading); line-height: 50px; }
   .content h2 { font-size:var(--text-subhead); line-height: 32px; }
   .content p { font-size:var(--text-body); line-height: 27px; }
 }

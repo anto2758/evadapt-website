@@ -18,7 +18,7 @@ try {
       const buttons = page.locator('button, .button, .navCta, [data-button], .themeSelector, nav[aria-label="Bioreactor story stages"] a');
       for (const button of await buttons.all()) {
         if (!await button.isVisible() || await button.evaluate(e => e.matches('.menuToggle, .themeSelector, .navCta') || Boolean(e.closest('.themeSelector')))) continue;
-        if (await button.evaluate(e => Boolean(e.closest('nav[aria-label="Bioreactor story stages"]')))) { await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); continue; }
+        if (await button.evaluate(e => Boolean(e.closest('nav[aria-label="Bioreactor story stages"]')) || e.matches('.buttonOutline'))) { await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); continue; }
         await expect(button).toHaveCSS('background-color', 'rgb(238, 120, 60)');
         await expect(button).toHaveCSS('color', 'rgb(10, 10, 10)');
       }

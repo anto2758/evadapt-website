@@ -28,7 +28,7 @@ export default function EmailContact() {
         <a className={`button buttonOrange ${styles.emailButton}`} href={`mailto:${copy.email}?subject=${encodeURIComponent(copy.generalSubject)}`}>
           Email João <Arrow />
         </a>
-        <button className={styles.copyButton} type="button" onClick={copyEmail}>Copy email address</button>
+        <button className="button buttonOutline" type="button" onClick={copyEmail}>Copy email address</button>
       </div>
       <p className={styles.note}>Opens your email app. You choose what to send.</p>
       <p className={styles.status} role="status" aria-live="polite">{status}</p>

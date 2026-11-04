@@ -1,20 +1,13 @@
-.hero { display: flex; flex-direction: column; gap: 36px; padding-top: 64px; padding-bottom: 56px; }
-.headline { max-width: 1080px; font-size: 80px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
-.hero a { text-underline-offset: 4px; }
-.rule { width: 64px; height: 4px; background: var(--orange); }
-.articleContainer { padding-bottom: 64px; }
-.prose { max-width: 864px; margin-inline: auto; }
-.prose > p { color: var(--muted); font-size:var(--text-body); line-height: 28px; }
-.prose > p + p { margin-top: 24px; }
-.collaboration { border-top: 1px solid var(--line); padding-top: 48px; }
-.collaboration p { margin-top: 20px; }
-.collaboration a { display: inline-block; margin-top: 20px; }
-
-@media (max-width: 760px) {
-  .hero { gap: 28px; padding-top: 48px; padding-bottom: 40px; }
-  .headline { font-size: clamp(28px,8.2vw,32px); line-height: 1.06; text-wrap: initial; }
-  .articleContainer { padding-bottom: 48px; }
-  .collaboration { padding-top: 40px; }
-}
-
-.byline{font-size:var(--text-caption);line-height:20px;text-transform:none}
+.hero{display:flex;flex-direction:column;gap:40px;padding-block:72px 56px}
+.hero a{text-underline-offset:4px}
+.headline{max-width:1000px;font-size:clamp(40px,4.45vw,64px);font-weight:600;letter-spacing:-.05em;line-height:1;text-wrap:balance}
+.body{padding-bottom:clamp(80px,9vw,112px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}
+.body .grid{padding-top:32px}
+.prose{display:flex;flex-direction:column;gap:28px}
+.prose>p{font-size:var(--text-lead);line-height:30px}
+.collaboration{padding-bottom:clamp(88px,10vw,128px)}
+.collaborationCopy{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding-top:40px;font-size:var(--text-body);line-height:27px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr 1.4fr;gap:32px}}
+@media(max-width:900px){.grid{display:flex;flex-direction:column;gap:24px}.collaborationCopy{padding-top:0}}
+@media(max-width:700px){.hero{gap:28px;padding-block:40px}.headline{font-size:clamp(28px,8.2vw,32px);line-height:1.06}.prose>p{font-size:var(--text-body);line-height:28px}}
