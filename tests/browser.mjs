@@ -19,7 +19,7 @@ try {
       const response = await page.goto(base + route);
       assert.equal(response.status(), 200, route);
       await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-      await expect(page.getByRole('combobox', { name: 'Colour theme' })).toBeVisible();
+      await expect(page.getByRole('radiogroup', { name: 'Colour theme' })).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
@@ -29,8 +29,8 @@ try {
       }
       if (route === '/') {
         const phase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
-        await expect(phase).toHaveCSS('background-color', colorScheme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(32, 32, 32)');
-        await expect(phase).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(24, 24, 24)' : 'rgb(255, 255, 255)');
+        await expect(phase.locator(':scope > div')).toHaveCSS('background-color', colorScheme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(32, 32, 32)');
+        await expect(phase.locator(':scope > div')).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(24, 24, 24)' : 'rgb(255, 255, 255)');
       }
       if ([1440, 390].includes(width)) {
         const name = route === '/' ? 'home' : route.replaceAll('/', '-').replace(/^-|-$/g, '');
@@ -74,7 +74,8 @@ try {
   await expect(page.getByRole('heading', { name: 'Building the prototype.', exact: true })).toBeVisible();
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
   await expect(currentPhase.getByRole('heading', { name: 'Prototype development', exact: true })).toBeVisible();
-  await expect(currentPhase).toHaveCSS('background-color', 'rgb(32, 32, 32)');
+  await expect(currentPhase).toHaveAttribute('aria-current', 'step');
+  await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(32, 32, 32)');
   assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/eu-first/');
 
   await page.goto(base + '/build-with-us/');

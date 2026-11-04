@@ -19,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <Header />
     <PageMotion>{children}</PageMotion>
     <footer className="siteFooter"><div className="container footerInner">
-      <a className="footerBrand" href="/">Evadapt</a>
+      <a className="footerBrand" href="/"><span className="brandMark" aria-hidden="true" />Evadapt</a>
       <span className="eyebrow">European-made / Industrial intelligence</span>
       <div className="footerLinks"><a href="/eu-first/">EU first</a><a href="/privacy/">Privacy</a></div>
     </div></footer>

@@ -145,7 +145,23 @@
     "closingCta": "Start a conversation",
     "closingNote": "European technology / Customer control",
     "founderHeading": "Built from industrial experience.",
-    "founderBio": "A process engineer with experience in manufacturing and biotechnology, building Evadapt to connect an industrial perspective with research into autonomous AI. There is room for a co-founder to help shape both the technology and the company."
+    "founderBio": "A process engineer with experience in manufacturing and biotechnology, building Evadapt to connect an industrial perspective with research into autonomous AI. There is room for a co-founder to help shape both the technology and the company.",
+    "visionLabel": "The aim",
+    "valueLabel": "For manufacturers",
+    "founderFacts": [
+      {
+        "label": "Education",
+        "value": "MSc in Applied Biotechnology, Uppsala University"
+      },
+      {
+        "label": "Experience",
+        "value": "Novo Nordisk: manufacturing support, process validation, facility start-up"
+      },
+      {
+        "label": "Focus",
+        "value": "Tools that help teams interpret production data"
+      }
+    ]
   },
   "collaboration": {
     "eyebrow": "European-made / Build with us",

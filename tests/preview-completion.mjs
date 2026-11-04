@@ -12,12 +12,13 @@ try {
       for (const control of await page.locator('.themeSelector, .menuToggle').all()) {
         if (await control.isVisible()) await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       }
-      for (const action of await page.locator('.navCta, [data-opening-action]').all()) {
+      for (const action of await page.locator('.navCta').all()) {
         if (await action.isVisible()) await expect(action).toHaveCSS('background-color', theme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(32, 32, 32)');
       }
       const buttons = page.locator('button, .button, .navCta, [data-button], .themeSelector, nav[aria-label="Bioreactor story stages"] a');
       for (const button of await buttons.all()) {
-        if (!await button.isVisible() || await button.evaluate(e => e.matches('.menuToggle, .themeSelector, .navCta, [data-opening-action]'))) continue;
+        if (!await button.isVisible() || await button.evaluate(e => e.matches('.menuToggle, .themeSelector, .navCta') || Boolean(e.closest('.themeSelector')))) continue;
+        if (await button.evaluate(e => Boolean(e.closest('nav[aria-label="Bioreactor story stages"]')))) { await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)'); continue; }
         await expect(button).toHaveCSS('background-color', 'rgb(238, 120, 60)');
         await expect(button).toHaveCSS('color', 'rgb(10, 10, 10)');
       }
@@ -85,5 +86,5 @@ try {
     assert.ok(transitionEvents.includes('preview-transition:swap:true'));
   }
   await page.close();
-  console.log('Preview completion checks passed: neutral opening controls, orange lower-page buttons, emoji-free content, distinct page sections, no duplicate overviews and runtime reduced motion.');
+  console.log('Preview completion checks passed: charcoal header action, orange filled buttons, text story tabs, emoji-free content, distinct page sections, no duplicate overviews and runtime reduced motion.');
 } finally { await browser.close(); }

@@ -20,7 +20,7 @@ try {
           stage: root.dataset.activeStage,
           frames: [...root.querySelectorAll('[data-story-frame]')].filter(visible).map(e => e.dataset.storyFrame),
           captions: [...root.querySelectorAll('article[data-stage]')].filter(visible).map(e => e.dataset.stage),
-          selected: [...root.querySelectorAll('nav a')].filter(e => getComputedStyle(e).borderBottomColor === 'rgb(10, 10, 10)').map(e => e.textContent),
+          selected: [...root.querySelectorAll('nav a')].filter(e => getComputedStyle(e).borderBottomColor === 'rgb(238, 120, 60)').map(e => e.textContent),
         };
       });
       const name = ['Detect', 'Adapt', 'Learn'][Number(state.stage)];

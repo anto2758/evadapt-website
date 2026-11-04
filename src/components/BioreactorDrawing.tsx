@@ -1,8 +1,10 @@
-// Approved Paper geometry; the moving record is only added to the enhanced Learn frame.
+// Approved Paper geometry: black structure on a light ground; orange marks what changes (liquid, the Adapt response, the Learn record). The moving record is only added to the enhanced Learn frame.
 export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, experience = false }: { className?: string; viewBox?: string; label: string; experience?: boolean }) {
   return <svg className={className} viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
 
         <g transform="translate(0 0)">
+          <path d="M86 176V277C86 311 264 311 264 277V176Z" fill="#EE783C" />
+          <ellipse cx="175" cy="176" rx="89" ry="20" fill="#EE783C" stroke="#0A0A0A" strokeWidth="1.35" />
           <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
@@ -36,6 +38,10 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, 
         <circle cx="153" cy="267" r="2" fill="#FFFFFF" />
         <circle cx="191" cy="196" r="2" fill="#FFFFFF" />
         <g transform="translate(450 0)">
+          <path d="M86 176V277C86 311 264 311 264 277V176Z" fill="#EE783C" />
+          <ellipse cx="175" cy="176" rx="89" ry="20" fill="#EE783C" stroke="#0A0A0A" strokeWidth="1.35" />
+          <path d="M116 94V64H46" fill="none" stroke="#EE783C" strokeWidth="7" />
+          <path d="M103 278H58V317H32" fill="none" stroke="#EE783C" strokeWidth="7" />
           <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
@@ -88,6 +94,8 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, 
         <circle cx="631" cy="207" r="2.6" fill="#FFFFFF" />
         <circle cx="660" cy="226" r="1.7" fill="#FFFFFF" />
         <g transform="translate(900 0)">
+          <path d="M86 176V277C86 311 264 311 264 277V176Z" fill="#EE783C" />
+          <ellipse cx="175" cy="176" rx="89" ry="20" fill="#EE783C" stroke="#0A0A0A" strokeWidth="1.35" />
           <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
@@ -131,7 +139,7 @@ export function BioreactorDrawing({ className, viewBox = '0 0 1312 430', label, 
         <circle cx="1040" cy="224" r="2.6" fill="#FFFFFF" />
         <path d="M398 197H424M418 191L424 197L418 203" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         <path data-flow="2" d="M837 203V52H860M854 46L860 52L854 58" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 5" />
-        <path d="M865 28H900L911 39V77H865Z M900 28V39H911 M873 48H902 M873 57H897 M873 66H902" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
+        <path d="M865 28H900L911 39V77H865Z M900 28V39H911 M873 48H902 M873 57H897 M873 66H902" fill="#EE783C" stroke="#0A0A0A" strokeWidth="2.25" />
         <path data-flow="2" d="M917 52H1236V195M1231 189L1236 195L1241 189" fill="none" stroke="#0A0A0A" strokeWidth="1.35" strokeDasharray="4 5" />
       
         {experience && <g data-experience transform="translate(917 52)">

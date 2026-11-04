@@ -1,43 +1,81 @@
 .hero{padding-top:56px;padding-bottom:28px}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .europe{font-size:var(--text-lead);font-weight:600;line-height:29px}
+.live{display:inline-flex;align-items:center;gap:10px}
+.live::before{content:"";width:8px;height:8px;flex-shrink:0;background:var(--orange)}
 .headline{font-size:clamp(60px,6.12vw,88px);font-weight:600;letter-spacing:-.055em;line-height:1;margin:32px 0;text-wrap:initial}
-.introduction,.valueSection,.founder,.closingInner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}
+.introduction,.founder,.closingInner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}
 .introduction{row-gap:20px}.introCopy{grid-column:2;grid-row:1}.architecture{grid-column:2;grid-row:2}
 .heroAside{grid-column:1;grid-row:1 / span 2;padding-top:4px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
-.earlyLink,.earlyLink:hover{background:var(--phase-bg);color:var(--phase-fg)}
 .earlyLink{gap:24px;justify-content:space-between;min-height:52px;font-size:var(--text-body)}
-.status{color:var(--muted-soft);font-size:var(--text-caption);line-height:20px;max-width:300px}
+.status{font-size:15px;line-height:22px;max-width:300px}
 .introCopy{display:grid;gap:20px}
 .intro{font-size:var(--text-lead);line-height:29px}
-.architecture{font-size:var(--text-body);line-height:27px;color:var(--muted)}
+.architecture{font-size:var(--text-body);line-height:27px}
+
+/* Statement over a two-column ledger: the heading sits close to its content. */
+.valueSection{display:flex;flex-direction:column;gap:48px;padding-block:clamp(96px,10vw,144px) clamp(80px,9vw,128px)}
 .valueTitle{white-space:pre-line}
-.valueDetails,.founderDetails{display:flex;flex-direction:column;align-items:flex-start;gap:24px;font-size:var(--text-body);line-height:27px}
-.valueDetails>p{color:var(--muted)}
+.ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.ledger>div{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:28px 48px 40px 0}
+.ledger>div+div{padding:28px 0 40px 48px;border-left:1px solid var(--line)}
+.ledger p:not(:global(.eyebrow)){font-size:var(--text-lead);line-height:29px}
+.ledger :global(.textLink){margin-top:8px}
+
 .progress{background:var(--surface)}
+.progress :global(.section){padding-block:clamp(72px,8vw,112px)}
 .sectionIntro{max-width:760px}
-.sectionIntro h2{font-size:var(--text-heading);line-height:58px;letter-spacing:-.045em}
-.sectionCopy{font-size:var(--text-body);line-height:27px;color:var(--muted);margin-top:16px}
-.progressRows{list-style:none;padding:0;margin:40px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
-.progressRows li{display:flex;flex-direction:column;gap:16px;min-width:0}
-.progressItem{display:flex;flex-direction:column;gap:16px}
-.progressRows h3{font-size:var(--text-subhead);line-height:30px;letter-spacing:-.025em;font-weight:500}
-.progressRows p{font-size:var(--text-body);line-height:27px;color:var(--muted)}
-.progressRows li.currentPhase{padding:24px;background:var(--phase-bg);color:var(--phase-fg)}
-.progressRows .currentPhase h3{font-size:var(--text-subhead);line-height:34px;font-weight:550}
-.progressRows .currentPhase p{color:inherit}
-.progressRows .currentPhase :global(.eyebrow){font-size:var(--text-control);line-height:22px;font-weight:600}
-.progress :global(.textLink){border:0;padding-bottom:0}
-.founderDetails{gap:20px}
-.founderDetails h3{font-size:var(--text-subhead);line-height:32px;font-weight:500}
-.closing{padding-block:72px;overflow:clip}
-.closing h2{font-size:var(--text-heading);line-height:50px;font-weight:500}
-.closingCopy{display:flex;flex-direction:column;align-items:flex-start;gap:28px}
-.closingCopy>p:first-child{font-size:var(--text-lead);line-height:29px;max-width:480px;color:#ccc}
-.closingWhyNow{font-size:var(--text-body);line-height:27px;max-width:480px;color:#ccc}
-.contactLink{display:inline-flex;gap:36px;align-items:center;color:var(--button-fg);background:var(--button-bg);padding:17px 24px;font-size:var(--text-body);font-weight:600}
-.contactLink:hover{text-decoration:underline}
-.closingNote{font-size:var(--text-caption);line-height:20px;color:#ccc}
-@media(max-width:1100px){.topline{align-items:flex-start;flex-direction:column;gap:12px}.introduction,.valueSection,.founder,.closingInner{grid-template-columns:1fr 1.4fr;gap:32px}.progressRows{gap:24px}.progressRows .currentPhase h3{font-size:var(--text-subhead);line-height:32px}}
-@media(max-width:900px){.valueSection,.founder,.closingInner{display:flex;flex-direction:column;gap:32px}}
-@media(max-width:700px){.hero{padding-top:36px;padding-bottom:40px}.europe{font-size:var(--text-control);line-height:21px}.headline{font-size:clamp(32px,9.74vw,38px);line-height:1.05;letter-spacing:-.05em;margin:28px 0}.introduction,.valueSection,.founder,.closingInner{display:flex;flex-direction:column;gap:28px}.introCopy{gap:20px}.intro{font-size:var(--text-body);line-height:27px}.architecture{font-size:var(--text-body);line-height:27px}.desktopBreak{display:none}.heroAside{width:100%}.heroAside .status{max-width:342px}.sectionIntro h2{font-size:38px;line-height:40px}.progressRows{grid-template-columns:1fr;gap:32px;margin-block:28px}.progressRows h3{font-size:var(--text-subhead);line-height:32px}.progressRows .currentPhase h3{font-size:var(--text-subhead);line-height:34px}.founder h2{font-size:var(--text-subhead);line-height:32px}.founderDetails h3{font-size:var(--text-subhead)}.closing{padding-block:48px}.closing h2{font-size:var(--text-heading);line-height:42px}}
+.sectionCopy{font-size:var(--text-body);line-height:27px;margin-top:16px}
+
+/* Phase track: done = filled square, current = orange square with ink outline, future = hollow square. */
+.progressRows{list-style:none;padding:0;margin:48px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.progressRows li{display:flex;flex-direction:column;gap:24px;min-width:0}
+.marker{display:flex;align-items:center;height:24px}
+.marker::before{content:"";box-sizing:border-box;width:16px;height:16px;flex-shrink:0;background:var(--ink)}
+.marker::after{content:"";flex:1;height:2px;background:var(--ink)}
+.currentPhase .marker::before{width:24px;height:24px;background:var(--orange);border:2px solid var(--ink)}
+.currentPhase .marker::after{height:0;background:none;border-top:2px dashed var(--ink)}
+.futurePhase .marker::before{background:transparent;border:2px solid var(--ink)}
+.futurePhase .marker::after{display:none}
+.progressItem{display:flex;flex-direction:column;gap:12px}
+.donePhase .progressItem,.futurePhase .progressItem{padding:24px 40px 0 0}
+.currentPhase .progressItem{margin-right:40px;padding:24px;background:var(--phase-bg);color:var(--phase-fg)}
+.progressRows h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
+.progressRows p{font-size:var(--text-body);line-height:27px}
+
+.founderLead{display:flex;flex-direction:column;gap:40px}
+.facts{margin:0}
+.facts>div{display:grid;grid-template-columns:136px minmax(0,1fr);gap:24px;padding:16px 0;border-bottom:1px solid var(--ink)}
+.facts dt{line-height:24px}
+.facts dd{margin:0;font-size:var(--text-body);line-height:24px}
+.founderDetails{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding-top:6px;font-size:var(--text-body);line-height:27px}
+.founderName{display:flex;flex-direction:column;gap:8px}
+.founderName h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
+
+.closing{padding-block:clamp(88px,10vw,144px);overflow:clip}
+.closingLead{display:flex;flex-direction:column;align-items:flex-start;gap:48px}
+.closingCopy{display:flex;flex-direction:column;align-items:flex-start;gap:28px;padding-top:52px}
+.closingCopy>p:first-child{font-size:var(--text-lead);line-height:29px;max-width:560px;color:#f2f0eb}
+.closingWhyNow{font-size:var(--text-body);line-height:27px;max-width:560px;color:#f2f0eb}
+.closingNote{color:#f2f0eb}
+
+@media(max-width:1100px){.topline{align-items:flex-start;flex-direction:column;gap:12px}.introduction,.founder,.closingInner{grid-template-columns:1fr 1.4fr;gap:32px}}
+@media(max-width:900px){.founder,.closingInner{display:flex;flex-direction:column;gap:32px}.closingCopy{padding-top:0}.ledger>div{padding-right:24px}.ledger>div+div{padding-left:24px}}
+@media(max-width:700px){
+  .hero{padding-top:36px;padding-bottom:40px}.europe{font-size:var(--text-control);line-height:21px}
+  .headline{font-size:clamp(32px,9.74vw,38px);line-height:1.05;letter-spacing:-.05em;margin:28px 0}
+  .introduction{display:flex;flex-direction:column;gap:28px}.introCopy{gap:20px}.intro{font-size:var(--text-body);line-height:27px}
+  .desktopBreak{display:none}.heroAside{width:100%}.heroAside .status{max-width:342px}
+  .valueSection{gap:32px;padding-block:72px 64px}
+  .ledger{grid-template-columns:1fr}.ledger>div,.ledger>div+div{padding:24px 0 28px;border-left:0}.ledger>div+div{border-top:1px solid var(--line)}
+  .ledger p:not(:global(.eyebrow)){font-size:var(--text-body);line-height:27px}
+  .progressRows{grid-template-columns:1fr;gap:0;margin-block:32px}
+  .progressRows li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:16px}
+  .marker{flex-direction:column;height:auto;align-self:stretch}
+  .marker::before{margin-inline:auto}
+  .marker::after{width:2px;height:auto;min-height:32px}
+  .currentPhase .marker::after{width:0;border-top:0;border-left:2px dashed var(--ink)}
+  .donePhase .progressItem,.futurePhase .progressItem{padding:0 0 32px}
+  .currentPhase .progressItem{margin:0 0 32px}
+  .facts>div{grid-template-columns:112px minmax(0,1fr);gap:16px}
+}

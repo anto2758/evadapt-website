@@ -13,7 +13,7 @@ async function openContact(options = {}) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.goto(`${base}/build-with-us/`);
-  await expect(page.getByRole('combobox', { name: 'Colour theme' })).toBeEnabled();
+  await expect(page.getByRole('radio', { name: 'System', exact: true })).toBeEnabled();
   return { context, page };
 }
 

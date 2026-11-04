@@ -61,7 +61,7 @@ try {
       await page.keyboard.press('Shift+Tab');
       await expect(menu).toBeFocused();
       await page.keyboard.press('Shift+Tab');
-      await expect(page.getByRole('combobox', { name: 'Colour theme' })).toBeFocused();
+      await expect(page.getByRole('radio', { name: 'System', exact: true })).toBeFocused();
       await menu.focus();
       await page.keyboard.press('Tab');
       await expect(home).toBeFocused();
