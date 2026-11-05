@@ -29,16 +29,16 @@
         "text": "Decisions come from a model of the process, not from text."
       },
       {
-        "title": "AI advises, never acts",
-        "text": "The language model suggests; the model-based planner decides."
+        "title": "The language model advises",
+        "text": "Language-model suggestions should inform decisions grounded in the process and its operating limits."
       },
       {
-        "title": "Every move checked",
-        "text": "An independent safety check approves each move, with a known-safe fallback."
+        "title": "Checks before action",
+        "text": "Our aim is to check proposed actions against defined limits, with clear fallback behaviour when a response cannot be justified."
       }
     ],
     "whyTitle": "Why it is built this way",
-    "why": "A language model can sound confident and still be wrong. So in Evadapt it only offers hypotheses, and the physics-based model decides. Its value is knowledge a numerical search would never stumble on, such as ‘last time oxygen fell like this, more aeration fixed it.’"
+    "why": "A language model can sound confident and still be wrong. We are designing Evadapt so that its suggestions are considered in the context of the process, rather than treated as instructions to act. Experience from earlier batches could offer useful context, but each response still needs to fit the current conditions and operating limits. These are design goals; industrial validation remains a separate, future stage."
   },
   "research": {
     "lead": "We’re investigating how industrial intelligence could respond to unfamiliar faults, adapt as conditions change and learn across batches. Computer science, machine learning and process control provide the foundations for this work.",
