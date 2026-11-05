@@ -20,7 +20,25 @@
     "links": [
       "Explore the research",
       "Discuss collaboration"
-    ]
+    ],
+    "principlesTitle": "Principles behind every response.",
+    "principlesLead": "The Detect, Adapt and Learn story above rests on three design principles for the system we are building.",
+    "principles": [
+      {
+        "title": "Physics first",
+        "text": "Decisions come from a model of the process, not from text."
+      },
+      {
+        "title": "AI advises, never acts",
+        "text": "The language model suggests; the model-based planner decides."
+      },
+      {
+        "title": "Every move checked",
+        "text": "An independent safety check approves each move, with a known-safe fallback."
+      }
+    ],
+    "whyTitle": "Why it is built this way",
+    "why": "A language model can sound confident and still be wrong. So in Evadapt it only offers hypotheses, and the physics-based model decides. Its value is knowledge a numerical search would never stumble on, such as ‘last time oxygen fell like this, more aeration fixed it.’"
   },
   "research": {
     "lead": "We’re investigating how industrial intelligence could respond to unfamiliar faults, adapt as conditions change and learn across batches. Computer science, machine learning and process control provide the foundations for this work.",

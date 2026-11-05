@@ -16,6 +16,24 @@ export default function ApproachPage() {
     <>
       <PageIntro id="approach-title" eyebrow="Our approach" title={<>Understand the process.<br />Adapt to what changes.</>} lead={copy.lead} />
       <BioreactorStory compact />
+      <section className={`container stack ${styles.principles}`} aria-labelledby="approach-principles">
+        <div className={styles.split}>
+          <h2 id="approach-principles" className="heading2">{copy.principlesTitle}</h2>
+          <p>{copy.principlesLead}</p>
+        </div>
+        <ol className="accentRule ledger ledger3" data-motion-group="editorial">
+          {copy.principles.map((principle, index) => <li key={principle.title}>
+            <p className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
+            <h3 className="ledgerTitle">{principle.title}</h3><p>{principle.text}</p>
+          </li>)}
+        </ol>
+      </section>
+      <section className="container" aria-labelledby="approach-why">
+        <div className={styles.split} data-motion-group="editorial">
+          <h2 id="approach-why" className="heading2 accentTick">{copy.whyTitle}</h2>
+          <p>{copy.why}</p>
+        </div>
+      </section>
       <section className={`container ${styles.context}`} aria-label="The plug-and-play ambition">
         <div className={`accentRule ${styles.contextGrid}`} data-motion-group="editorial">
           <div className={styles.links}>
