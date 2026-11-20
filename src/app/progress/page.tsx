@@ -15,14 +15,14 @@ const copy = publicCopy.progress;
 export default function ProgressPage() {
   return (
     <>
-      <PageIntro eyebrow="Early-stage research" title="Follow the journey." lead={copy.lead} />
+      <PageIntro eyebrow="Prototype progress" title="Follow the journey." lead={copy.lead} />
       <section className={styles.stages} aria-label="Development milestones and current activities">
-        <div className="container"><PhaseTrack rows={copy.stages} current="Under way" heading="h2" /></div>
+        <div className="container"><PhaseTrack rows={copy.stages} current="Current phase" heading="h2" /></div>
       </section>
       <section className="container sectionLarge stack" aria-labelledby="updates-title">
         <h2 id="updates-title" className="heading2">{copy.updatesTitle}</h2>
         <article className={`accentRule ${styles.update}`} data-motion-group="journal">
-          <p className="eyebrow">{copy.updateLabel}<br />Reviewed <time dateTime="2026-11-02">2 November 2026</time></p>
+          <p className="eyebrow">{copy.updateLabel}<br />Updated <time dateTime="2026-11-18">18 November 2026</time></p>
           <div>
             <h3 className="ledgerTitle"><a href="/progress/why-simulation/">{copy.updateTitle}</a></h3>
             <p className={styles.summary}>{copy.updateSummary}</p>

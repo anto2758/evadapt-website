@@ -29,8 +29,8 @@ export default function Header() {
     media.add('(max-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
       // React Bits StaggeredMenu entrance, adapted to our existing accessible navigation.
       gsap.fromTo(nav.current!.querySelectorAll('a, .mobileMission'),
-        { yPercent: 65, clipPath: 'inset(0% 0% 100% 0%)' },
-        { yPercent: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: .45, stagger: .045, ease: 'power4.out' });
+        { y: 6 },
+        { y: 0, duration: .18, stagger: { amount: .06 }, ease: 'power3.out' });
     });
     return () => media.revert();
   }, { scope: nav, dependencies: [open], revertOnUpdate: true });

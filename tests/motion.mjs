@@ -22,13 +22,13 @@ try {
       return JSON.stringify(geometry(source)) === JSON.stringify(geometry(inline));
     }), 'The approved static illustration geometry is preserved');
     const bounds = await story.evaluate(e => ({ top: scrollY + e.getBoundingClientRect().top, height: e.offsetHeight }));
-    assert.ok(await page.locator('h1 .motionLine').count() >= 2, 'Headlines use responsive line masks');
+    await expect(page.locator('#home-title .motionLine')).toHaveCount(0);
     await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), bounds.top - height * .75);
     await page.waitForTimeout(100);
     const entranceWidth = (await frame.boundingBox()).width;
     const scroll = async progress => {
       await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), bounds.top + (bounds.height - height) * progress);
-      await page.waitForTimeout(700); // scrub smoothing settles
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     };
     // Removing the phone sticky layout or scroll-linked timeline must fail these checks.
     const positions = [];
@@ -42,13 +42,14 @@ try {
       assert.ok(box.width > 250, 'Captions must have a readable column on phones');
       positions.push((await frame.boundingBox()).y);
     }
-    assert.ok((await frame.boundingBox()).width > entranceWidth * 1.1, 'The reactor expands visibly as it enters');
+    assert.ok(Math.abs((await frame.boundingBox()).width - entranceWidth) < 1, 'The vessel stays at reading size throughout entry');
+    assert.ok(bounds.height <= height * 2.5, 'The pinned story releases within 1.5 viewport heights of scrolling');
     const record = story.locator('[data-experience]');
-    await scroll(.74);
+    await scroll(.70);
     const recordStart = await record.evaluate(e => e.getCTM().e);
     await scroll(.9);
     assert.ok(await record.evaluate(e => e.getCTM().e) > recordStart + 50, 'Experience travels into the next batch');
-    await scroll(.74);
+    await scroll(.70);
     assert.ok(Math.abs(await record.evaluate(e => e.getCTM().e) - recordStart) < 2, 'Experience reverses with scroll');
     assert.ok(Math.max(...positions) - Math.min(...positions) < 3, 'The illustration remains anchored throughout all chapters');
     await scroll(1 / 3);
@@ -108,7 +109,7 @@ try {
   await shared.keyboard.press('Escape');
   await expect(shared.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
   await shared.goto(base);
-  await expect(shared.locator('h1 .motionLine').first()).toBeVisible();
+  await expect(shared.locator('#home-title')).toBeVisible();
   const phase = shared.locator('[data-current-phase]');
   const phaseBefore = await phase.evaluate(e => getComputedStyle(e).transform);
   await phase.scrollIntoViewIfNeeded();
@@ -126,5 +127,5 @@ try {
   await staticPage.goto(base + '/#story-home-learn');
   for (const id of ['home-title', 'research-title', 'progress-title', 'home-founder', 'build-title']) await expect(staticPage.locator(`#${id}`)).toBeVisible();
   for (const stage of stages) await expect(staticPage.locator(`#story-home-${stage.toLowerCase()}`)).toBeVisible();
-  console.log('Motion checks passed: sticky mobile/tablet/desktop scene, scroll-linked trace advance/hold/reverse, readable captions, stage links/history/focus, direct entry, resize, runtime reduced motion, canonical geometry, no-JS content, expanding entrance, moving experience record, shared heading masks, staggered menu, phase entrance and closing reveal.');
+  console.log('Motion checks passed: sticky mobile/tablet/desktop scene, scroll-linked trace advance/hold/reverse, readable captions, stage links/history/focus, direct entry, resize, runtime reduced motion, canonical geometry, no-JS content, stable entrance, moving experience record, shared heading masks, staggered menu, phase entrance and closing reveal.');
 } finally { await browser.close(); }

@@ -22,17 +22,11 @@ export default function EmailContact() {
 
   return (
     <div className={styles.panel}>
-      <p className="eyebrow">Direct email</p>
-      <p className={styles.address}>{copy.email}</p>
-      <div className={styles.actions}>
-        <a className={`button buttonOrange ${styles.emailButton}`} href={`mailto:${copy.email}?subject=${encodeURIComponent(copy.generalSubject)}`}>
-          Email João <Arrow />
-        </a>
-        <button className="button buttonOutline" type="button" onClick={copyEmail}>Copy email address</button>
-      </div>
-      <p className={styles.note}>Opens your email app. You choose what to send.</p>
+      <a className={`button buttonOrange ${styles.emailButton}`} href={`mailto:${copy.email}?subject=${encodeURIComponent(copy.generalSubject)}`}>Email João <Arrow /></a>
+      <a className={styles.address} href={`mailto:${copy.email}`}>{copy.email}</a>
+      <button className={styles.copy} type="button" onClick={copyEmail}>Copy address</button>
       <p className={styles.status} role="status" aria-live="polite">{status}</p>
-      <a className={styles.privacy} href="/privacy/">Privacy notice <Arrow /></a>
+      <a className={styles.profile} href={copy.linkedinUrl}>LinkedIn <Arrow /></a>
     </div>
   );
 }

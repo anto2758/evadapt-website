@@ -1,21 +1,9 @@
-.founder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}
-.founderLead{display:flex;flex-direction:column;gap:40px}
-.facts{margin:0}
-.facts>div{display:grid;grid-template-columns:136px minmax(0,1fr);gap:24px;padding:16px 0;border-bottom:1px solid var(--ink)}
-.facts dt{line-height:24px}
-.facts dd{margin:0;font-size:var(--text-body);line-height:24px}
-.founderDetails{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding-top:6px;font-size:var(--text-body);line-height:27px}
-.founderName{display:flex;flex-direction:column;gap:8px}
-.founderName h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
-.invitations{background:var(--surface);padding-block:clamp(72px,8vw,112px)}
-.invitations :global(.ledger),.invitations :global(.ledger)>*+*{border-color:var(--line-strong)}
-.invitation{scroll-margin-top:24px}
-.invitation .body{font-size:var(--text-body);line-height:27px}
-.secondary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;padding-top:28px}
-.secondary>div{display:flex;flex-direction:column;gap:16px}
-.secondary h2{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
-.secondary>p{padding-top:36px;font-size:var(--text-body);line-height:27px}
-.contactText{font-size:var(--text-lead);line-height:29px;max-width:480px;margin-top:-16px}
-@media(max-width:1100px){.founder,.secondary{grid-template-columns:1fr 1.4fr;gap:32px}}
-@media(max-width:900px){.founder,.secondary{display:flex;flex-direction:column;gap:24px}.secondary>p{padding-top:0}}
-@media(max-width:700px){.facts>div{grid-template-columns:112px minmax(0,1fr);gap:16px}.contactText{font-size:var(--text-body);line-height:27px}}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,610px));justify-content:space-between;align-items:start;gap:64px;padding-block:56px}
+.columns h1{font-size:clamp(55px,6.53vw,94px);line-height:.98;letter-spacing:-.055em;margin-block:16px}
+.credential{max-width:336px;font-size:16px;line-height:23px}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.stack>p:where(:not(:global(.eyebrow))){font-size:clamp(18px,1.47vw,21px);line-height:1.43}
+.stack>p.lead{font-size:clamp(26px,2.36vw,34px);line-height:1.18;font-weight:550;letter-spacing:-.035em}
+.columns h2{font-size:clamp(36px,4.3vw,62px);line-height:1.04;margin-top:16px;max-width:510px}
+.columns .secondary{font-size:clamp(26px,2.45vw,35px);margin:0}
+@media(max-width:760px){.columns{grid-template-columns:minmax(0,1fr);padding-block:32px;gap:24px}}

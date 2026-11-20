@@ -29,14 +29,11 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
         return () => { delete root.dataset.motionLayout; };
       }
       if (!context.conditions!.tall) return;
+      const panorama = !walkthrough && context.conditions!.wide;
       const frames = gsap.utils.toArray<HTMLElement>('[data-story-frame]', root);
       const captions = gsap.utils.toArray<HTMLElement>('article[data-stage]', root);
       const links = gsap.utils.toArray<HTMLAnchorElement>('nav a', root);
       root.dataset.enhanced = 'true';
-      gsap.from(root.querySelector('[data-story-viewport]'), {
-        scale: .84, transformOrigin: '50% 50%', ease: 'none',
-        scrollTrigger: { trigger: root, start: 'top 85%', end: 'top top', scrub: true },
-      });
       let activeStage = -1;
       const select = (index: number) => {
         if (activeStage === index) return;
@@ -46,32 +43,33 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
       };
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
-        // scrub: .5 eases toward the scroll position, smoothing coarse mouse-wheel steps.
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true },
-        onUpdate: () => select(Math.min(2, Math.floor(timeline.time() + .1))), // switch at the middle of each pan
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+        onUpdate: () => select(Math.min(2, Math.floor(timeline.time()))),
       });
       frames.forEach((frame, index) => {
-        if (index) {
-          // Camera-like pan across each boundary over ~40% of a chapter, so it reads at scrolling pace rather than as a cut.
-          const start = index - .3, pan = { duration: .4, ease: 'sine.inOut' };
-          timeline.to(frames[index - 1], { xPercent: -100, autoAlpha: 0, ...pan }, start)
-            .fromTo(frame, { xPercent: 100, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, immediateRender: false, ...pan }, start)
-            .to(captions[index - 1], { autoAlpha: 0, y: -12, duration: .18, ease: 'sine.in' }, start)
-            .fromTo(captions[index], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .2, ease: 'sine.out', immediateRender: false }, index - .1);
+        if (index && !panorama) {
+          // Register all vessels to the same position. Only the operating state changes.
+          timeline.set([frames[index - 1], captions[index - 1]], { autoAlpha: 0 }, index)
+            .set([frame, captions[index]], { autoAlpha: 1 }, index);
         }
         frame.querySelectorAll<SVGPathElement>(`[data-draw="${index}"]`).forEach(path => {
           const trace = path.hasAttribute('data-trace');
-          timeline.fromTo(path, { drawSVG: '0%' },
-            { drawSVG: '100%', duration: trace ? .5 : .25 }, index + (index && trace ? .4 : .15));
+          const start = index + (trace && index ? (index === 1 ? .42 : .64) : .04);
+          timeline.fromTo(path, { drawSVG: trace ? '0%' : '100% 100%' },
+            { drawSVG: '100%', duration: trace && index === 2 ? .26 : trace ? .55 : .32 }, start);
         });
-        const view = frame.querySelector('svg')!.viewBox.baseVal;
-        const bubbles = Array.from(frame.querySelectorAll('circle')).filter(circle => circle.cx.baseVal.value >= view.x && circle.cx.baseVal.value <= view.x + view.width);
-        timeline.fromTo(bubbles, { y: 12 }, { y: index === 1 ? -35 : -18, duration: .9 }, index);
+        if (index === 1) {
+          const bubbles = frame.querySelectorAll<SVGCircleElement>('[data-aeration]');
+          timeline.fromTo(bubbles, { y: 8 }, {
+            y: (_, circle: SVGCircleElement) => -Math.min(20, circle.cy.baseVal.value - 180),
+            duration: .38, stagger: { amount: .1 }, ease: 'sine.out',
+          }, index + .18);
+        }
         if (index === 2) {
           timeline.fromTo(frame.querySelectorAll('[data-flow]'), { strokeDashoffset: 45 }, { strokeDashoffset: 0, duration: .9 }, index);
           timeline.to(frame.querySelector('[data-experience]'), {
-            motionPath: { path: 'M917 52H1236V195', autoRotate: false }, duration: .65,
-          }, index + .12);
+            motionPath: { path: 'M917 52H1236V195', autoRotate: false }, duration: .55,
+          }, index + .04);
         }
       });
       // A short reading interval follows the final response within the bounded scroll.
@@ -80,10 +78,9 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
 
       const go = (index: number, focus = false) => {
         const trigger = timeline.scrollTrigger!;
-        const y = trigger.start + (index + .65) / 3 * (trigger.end - trigger.start);
+        const y = trigger.start + (index + .97) / 3 * (trigger.end - trigger.start);
         window.scrollTo({ top: y, behavior: 'instant' });
         ScrollTrigger.update();
-        trigger.getTween()?.progress(1); // direct jumps skip scrub smoothing so the caption is visible before focus
         if (focus) captions[index].focus({ preventScroll: true });
       };
       const hash = () => {

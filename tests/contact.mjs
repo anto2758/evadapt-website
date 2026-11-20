@@ -26,7 +26,7 @@ test('direct email links address the chosen audience without a website form', as
     assert.equal(href.protocol, 'mailto:');
     assert.equal(href.pathname, 'joao@evadapt.eu');
     assert.equal(href.searchParams.get('subject'), 'Evadapt — let’s talk');
-    for (const [id, subject] of [['cofounders', 'Evadapt — co-founder conversation'], ['incubators', 'Evadapt — incubator conversation']]) {
+    for (const [id, subject] of [['cofounders', 'Evadapt — co-founder conversation'], ['incubators', 'Evadapt — investor or incubator conversation'], ['manufacturers', 'Evadapt — recurring batch problem']]) {
       const link = page.locator(`#${id} a[href^="mailto:"]`);
       const audienceHref = new URL(await link.getAttribute('href'));
       assert.equal(audienceHref.pathname, 'joao@evadapt.eu');
@@ -45,7 +45,7 @@ test('copy waits for an explicit action and copies only the visible email withou
   try {
     await page.evaluate(() => navigator.clipboard.writeText('unchanged before action'));
     await page.reload();
-    const button = page.getByRole('button', { name: 'Copy email address', exact: true });
+    const button = page.getByRole('button', { name: 'Copy address', exact: true });
     await expect(button).toBeEnabled();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'unchanged before action');
     const requests = [];
@@ -70,7 +70,7 @@ for (const clipboardState of ['denied', 'unavailable']) {
       await page.evaluate(state => {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: state === 'unavailable' ? undefined : { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } } });
       }, clipboardState);
-      await page.getByRole('button', { name: 'Copy email address', exact: true }).click();
+      await page.getByRole('button', { name: 'Copy address', exact: true }).click();
       await expect(page.getByRole('status')).toHaveText('Copy unavailable. Select the email address above.');
       const address = page.locator('main').getByText('joao@evadapt.eu', { exact: true });
       await expect(address).toBeVisible();

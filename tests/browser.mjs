@@ -34,6 +34,11 @@ try {
       }
       if ([1440, 390].includes(width)) {
         const name = route === '/' ? 'home' : route.replaceAll('/', '-').replace(/^-|-$/g, '');
+        // Capture the settled design after hydration on pages with a heading entrance.
+        await expect(page.getByRole('radio', { name: 'System', exact: true })).toBeEnabled();
+        for (const line of await page.locator('h1 .motionLine').all()) {
+          await expect(line).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+        }
         await page.screenshot({ path: `test-results/${name}-${colorScheme}-${width}.png`, fullPage: true });
         const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target) })), [], `Accessibility ${width}: ${route}`);
@@ -71,18 +76,20 @@ try {
   await expect(page.getByText('We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Three bioreactors: oxygen falls, an adaptive response, and learning carried into a later batch. Equal liquid levels.', exact: true })).toHaveCount(1);
   await expect(page.getByText('When conditions change.', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Building the prototype.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'From prototype to evidence.', exact: true })).toBeVisible();
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
-  await expect(currentPhase.getByRole('heading', { name: 'Prototype development', exact: true })).toBeVisible();
+  await expect(currentPhase.getByRole('heading', { name: 'Prototype evaluation', exact: true })).toBeVisible();
   await expect(currentPhase).toHaveAttribute('aria-current', 'step');
   await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(32, 32, 32)');
   assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/eu-first/');
 
+  await page.getByRole('link', { name: 'Read the simulation update' }).click();
+  await expect(page.getByRole('heading', { name: 'Testing the prototype in simulation', level: 1 })).toBeVisible();
   await page.goto(base + '/build-with-us/');
   await expect(page.locator('form')).toHaveCount(0);
   const email = page.locator('section[aria-labelledby="contact-heading"]').getByRole('link', { name: 'Email João', exact: true });
   assert.ok((await email.getAttribute('href')).startsWith('mailto:joao@evadapt.eu?subject='));
-  await expect(page.getByRole('button', { name: 'Copy email address', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy address', exact: true })).toBeVisible();
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(key => key !== 'evadapt-theme')), [], 'Only display preference storage');
   assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'No message session storage');
   results.push({ check: 'Exact introduction, canonical SVG, direct email, no form or message storage', status: 'pass' });

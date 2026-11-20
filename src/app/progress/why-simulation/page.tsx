@@ -5,8 +5,8 @@ import publicCopy from '@/content/public-pages.json';
 import styles from './update.module.css';
 
 export const metadata: Metadata = {
-  title: 'Why we start in a simulated process',
-  description: 'How Evadapt’s synthetic bioreactor environment supports prototype development and the path towards industry collaboration.',
+  title: 'Testing the prototype in simulation',
+  description: 'How we tested the Evadapt prototype in a simulated bioreactor and what an industrial trial would add.',
 };
 const copy = publicCopy.update;
 
@@ -19,7 +19,7 @@ export default function SimulationUpdatePage() {
       </header>
       <div className={`container ${styles.body}`}>
         <div className={`accentRule ${styles.grid}`}>
-          <p className="eyebrow">João Pedro Gonçalves · Reviewed <time dateTime="2026-11-02">2 November 2026</time></p>
+          <p className="eyebrow">João Pedro Gonçalves · Updated <time dateTime="2026-11-18">18 November 2026</time></p>
           <div className={styles.prose} data-motion-group="editorial">{copy.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
         </div>
       </div>

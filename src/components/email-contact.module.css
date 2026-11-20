@@ -1,8 +1,7 @@
-.panel { min-width: 0; padding-top: 24px; border-top: 1px solid #555; color: #fff; }
-.address { margin: 20px 0 28px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.2; letter-spacing: -.03em; overflow-wrap: anywhere; user-select: all; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-.emailButton { gap: 16px; }
-.note, .status { margin-top: 20px; color: #f2f0eb; font-size:var(--text-caption); line-height: 1.5; }
-.status { color: #fff; min-height: 1.5em; }
-.privacy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #f2f0eb; font-size:var(--text-caption); text-decoration: underline; }
-@media (max-width: 400px) { .actions { align-items: flex-start; flex-direction: column; } }
+.panel{display:flex;align-items:flex-start;flex-direction:column;gap:8px}
+.emailButton{gap:24px;margin-bottom:4px}
+.address,.copy,.profile{font-size:17px;line-height:24px;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.address{user-select:all}
+.copy{padding:0;border:0;color:inherit;background:transparent;font-weight:550}
+.profile,.status{font-size:14px}
+.status:empty{margin:0}

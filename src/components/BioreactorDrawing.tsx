@@ -41,8 +41,8 @@ export function BioreactorDrawing({ className, viewBox = panorama, label, experi
         <g transform="translate(450 0)">
           <path d="M86 176V277C86 311 264 311 264 277V176Z" fill="#EE783C" />
           <ellipse cx="175" cy="176" rx="89" ry="20" fill="#EE783C" stroke="#0A0A0A" strokeWidth="1.35" />
-          <path d="M116 94V64H46" fill="none" stroke="#EE783C" strokeWidth="7" />
-          <path d="M103 278H58V317H32" fill="none" stroke="#EE783C" strokeWidth="7" />
+          <path data-draw="1" d="M116 94V64H46" fill="none" stroke="#EE783C" strokeWidth="7" />
+          <path data-draw="1" d="M103 278H58V317H32" fill="none" stroke="#EE783C" strokeWidth="7" />
           <ellipse cx="175" cy="105" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M86 105V277C86 311 264 311 264 277V105" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <ellipse cx="175" cy="277" rx="89" ry="26" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
@@ -58,10 +58,10 @@ export function BioreactorDrawing({ className, viewBox = panorama, label, experi
           <path d="M152 199L175 192L198 199L175 205Z M152 251L175 244L198 251L175 257Z" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M118 302V328M232 302V328" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <ellipse cx="175" cy="164" rx="76" ry="19" fill="none" stroke="#0A0A0A" strokeWidth="1.35" />
-          <path data-draw="1" d="M116 94V64H46" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
+          <path d="M116 94V64H46" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M69 64L79 57V71Z M89 64L79 57V71Z" fill="#EE783C" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M79 53V75" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
-          <path data-draw="1" d="M103 278H58V317H32" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
+          <path d="M103 278H58V317H32" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
           <path d="M100 278H237" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M234 100L220 147" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
           <path d="M232 105L296 105V202H326" fill="none" stroke="#0A0A0A" strokeWidth="2.25" strokeDasharray="4 5" />
@@ -71,29 +71,29 @@ export function BioreactorDrawing({ className, viewBox = panorama, label, experi
           <path data-trace data-draw="1" d="M299 264L311 260L324 252L337 241L350 233L363 229L375 230" fill="none" stroke="#0A0A0A" strokeWidth="2.8" />
           <path d="M300 285H310M320 285H330M340 285H350" fill="none" stroke="#0A0A0A" strokeWidth="2.25" />
         </g>
-        <circle cx="572" cy="184" r="2.6" fill="#FFFFFF" />
-        <circle cx="601" cy="203" r="1.7" fill="#FFFFFF" />
-        <circle cx="630" cy="222" r="1.7" fill="#FFFFFF" />
-        <circle cx="659" cy="241" r="2.6" fill="#FFFFFF" />
-        <circle cx="578" cy="260" r="1.7" fill="#FFFFFF" />
-        <circle cx="607" cy="185" r="1.7" fill="#FFFFFF" />
-        <circle cx="636" cy="204" r="2.6" fill="#FFFFFF" />
-        <circle cx="665" cy="223" r="1.7" fill="#FFFFFF" />
-        <circle cx="584" cy="242" r="1.7" fill="#FFFFFF" />
-        <circle cx="613" cy="261" r="2.6" fill="#FFFFFF" />
-        <circle cx="642" cy="186" r="1.7" fill="#FFFFFF" />
-        <circle cx="671" cy="205" r="1.7" fill="#FFFFFF" />
-        <circle cx="590" cy="224" r="2.6" fill="#FFFFFF" />
-        <circle cx="619" cy="243" r="1.7" fill="#FFFFFF" />
-        <circle cx="648" cy="262" r="1.7" fill="#FFFFFF" />
-        <circle cx="677" cy="187" r="2.6" fill="#FFFFFF" />
-        <circle cx="596" cy="206" r="1.7" fill="#FFFFFF" />
-        <circle cx="625" cy="225" r="1.7" fill="#FFFFFF" />
-        <circle cx="654" cy="244" r="2.6" fill="#FFFFFF" />
-        <circle cx="573" cy="263" r="1.7" fill="#FFFFFF" />
-        <circle cx="602" cy="188" r="1.7" fill="#FFFFFF" />
-        <circle cx="631" cy="207" r="2.6" fill="#FFFFFF" />
-        <circle cx="660" cy="226" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="572" cy="184" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="601" cy="203" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="630" cy="222" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="659" cy="241" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="578" cy="260" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="607" cy="185" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="636" cy="204" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="665" cy="223" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="584" cy="242" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="613" cy="261" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="642" cy="186" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="671" cy="205" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="590" cy="224" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="619" cy="243" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="648" cy="262" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="677" cy="187" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="596" cy="206" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="625" cy="225" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="654" cy="244" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="573" cy="263" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="602" cy="188" r="1.7" fill="#FFFFFF" />
+        <circle data-aeration cx="631" cy="207" r="2.6" fill="#FFFFFF" />
+        <circle data-aeration cx="660" cy="226" r="1.7" fill="#FFFFFF" />
         <g transform="translate(900 0)">
           <path d="M86 176V277C86 311 264 311 264 277V176Z" fill="#EE783C" />
           <ellipse cx="175" cy="176" rx="89" ry="20" fill="#EE783C" stroke="#0A0A0A" strokeWidth="1.35" />

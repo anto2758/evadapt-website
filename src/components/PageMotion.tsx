@@ -16,10 +16,10 @@ export function PageMotion({ children }: { children: ReactNode }) {
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const root = scope.current!;
-      const splits = Array.from(root.querySelectorAll('h1,h2')).filter(heading => !heading.closest('[data-phase-list], [data-motion-group]')).map(heading => SplitText.create(heading, {
+      const splits = Array.from(root.querySelectorAll('h1:not(#home-title),h2')).filter(heading => !heading.closest('[data-phase-list], [data-motion-group]')).map(heading => SplitText.create(heading, {
         type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'motionLine',
         onSplit: split => gsap.from(split.lines, {
-          yPercent: 110, duration: .8, stagger: .09, ease: 'power3.out',
+          yPercent: 100, duration: .48, stagger: .045, ease: 'power3.out',
           scrollTrigger: { trigger: heading, start: 'top 94%', once: true },
         }),
       }));
@@ -30,29 +30,28 @@ export function PageMotion({ children }: { children: ReactNode }) {
         const children = Array.from(group.children);
         const timeline = gsap.timeline({ scrollTrigger: { trigger: group, start: 'top 88%', once: true } });
         if (kind === 'commitment') {
-          children.forEach((child, index) => timeline.from(child, { x: index ? 20 : -20, duration: .85, ease: 'power3.out' }, index * .12));
+          children.forEach((child, index) => timeline.from(child, { x: index ? 8 : -8, duration: .38, ease: 'power3.out' }, index * .045));
         } else if (kind === 'journal') {
-          timeline.from(children, { x: 20, duration: .65, stagger: .14, ease: 'power3.out' });
+          timeline.from(children, { y: 8, duration: .38, stagger: .045, ease: 'power3.out' });
         } else {
-          timeline.from(children, { y: kind === 'invitation' ? 40 : 24, duration: .75, stagger: .12, ease: 'power3.out' });
+          timeline.from(children, { y: 10, duration: .38, stagger: .045, ease: 'power3.out' });
         }
       });
       root.querySelectorAll('[data-phase-list] > li').forEach(row => {
         gsap.from(row, {
-          y: row.hasAttribute('data-current-phase') ? 64 : 32,
-          scale: row.hasAttribute('data-current-phase') ? .94 : 1,
-          duration: .85, ease: 'power3.out',
+          y: row.hasAttribute('data-current-phase') ? 16 : 8,
+          duration: .42, ease: 'power3.out',
           scrollTrigger: { trigger: row, start: 'top 92%', once: true },
         });
       });
       const closing = root.querySelector('[data-closing-content]');
       if (closing) gsap.from(closing, {
-        y: 80, ease: 'none',
+        y: 16, ease: 'none',
         scrollTrigger: { trigger: closing.parentElement, start: 'top bottom', end: 'top 35%', scrub: true },
       });
       const footer = document.querySelector('.footerInner');
       if (footer) gsap.from(footer, {
-        y: 32, ease: 'none',
+        y: 8, ease: 'none',
         scrollTrigger: { trigger: footer.parentElement, start: 'top bottom', end: 'clamp(bottom bottom)', scrub: true },
       });
       return () => {

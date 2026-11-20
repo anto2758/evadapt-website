@@ -23,13 +23,13 @@ export default function HomePage() {
         </div>
         <h1 id="home-title" className={styles.headline}><span>Autonomous intelligence.</span><br /><span>Every batch smarter.</span></h1>
         <div className={styles.introduction}>
-          <div className={styles.introCopy}>
-            <p className={styles.intro}>We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.</p>
-          </div>
           <div className={styles.heroAside}>
             <a data-opening-action className={`button buttonOrange ${styles.earlyLink}`} href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
-            <a className="textLink" href="/approach/">Explore the approach <Arrow /></a>
-            <p className={styles.status}>Currently developing and testing the<br className={styles.desktopBreak} /> foundations on synthetic processes.</p>
+            <p className={styles.status}>We built and tested our first prototype in a simulated bioreactor.</p>
+            <a className="textLink" href="/progress/why-simulation/">Read the simulation update</a>
+          </div>
+          <div className={styles.introCopy}>
+            <p className={styles.intro}>We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.</p>
           </div>
           <p className={styles.architecture}>A research-led system, not a standalone or fine-tuned LLM. Physical models, machine learning, planning and memory work together—with LLMs as one component.</p>
         </div>
@@ -39,7 +39,7 @@ export default function HomePage() {
 
       <section className={`container section ${styles.valueSection}`} aria-labelledby="research-title">
         <h2 id="research-title" className={`statement ${styles.valueTitle}`}>{copy.valueTitle}</h2>
-        <AnimatedContent className="accentRule ledger" stagger={.08}>
+        <AnimatedContent className="accentRule ledger" distance={10} duration={.38} stagger={.045}>
           <div><p className="eyebrow">01 · {copy.visionLabel}</p><p>{copy.vision}</p></div>
           <div><p className="eyebrow">02 · {copy.valueLabel}</p><p>{copy.value}</p><a className="textLink" href="/research/">{copy.researchLink} <Arrow /></a></div>
         </AnimatedContent>
@@ -58,30 +58,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`container section ${styles.founder}`} aria-labelledby="home-founder">
-        <div className={styles.founderLead}>
-          <h2 id="home-founder" className="sectionTitle">{copy.founderHeading}</h2>
-          <dl className={`accentRule ${styles.facts}`}>
-            {copy.founderFacts.map(fact => <div key={fact.label}><dt className="eyebrow">{fact.label}</dt><dd>{fact.value}</dd></div>)}
-          </dl>
-        </div>
-        <AnimatedContent className={styles.founderDetails} stagger={.08}>
-          <div className={styles.founderName}><h3>{publicCopy.collaboration.founderName}</h3><p className="eyebrow">{publicCopy.collaboration.founderRole}</p></div>
-          <p>{copy.founderBio}</p>
-          <a className="textLink" href="/build-with-us/">Meet João and build with us <Arrow /></a>
-        </AnimatedContent>
-      </section>
-
-      <section className="dark closing" aria-labelledby="build-title">
+      <section className={`dark ${styles.closing}`} id="home-founder" aria-labelledby="build-title">
         <div className="container closingInner" data-closing-content>
-          <div className="accentTick closingLead">
-            <h2 id="build-title" className="statement">A big ambition.<br />Room for you.</h2>
-            <a className="button buttonOrange" data-button href="/build-with-us/">{copy.closingCta} <Arrow /></a>
+          <div><p className="eyebrow">Founder / {publicCopy.collaboration.founderName}</p>
+            <h2 id="build-title">From watching a batch<br />to choosing a response.</h2>
           </div>
-          <div className="closingCopy">
-            <p>{copy.closingText}</p>
-            <p className={styles.closingWhyNow}>{copy.closingWhyNow}</p>
-            <p className="eyebrow">{copy.closingNote}</p>
+          <div><p>{copy.closingText}</p>
+            <a className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
           </div>
         </div>
       </section>
