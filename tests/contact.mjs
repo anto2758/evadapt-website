@@ -26,7 +26,7 @@ test('direct email links address the chosen audience without a website form', as
     assert.equal(href.protocol, 'mailto:');
     assert.equal(href.pathname, 'joao@evadapt.eu');
     assert.equal(href.searchParams.get('subject'), 'Evadapt — let’s talk');
-    for (const [id, subject] of [['cofounders', 'Evadapt — co-founder conversation'], ['incubators', 'Evadapt — investor or incubator conversation'], ['manufacturers', 'Evadapt — recurring batch problem']]) {
+    for (const [id, subject] of [['incubators', 'Evadapt — investor or incubator conversation'], ['manufacturers', 'Evadapt — recurring batch problem']]) {
       const link = page.locator(`#${id} a[href^="mailto:"]`);
       const audienceHref = new URL(await link.getAttribute('href'));
       assert.equal(audienceHref.pathname, 'joao@evadapt.eu');

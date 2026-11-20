@@ -73,12 +73,12 @@ try {
 
   const page = await browser.newPage();
   await page.goto(base + '/');
-  await expect(page.getByText('We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Three bioreactors: oxygen falls, an adaptive response, and learning carried into a later batch. Equal liquid levels.', exact: true })).toHaveCount(1);
   await expect(page.getByText('When conditions change.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'From prototype to evidence.', exact: true })).toBeVisible();
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
-  await expect(currentPhase.getByRole('heading', { name: 'Prototype evaluation', exact: true })).toBeVisible();
+  await expect(currentPhase.getByRole('heading', { name: 'Lab validation', exact: true })).toBeVisible();
   await expect(currentPhase).toHaveAttribute('aria-current', 'step');
   await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(32, 32, 32)');
   assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/eu-first/');

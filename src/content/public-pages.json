@@ -8,7 +8,7 @@
       },
       {
         "title": "Respond within limits",
-        "text": "Recognising a change is only part of the challenge. Here, aeration and nutrient feed are adjusted with the aim of bringing oxygen back towards its intended conditions. We’re exploring how Evadapt could choose a useful response to an unfamiliar fault while respecting the process’s operating limits. This illustrates the intended behaviour; it is not an experimental result."
+        "text": "Recognising a change is only part of the challenge. Here, Evadapt names a likely cause and ranks recovery actions: more air, less feed. The operator decides. We’re exploring how Evadapt could recommend a useful response to an unfamiliar fault while respecting the process’s operating limits."
       },
       {
         "title": "Learn across batches",
@@ -22,19 +22,23 @@
       "Discuss collaboration"
     ],
     "principlesTitle": "Principles behind every response.",
-    "principlesLead": "The Detect, Adapt and Learn story above rests on three design principles for the system we are building.",
+    "principlesLead": "The Detect, Adapt and Learn story above rests on four design principles for the system we are building.",
     "principles": [
       {
-        "title": "Physics first",
-        "text": "Decisions come from a model of the process, not from text."
+        "title": "Sees",
+        "text": "Reads your plant data, read-only. Built for faults that develop over hours."
       },
       {
-        "title": "The language model advises",
-        "text": "Language-model suggestions should inform decisions grounded in the process and its operating limits."
+        "title": "Thinks",
+        "text": "Rehearses recovery plans in a physics model with a machine-learning correction. An AI adviser steps in when a fault appears and watches the batch throughout the run."
       },
       {
-        "title": "Checks before action",
-        "text": "Our aim is to check proposed actions against defined limits, with clear fallback behaviour when a response cannot be justified."
+        "title": "Checks",
+        "text": "Every move must stay within operating limits before it is recommended."
+      },
+      {
+        "title": "Stays yours",
+        "text": "Data and models stay on your site or on EU servers. Never shared with other customers."
       }
     ],
     "whyTitle": "Why it is built this way",
@@ -58,7 +62,7 @@
       }
     ],
     "environmentTitle": "Inside the simulated bioreactor.",
-    "environment": "We tested the prototype in a simulated bioreactor under normal conditions and during faults. In simulation we can give different controllers the same starting conditions and compare what happens to the batch. An industrial trial would bring in the equipment, constraints and operators of a real process.",
+    "environment": "We tested the prototype in a simulated bioreactor under normal conditions and during faults. An industrial trial would bring in the equipment, constraints and operators of a real process.",
     "collaborationTitle": "Research grows through dialogue.",
     "collaboration": "We welcome researchers and manufacturing specialists who can sharpen the questions, challenge assumptions and help connect this work with a useful industrial problem.",
     "collaborationLink": "Explore collaboration"
@@ -67,25 +71,25 @@
     "lead": "We built Evadapt’s first prototype and completed an end-to-end study in a simulated bioreactor. The prototype made control decisions during each batch, and we recorded how the process responded.",
     "stages": [
       {
-        "title": "Simulation environment",
-        "status": "In use",
-        "text": "The simulated bioreactor lets us repeat a batch under the same conditions."
+        "title": "Simulation prototype",
+        "status": "Completed · November 2026",
+        "text": "We built the first prototype and tested it end to end in a simulated bioreactor."
       },
       {
-        "title": "Prototype evaluation",
+        "title": "Lab validation",
         "status": "Current phase",
-        "text": "We completed the simulation study and can trace each control decision back to what the prototype observed."
+        "text": "We’re preparing to test fault recovery in real fermentation tanks in a lab."
       },
       {
-        "title": "Industry collaboration",
+        "title": "Pilots",
         "status": "Next step",
-        "text": "We’re looking for a manufacturing partner to choose a process problem and define what a useful response would look like on real equipment."
+        "text": "Paid pilots in Danish food and industrial fermentation plants, advising on live batches."
       }
     ],
     "updatesTitle": "From the development work",
     "updateLabel": "Development note",
     "updateTitle": "Testing the prototype in simulation",
-    "updateSummary": "What we can learn by running the same batch again with a different controller, and why the next step involves a manufacturing partner.",
+    "updateSummary": "What a simulator lets us learn, and why real fermentation tanks come next.",
     "updateLink": "Read update"
   },
   "update": {
@@ -93,8 +97,8 @@
     "title": "Testing the prototype in simulation",
     "paragraphs": [
       "In November 2026 we completed an end-to-end test of Evadapt’s first prototype. It controlled batches in a simulated bioreactor where oxygen availability and nutrient supply change over time. We recorded what the prototype observed, which actions it took and how each batch ended.",
-      "A simulator lets us ask a question that is hard to answer on a factory floor. What would have happened to the same batch if the controller had made a different decision? We can replay the same starting conditions and disturbance, then compare the responses. That gives us a way to investigate when an adjustment helped and when it made things worse.",
-      "The next question is how the prototype would fit a real manufacturing process. We’re looking for a partner who can identify a recurring problem, explain how operators respond today and help define a useful outcome for an industrial trial."
+      "A simulator lets us ask what would have happened to the same batch under a different decision, which is hard to do on a factory floor.",
+      "Next, we take Evadapt from simulation to real fermentation tanks: lab tests first, then pilots in Danish food and industrial fermentation plants, where it advises on live batches."
     ],
     "collaborationTitle": "Help shape what comes next.",
     "collaboration": "Bring a manufacturing challenge, a research perspective or experience building industrial products. We welcome conversations that help turn this research ambition into useful work.",
@@ -128,33 +132,33 @@
       }
     ],
     "closingTitle": "Build Europe’s industrial intelligence with us.",
-    "closingText": "This is a long-term mission, built through practical choices and shared work. We welcome co-founders, manufacturing partners, researchers and infrastructure collaborators who want to help advance it.",
+    "closingText": "This is a long-term mission, built through practical choices and shared work. We welcome manufacturing partners, researchers and infrastructure collaborators who want to help advance it.",
     "primaryCta": "Build with us",
     "secondaryCta": "Explore the research"
   },
   "home": {
     "earlyCta": "Meet João",
     "valueTitle": "Grounded decisions.\nLearning across batches.",
-    "vision": "We’re developing Evadapt to make autonomous decisions when process faults occur, grounded in an understanding of the process and its current operating conditions. The aim is to choose appropriate adjustments within defined limits, then use experience from each batch to improve decisions in later batches.",
+    "vision": "When a fault appears, Evadapt diagnoses the batch and recommends a recovery while it is still running. It advises first, then earns autonomy step by step: advise, act with approval, recover on its own. The operator stays in control.",
     "value": "For manufacturers, the intended value is a more consistent response to faults, less repeated troubleshooting and better use of the experience generated during production.",
     "researchLink": "Explore the research",
     "progressTitle": "From prototype to evidence.",
     "progressLead": "Our first prototype has completed testing in a simulated bioreactor. We now have a record of what it did when a batch ran normally and when a fault occurred.",
     "progressRows": [
       {
-        "title": "Simulation environment",
-        "status": "In use",
-        "text": "The simulated bioreactor lets us repeat a batch under the same conditions."
+        "title": "Simulation prototype",
+        "status": "Completed · November 2026",
+        "text": "We built the first prototype and tested it end to end in a simulated bioreactor."
       },
       {
-        "title": "Prototype evaluation",
+        "title": "Lab validation",
         "status": "Current phase",
-        "text": "We completed the simulation study and can trace each control decision back to what the prototype observed."
+        "text": "We’re preparing to test fault recovery in real fermentation tanks in a lab."
       },
       {
-        "title": "Industry collaboration",
+        "title": "Pilots",
         "status": "Next step",
-        "text": "We’re looking for a manufacturing partner to choose a process problem and define what a useful response would look like on real equipment."
+        "text": "Paid pilots in Danish food and industrial fermentation plants, advising on live batches."
       }
     ],
     "progressLink": "Explore development progress",
@@ -175,14 +179,6 @@
         "text": "Tell João what the operator sees first and how the team decides whether to intervene.",
         "cta": "Discuss a recurring batch problem",
         "subject": "Evadapt — recurring batch problem"
-      },
-      {
-        "id": "cofounders",
-        "label": "Potential co-founders",
-        "title": "Work through a fault with João.",
-        "text": "Use one simulated batch to explore what an engineer would need to see before considering a recovery recommendation.",
-        "cta": "Discuss a co-founder role",
-        "subject": "Evadapt — co-founder conversation"
       }
     ],
     "email": "joao@evadapt.eu",
@@ -191,7 +187,7 @@
     "investor": {
       "label": "Investors and incubators",
       "title": "Where the prototype goes next.",
-      "text": "I’d welcome a conversation about what we learned from the prototype and how to choose our first industrial use case. An introduction to a fermentation team facing a recurring batch problem would be especially useful.",
+      "text": "We’re taking Evadapt from simulation to real fermentation tanks: lab tests first, then paid pilots in Danish food and industrial fermentation plants. An introduction to a fermentation team facing a recurring batch problem would be especially useful.",
       "cta": "Talk to João about Evadapt",
       "subject": "Evadapt — investor or incubator conversation"
     }

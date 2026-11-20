@@ -13,9 +13,9 @@ export default function PrivacyPage() {
   return (
     <>
       <section className={`container pageHero ${styles.hero}`}>
-        <p className="eyebrow liveLabel">Evadapt / Website preview</p>
+        <p className="eyebrow liveLabel">Evadapt / Privacy</p>
         <h1>Privacy notice.</h1>
-        <p className="lead">This website is an early working preview hosted by Scaleway. You can contact João directly through your email app.</p>
+        <p className="lead">This website is hosted by Scaleway. You can contact João directly through your email app.</p>
       </section>
       <section className={`container section ${styles.content}`}>
         <div className="prose">
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <p>Email links open your email app with our address and a suggested subject. You decide what to write and whether to send it. The website does not collect or submit a message. Emails you send are handled through your email provider and our Scaleway-hosted mailbox.</p>
           <p>The copy button writes the public email address to your clipboard only when you choose it. If copying is unavailable, you can select the address yourself.</p>
           <h2>Tracking and storage</h2>
-          <p>This preview does not use analytics or tracking cookies. Your display preference (System, Light or Dark) is the only preference stored locally in your browser, so it can be remembered on later visits. That preference is not sent to Evadapt.</p>
+          <p>This website does not use analytics or tracking cookies. Your display preference (System, Light or Dark) is the only preference stored locally in your browser, so it can be remembered on later visits. That preference is not sent to Evadapt.</p>
           <h2>Technical requests</h2>
           <p>Your browser requests page files from our Scaleway hosting. The browser and server may keep technical request logs. Email composition and sending take place in your email app, outside the website.</p>
           <h2>Contact</h2>

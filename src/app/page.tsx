@@ -7,7 +7,7 @@ import publicCopy from '@/content/public-pages.json';
 import styles from './home.module.css';
 
 export const metadata = {
-  title: 'Evadapt — Autonomous intelligence. Every batch smarter.',
+  title: 'Evadapt — The intelligence that fixes the factory while it runs',
   description: 'European-made, research-led autonomous intelligence for manufacturing. Understanding processes, adapting to change and learning across batches.',
 };
 
@@ -19,9 +19,9 @@ export default function HomePage() {
       <section className={`container ${styles.hero}`} aria-labelledby="home-title">
         <div className={styles.topline}>
           <p className={styles.europe}><a href="/eu-first/">European-made. Help advance European tech sovereignty.</a></p>
-          <p className={`eyebrow ${styles.live}`}>Industrial AI · Research in progress</p>
+          <p className={`eyebrow ${styles.live}`}>AI and machine learning for fermentation plants · Prototype tested in simulation</p>
         </div>
-        <h1 id="home-title" className={styles.headline}><span>Autonomous intelligence.</span><br /><span>Every batch smarter.</span></h1>
+        <h1 id="home-title" className={styles.headline}>The intelligence that fixes the factory while it runs and learns from every batch.</h1>
         <div className={styles.introduction}>
           <div className={styles.heroAside}>
             <a data-opening-action className={`button buttonOrange ${styles.earlyLink}`} href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
@@ -29,9 +29,8 @@ export default function HomePage() {
             <a className="textLink" href="/progress/why-simulation/">Read the simulation update</a>
           </div>
           <div className={styles.introCopy}>
-            <p className={styles.intro}>We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.</p>
+            <p className={styles.intro}>Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.</p>
           </div>
-          <p className={styles.architecture}>A research-led system, not a standalone or fine-tuned LLM. Physical models, machine learning, planning and memory work together—with LLMs as one component.</p>
         </div>
       </section>
 

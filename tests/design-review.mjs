@@ -44,7 +44,7 @@ try {
       const record = await story.locator('[data-experience]').boundingBox();
       assert.ok(record.width >= 14 && record.height >= 20, 'The moving record remains legible on phones');
       await page.goto(base);
-      const intro = page.getByText('We’re building fully autonomous AI that can respond to faults it has never encountered, learn from every batch, and adapt to the process it operates. Our goal: a plug-and-play system that brings this intelligence to any industry—without rebuilding it for every factory.', { exact: true });
+      const intro = page.getByText('Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.', { exact: true });
       assert.ok((await intro.boundingBox()).y > (await page.locator('[data-opening-action]').boundingBox()).y, 'Founder action precedes the introduction on phones');
       assert.ok(await intro.evaluate(e => Boolean(e.compareDocumentPosition(document.querySelector('[data-opening-action]')) & Node.DOCUMENT_POSITION_PRECEDING)), 'Reading order matches the mobile layout');
     }

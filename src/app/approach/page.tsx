@@ -21,7 +21,7 @@ export default function ApproachPage() {
           <h2 id="approach-principles" className="heading2">{copy.principlesTitle}</h2>
           <p>{copy.principlesLead}</p>
         </div>
-        <ol className="accentRule ledger ledger3" data-motion-group="editorial">
+        <ol className="accentRule ledger ledger4" data-motion-group="editorial">
           {copy.principles.map((principle, index) => <li key={principle.title}>
             <p className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
             <h3 className="ledgerTitle">{principle.title}</h3><p>{principle.text}</p>
