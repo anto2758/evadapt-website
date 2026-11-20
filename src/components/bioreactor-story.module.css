@@ -15,8 +15,9 @@
 .concept{display:flex;margin-top:48px}
 .story :global(.eyebrow){color:inherit}
 .stageLinks{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px;font-size:var(--text-control);line-height:20px}
-.stageLinks a{background:transparent;color:var(--ink);font-weight:450;display:inline-flex;align-items:center;min-height:44px;padding:12px 0 9px;border-bottom:3px solid transparent}
+.stageLinks a{background:transparent;color:var(--ink);font-weight:450;display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;padding:12px 0 9px;border-bottom:3px solid transparent}
 .stageLinks a:hover{text-decoration:underline}
+.stageLinks a::after{content:attr(data-label);font-weight:650;height:0;overflow:hidden;visibility:hidden}
 :where(.story:not(:has(.scene:target))) .stageLinks a:first-child,
 :where(.story:has(.scene[data-stage="Detect"]:target)) .stageLinks a[href$="-detect"],
 :where(.story:has(.scene[data-stage="Adapt"]:target)) .stageLinks a[href$="-adapt"],

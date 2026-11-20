@@ -16,16 +16,16 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
       <div className={styles.stage} data-story-stage>
       <div className={styles.heading}><p className="eyebrow">Illustrative scenario</p><h2 className={styles.title}>{compact ? 'Learning across bioreactor batches.' : 'When oxygen starts to fall.'}</h2></div>
       <nav className={styles.stageLinks} aria-label="Bioreactor story stages">
-        {scenes.map(scene => <a key={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
+        {scenes.map(scene => <a key={scene.stage} data-label={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
       </nav>
       <div className={styles.panorama}>
         <div className={styles.track} data-story-track>
-        {compact ? <img src="/bioreactor.svg" width="1312" height="430" alt="Three wireframe bioreactors: oxygen falls, a response changes aeration, and a record informs a later batch. Each vessel has the same liquid level." /> : <BioreactorDrawing label="Three bioreactors: oxygen falls, an adaptive response, and learning carried into a later batch. Equal liquid levels." />}
+        {compact ? <img src="/bioreactor.svg" width="1312" height="430" alt="Three wireframe bioreactors: oxygen falls, a response changes aeration, and a record informs a later batch. Each vessel has the same liquid level." /> : <BioreactorDrawing label="Three bioreactors: oxygen falls, a recommended response, and learning carried into a later batch. Equal liquid levels." />}
         <span className={styles.plotOne}>Oxygen falls</span><span className={styles.plotTwo}>Recovery target</span><span className={styles.plotThree}>Later batch</span>
         <><span className={styles.lessFeed}>Less feed</span><span className={styles.moreAir}>More air</span><span className={styles.record}>Incident record</span></>
         </div>
       </div>
-      {<div className={styles.frames} data-story-viewport role="img" aria-label="Three bioreactors: oxygen falls, an adaptive response, and learning carried into a later batch. Equal liquid levels.">
+      {<div className={styles.frames} data-story-viewport role="img" aria-label="Three bioreactors: oxygen falls, a recommended response, and learning carried into a later batch. Equal liquid levels.">
         {scenes.map((scene, index) => <div className={styles.frame} data-story-frame={index} key={scene.stage} aria-hidden="true">
           <div className={styles.frameNote}>{scene.step}</div>
           <BioreactorDrawing viewBox={`${index * 450 - 50} 0 462 370`} label={scene.short} experience={index === 2} />

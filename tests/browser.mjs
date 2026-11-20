@@ -74,7 +74,7 @@ try {
   const page = await browser.newPage();
   await page.goto(base + '/');
   await expect(page.getByText('Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Three bioreactors: oxygen falls, an adaptive response, and learning carried into a later batch. Equal liquid levels.', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('img', { name: 'Three bioreactors: oxygen falls, a recommended response, and learning carried into a later batch. Equal liquid levels.', exact: true })).toHaveCount(1);
   await expect(page.getByText('When conditions change.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'From prototype to evidence.', exact: true })).toBeVisible();
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });

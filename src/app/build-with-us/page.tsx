@@ -22,7 +22,7 @@ export default function BuildWithUsPage() {
         <EmailContact />
       </div>
     </section>
-    <section className={`container ${styles.columns}`} aria-labelledby="pilot-heading" data-motion-group="invitation">
+    <section className={`container ${styles.columns}`} data-motion-group="invitation">
       <article className={styles.stack} id="pilot">
         <p className="eyebrow">{copy.pilot.label}</p><h2 id="pilot-heading" className={styles.secondary}>{copy.pilot.title}</h2><p>{copy.pilot.text}</p>
       </article>

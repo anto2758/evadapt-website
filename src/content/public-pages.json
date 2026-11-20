@@ -16,13 +16,13 @@
       }
     ],
     "qualification": "The illustration shows how we want Evadapt to respond. We tested the prototype in a simulated bioreactor.",
-    "context": "Our engineers install Evadapt in the factory, connecting it to the plant’s equipment and data on site. The factory pays per tank, priced against the batches it saves. Each deployment makes the next one faster, built on shared modules and our engineers’ know-how, never on customer data.",
+    "context": "We install Evadapt in the factory, connecting it to the plant’s equipment and data on site. The factory pays per tank, priced against the batches it aims to save. Each deployment is designed to make the next one faster: shared modules and know-how, never customer data.",
     "links": [
       "Explore the research",
       "Discuss collaboration"
     ],
     "principlesTitle": "Principles behind every response.",
-    "principlesLead": "The Detect, Adapt and Learn story above rests on four design principles for the system we are building.",
+    "principlesLead": "Four design principles for the system we are building.",
     "principles": [
       {
         "title": "Sees",
@@ -42,12 +42,12 @@
       }
     ],
     "whyTitle": "Why it is built this way.",
-    "why": "A language model can sound confident and still be wrong. We are designing Evadapt so that its suggestions are considered in the context of the process, rather than treated as instructions to act. Experience from earlier batches could offer useful context, but each response still needs to fit the current conditions and operating limits.",
+    "why": "An AI model can sound confident and still be wrong. So the AI adviser’s suggestions are checked against a model of the process and its operating limits before anything is recommended, and the operator decides. Experience from earlier batches adds context, but each response must fit the current batch.",
     "pathTitle": "Where Evadapt goes.",
     "pathLead": "Fermentation in Europe today. Pharma and biologic medicines next. Then every process plant, and finally the whole factory as one interconnected system.",
     "path": [
       {
-        "status": "Today",
+        "status": "First market",
         "title": "Fermentation, Europe",
         "text": "Food and industrial fermentation plants, starting in Denmark."
       },
@@ -59,7 +59,7 @@
       {
         "status": "Then",
         "title": "Every process plant",
-        "text": "Evadapt learns whatever process a factory runs."
+        "text": "Built to learn whatever process a factory runs."
       },
       {
         "status": "Vision",
@@ -72,7 +72,7 @@
   },
   "research": {
     "lead": "We’re investigating how industrial intelligence could respond to unfamiliar faults, adapt as conditions change and learn across batches. Computer science, machine learning and process control provide the foundations for this work.",
-    "introduction": "Physical process models give a way to describe how a process behaves. Machine learning offers ways to learn from observations and experience. AI reasoning can help interpret a situation in context. We’re exploring their contribution to a purpose-built industrial system, with LLMs as one component. The ambition extends beyond a standalone or fine-tuned language model; it depends on understanding and acting within a physical process. AI and machine learning are improving faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model replaces an old one, or joins it, only once it fits and passes the same test.",
+    "introduction": "Physical process models give a way to describe how a process behaves. Machine learning offers ways to learn from observations and experience. AI reasoning can help interpret a situation in context. We’re combining them in one purpose-built industrial system, with an AI adviser as one part. The ambition extends beyond a standalone AI model; it depends on understanding and acting within a physical process. AI and machine learning are improving faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model replaces an old one, or joins it, only once it fits and passes the same test.",
     "questions": [
       {
         "title": "Responding to unfamiliar faults",
@@ -94,7 +94,7 @@
     "collaborationLink": "Explore collaboration"
   },
   "progress": {
-    "lead": "We built Evadapt’s first prototype and completed an end-to-end study in a simulated bioreactor. The prototype made control decisions during each batch, and we recorded how the process responded.",
+    "lead": "We built Evadapt’s first prototype and completed an end-to-end study in a simulated bioreactor. The prototype made control decisions during each batch, and we recorded how the process responded. In simulation it acted on the batch directly; in a plant, it advises first and the operator decides.",
     "stages": [
       {
         "title": "Simulation prototype",
@@ -127,18 +127,18 @@
       "Next, we take Evadapt from simulation to real fermentation tanks: lab tests first, then pilots in Danish food and industrial fermentation plants, where it advises on live batches."
     ],
     "collaborationTitle": "Help shape what comes next.",
-    "collaboration": "Bring a manufacturing challenge, a research perspective or experience building industrial products. We welcome conversations that help turn this research ambition into useful work.",
+    "collaboration": "Bring a manufacturing challenge or a research perspective. We welcome conversations that help take Evadapt from simulation to real fermentation tanks.",
     "collaborationLink": "Build with us"
   },
   "euFirst": {
     "eyebrow": "EU first / Our commitment",
     "title": "Help advance European tech sovereignty.",
-    "lead": "Evadapt’s mission is to build autonomous industrial intelligence and help advance European tech sovereignty. We want Europe to develop more of the knowledge, technology and infrastructure behind industrial AI—with customers retaining control.",
+    "lead": "Evadapt’s mission is to build industrial intelligence that recovers batches while they run, and to help advance European tech sovereignty. We want Europe to develop more of the knowledge, technology and infrastructure behind industrial AI and machine learning, with customers retaining control.",
     "sections": [
       {
         "title": "Turn European research into industrial capability.",
         "paragraphs": [
-          "Europe has people and ideas capable of shaping the future of industrial AI. Our ambition is to help turn that knowledge into useful technology for manufacturing: intelligence that understands processes, adapts to change and learns from experience.",
+          "Europe has people and ideas capable of shaping the future of industrial AI and machine learning. Our ambition is to help turn that knowledge into useful technology for manufacturing: intelligence that understands processes, adapts to change and learns from experience.",
           "We want the expertise, skills and value created along that path to strengthen Europe’s technology ecosystem. That means building capability here, connecting research with industrial needs and seeking collaboration with European researchers, manufacturers and people building AI infrastructure."
         ]
       },
@@ -195,7 +195,7 @@
   "collaboration": {
     "founderName": "João Pedro Gonçalves",
     "founderRole": "Process engineer, Novo Nordisk (Kalundborg) · MSc Applied Biotechnology, Uppsala University",
-    "founderBio": "With Evadapt, he is exploring the next decision. When a fermentation batch starts to drift, which adjustment might help it recover? He built a simulated bioreactor to study that question.",
+    "founderBio": "He was one of seven selected for the Manufacturing Talent Programme, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits. He built Evadapt’s first prototype and tested it in a simulated bioreactor.",
     "linkedinUrl": "https://www.linkedin.com/in/jpgoncalves24/",
     "invitations": [
       {
@@ -209,7 +209,7 @@
     ],
     "email": "joao@evadapt.eu",
     "generalSubject": "Evadapt — let’s talk",
-    "founderLead": "At Novo Nordisk in Kalundborg, João was one of seven selected for the Manufacturing Talent Programme. He supported GLP-1 fermentation on the shop floor across four facilities, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits.",
+    "founderLead": "At Novo Nordisk, João supported GLP-1 fermentation on the shop floor across four facilities and saw the same frustration in all of them.",
     "investor": {
       "label": "Investors and incubators",
       "title": "Where the prototype goes next.",
@@ -220,7 +220,7 @@
     "pilot": {
       "label": "Pilots",
       "title": "How a pilot works.",
-      "text": "Our engineers connect Evadapt on site, read-only to your plant data. It advises; your team decides. A paid pilot runs 3–6 months, and its fee is deducted from the first-year licence. Data and models stay on your site or on EU servers."
+      "text": "We connect Evadapt on site, read-only to your plant data. It advises; your team decides. A paid pilot runs 3–6 months, and its fee is deducted from the first-year licence. Data and models stay on your site or on EU servers."
     }
   }
 }

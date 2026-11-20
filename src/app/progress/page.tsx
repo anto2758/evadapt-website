@@ -36,7 +36,7 @@ export default function ProgressPage() {
             <h2 id="progress-invitation" className="sectionTitle">Help shape what comes next.</h2>
             <a className="button buttonOrange" href="/build-with-us/">Start a conversation <Arrow /></a>
           </div>
-          <div className="closingCopy"><p>Bring software, AI and machine learning experience, a manufacturing perspective or an introduction to a fermentation team.</p></div>
+          <div className="closingCopy"><p>Bring a recurring batch problem, a manufacturing perspective or an introduction to a fermentation team.</p></div>
         </div>
       </section>
     </>

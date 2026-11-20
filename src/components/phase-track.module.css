@@ -8,6 +8,8 @@
 .current .marker::after{height:0;background:none;border-top:2px dashed var(--ink)}
 .future .marker::before{background:transparent;border:2px solid var(--ink)}
 .future .marker::after{display:none}
+.future:not(:last-child) .marker::after{display:block;height:0;background:none;border-top:2px dotted var(--ink)}
+@media(max-width:1200px) and (min-width:701px){.track:has(>li:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}}
 .item{display:flex;flex-direction:column;gap:12px}
 .done .item,.future .item{padding:24px 40px 0 0}
 .current .item{margin-right:40px;padding:24px;background:var(--phase-bg);color:var(--phase-fg)}
@@ -20,6 +22,7 @@
   .marker::before{margin-inline:auto}
   .marker::after{width:2px;height:auto;min-height:32px}
   .current .marker::after{width:0;border-top:0;border-left:2px dashed var(--ink)}
+  .future:not(:last-child) .marker::after{width:0;height:auto;border-top:0;border-left:2px dotted var(--ink)}
   .done .item,.future .item{padding:0 0 32px}
   .current .item{margin:0 0 32px}
 }

@@ -89,7 +89,7 @@ export default function Header() {
       }
     `}</style></noscript>
     <div className="container headerInner">
-    <a className="brand" href="/" aria-label="Evadapt home"><BrandLogo id="header-logo" animate /></a>
+    <a className="brand" href="/" aria-label="Evadapt home"><BrandLogo id="header-logo" animate={pathname === '/'} /></a>
     <nav ref={nav} id="main-navigation" aria-label="Main navigation" inert={mobile && !open} className={`navigation ${styles.menu}${open ? ' isOpen' : ''}`}>
       <a className="mobileHome" href="/" onClick={() => setOpen(false)}>Home</a>
       {links.map(link => {

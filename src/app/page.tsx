@@ -25,7 +25,6 @@ export default function HomePage() {
         <div className={styles.introduction}>
           <div className={styles.heroAside}>
             <a data-opening-action className={`button buttonOrange ${styles.earlyLink}`} href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
-            <p className={styles.status}>We built and tested our first prototype in a simulated bioreactor.</p>
             <a className="textLink" href="/progress/why-simulation/">Read the simulation update</a>
           </div>
           <div className={styles.introCopy}>
@@ -61,7 +60,7 @@ export default function HomePage() {
         <div className="container closingInner" data-closing-content>
           <div className="accentTick closingLead">
             <div><p className="eyebrow">Founder / {publicCopy.collaboration.founderName}</p>
-              <h2 id="build-title" className="sectionTitle">From watching a batch<br />to choosing a response.</h2>
+              <h2 id="build-title" className="sectionTitle">From watching a batch to choosing a response.</h2>
             </div>
             <a className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
           </div>

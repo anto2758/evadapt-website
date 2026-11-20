@@ -19,14 +19,14 @@ export function BrandLogo({ id, animate = false }: { id: string; animate?: boole
     <svg className="brandIcon" viewBox="0 0 64 64" focusable="false">
       <rect width="64" height="64" fill="#202020" />
       <path d={ICON_WHITE} fill="#FFFFFF" />
-      <path className="brandRec" d={ICON_ORANGE} fill="#EE783C" />
+      <path className="brandRec" d={ICON_ORANGE} style={{ fill: 'var(--orange)' }} />
       {animate && <rect className="brandCover" width="64" height="64" fill="#202020" />}
     </svg>
     <svg className="brandWord" viewBox="0 -72.75 345.52 93.16" focusable="false">
       <defs><clipPath id={`${id}-l`}><rect {...LEFT} /></clipPath><clipPath id={`${id}-r`}><rect {...RIGHT} /></clipPath></defs>
       {WORD.map(d => <path key={d.slice(0, 24)} d={d} fill="currentColor" />)}
       <path d={V} fill="currentColor" clipPath={`url(#${id}-l)`} />
-      <path d={V} fill="#EE783C" clipPath={`url(#${id}-r)`} />
+      <path d={V} style={{ fill: 'var(--orange)' }} clipPath={`url(#${id}-r)`} />
     </svg>
   </span>;
 }
