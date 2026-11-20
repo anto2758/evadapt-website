@@ -41,7 +41,7 @@
         "text": "Data and models stay on your site or on EU servers. Never shared with other customers."
       }
     ],
-    "whyTitle": "Why it is built this way",
+    "whyTitle": "Why it is built this way.",
     "why": "A language model can sound confident and still be wrong. We are designing Evadapt so that its suggestions are considered in the context of the process, rather than treated as instructions to act. Experience from earlier batches could offer useful context, but each response still needs to fit the current conditions and operating limits.",
     "pathTitle": "Where Evadapt goes.",
     "pathLead": "Fermentation in Europe today. Pharma and biologic medicines next. Then every process plant, and finally the whole factory as one interconnected system.",
@@ -112,7 +112,7 @@
         "text": "Paid pilots in Danish food and industrial fermentation plants, advising on live batches."
       }
     ],
-    "updatesTitle": "From the development work",
+    "updatesTitle": "From the development work.",
     "updateLabel": "Development note",
     "updateTitle": "Testing the prototype in simulation",
     "updateSummary": "What a simulator lets us learn, and why real fermentation tanks come next.",
@@ -188,7 +188,7 @@
       }
     ],
     "progressLink": "Explore development progress",
-    "closingText": "João built tools that helped manufacturing teams interpret production data at Novo Nordisk. At Evadapt, he uses a simulated bioreactor to study what a process engineer could do next.",
+    "closingText": "At Novo Nordisk, João supported fermentation on the shop floor across four facilities and saw the same frustration in all of them. Evadapt is the answer he wanted then.",
     "visionLabel": "The aim",
     "valueLabel": "The problem"
   },

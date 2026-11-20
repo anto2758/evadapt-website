@@ -57,14 +57,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={`dark ${styles.closing}`} id="home-founder" aria-labelledby="build-title">
+      <section className="dark closing" id="home-founder" aria-labelledby="build-title">
         <div className="container closingInner" data-closing-content>
-          <div><p className="eyebrow">Founder / {publicCopy.collaboration.founderName}</p>
-            <h2 id="build-title">From watching a batch<br />to choosing a response.</h2>
-          </div>
-          <div><p>{copy.closingText}</p>
+          <div className="accentTick closingLead">
+            <div><p className="eyebrow">Founder / {publicCopy.collaboration.founderName}</p>
+              <h2 id="build-title" className="sectionTitle">From watching a batch<br />to choosing a response.</h2>
+            </div>
             <a className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
           </div>
+          <div className="closingCopy"><p>{copy.closingText}</p></div>
         </div>
       </section>
     </>

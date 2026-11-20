@@ -25,7 +25,7 @@ export default function ResearchPage() {
         </div>
       </section>
       <section className={`container stack ${styles.questions}`} aria-labelledby="questions-title">
-        <h2 id="questions-title" className="heading2">Questions guiding our work</h2>
+        <h2 id="questions-title" className="heading2">Questions guiding our work.</h2>
         <ol className="accentRule ledger ledger3" data-motion-group="editorial">
           {copy.questions.map((question, index) => <li key={question.title} id={questionIds[index]} tabIndex={-1} className={styles.question}>
             <span className={styles.numeral} aria-hidden="true">{number(index)}</span>

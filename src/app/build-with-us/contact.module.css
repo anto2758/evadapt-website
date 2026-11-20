@@ -7,3 +7,4 @@
 .columns h2{font-size:clamp(36px,4.3vw,62px);line-height:1.04;margin-top:16px;max-width:510px}
 .columns .secondary{font-size:clamp(26px,2.45vw,35px);margin:0}
 @media(max-width:760px){.columns{grid-template-columns:minmax(0,1fr);padding-block:32px;gap:24px}}
+@media(max-width:700px){.columns h1{font-size:clamp(32px,9.74vw,38px);line-height:1.05}}

@@ -14,7 +14,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
   const content = <section className={`${styles.story} ${compact ? '' : styles.homeStory}`} aria-label="A conceptual bioreactor story">
     <div className={`container ${styles.layout}`}>
       <div className={styles.stage} data-story-stage>
-      <div className={styles.heading}><p className="eyebrow">Illustrative scenario</p><h2 className={styles.title}>{compact ? 'Learning across bioreactor batches' : 'When oxygen starts to fall'}</h2></div>
+      <div className={styles.heading}><p className="eyebrow">Illustrative scenario</p><h2 className={styles.title}>{compact ? 'Learning across bioreactor batches.' : 'When oxygen starts to fall.'}</h2></div>
       <nav className={styles.stageLinks} aria-label="Bioreactor story stages">
         {scenes.map(scene => <a key={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
       </nav>

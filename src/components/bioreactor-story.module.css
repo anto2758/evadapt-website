@@ -15,12 +15,12 @@
 .concept{display:flex;margin-top:48px}
 .story :global(.eyebrow){color:inherit}
 .stageLinks{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px;font-size:var(--text-control);line-height:20px}
-.stageLinks a{background:transparent;color:var(--ink);font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:12px 0 9px;border-bottom:3px solid transparent}
+.stageLinks a{background:transparent;color:var(--ink);font-weight:450;display:inline-flex;align-items:center;min-height:44px;padding:12px 0 9px;border-bottom:3px solid transparent}
 .stageLinks a:hover{text-decoration:underline}
 :where(.story:not(:has(.scene:target))) .stageLinks a:first-child,
 :where(.story:has(.scene[data-stage="Detect"]:target)) .stageLinks a[href$="-detect"],
 :where(.story:has(.scene[data-stage="Adapt"]:target)) .stageLinks a[href$="-adapt"],
-:where(.story:has(.scene[data-stage="Learn"]:target)) .stageLinks a[href$="-learn"]{border-bottom-color:var(--orange)}
+:where(.story:has(.scene[data-stage="Learn"]:target)) .stageLinks a[href$="-learn"]{border-bottom-color:var(--orange);font-weight:650}
 :where(.story:not(:has(.scene:target))) .scene:first-child h3,.scene:target h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .scene:focus-visible{outline:2px solid currentColor;outline-offset:8px}
 @media(prefers-reduced-motion:no-preference){.stageLinks a{transition:background-color 180ms ease-out,color 180ms ease-out}}
@@ -35,8 +35,8 @@
 :global([data-motion-story][data-enhanced="true"]) .stage{position:sticky;top:0;height:100svh;padding-block:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:clamp(32px,6vw,80px);row-gap:20px}
 :global([data-motion-story][data-enhanced="true"]) .heading{grid-column:1/-1}
 :global([data-motion-story][data-enhanced="true"]) .stageLinks{grid-column:1/-1;margin:0;gap:32px}
-:global([data-motion-story][data-enhanced="true"]) .stageLinks a{border-bottom-color:transparent}
-:global([data-motion-story][data-enhanced="true"]) .stageLinks a[aria-current="step"]{border-bottom-color:var(--orange)}
+:global([data-motion-story][data-enhanced="true"]) .stageLinks a{border-bottom-color:transparent;font-weight:450}
+:global([data-motion-story][data-enhanced="true"]) .stageLinks a[aria-current="step"]{border-bottom-color:var(--orange);font-weight:650}
 :global([data-motion-story][data-enhanced="true"]) .panorama,
 :global([data-motion-story][data-enhanced="true"]) .mobileImage{display:none}
 :global([data-motion-story][data-enhanced="true"]) .frames{display:grid;grid-column:1;grid-row:3;min-height:0;background:var(--illustration-ground);border:1px solid var(--illustration-line);color:var(--on-orange);overflow:clip}
