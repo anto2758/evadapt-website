@@ -8,7 +8,7 @@ import styles from './home.module.css';
 
 export const metadata = {
   title: 'Evadapt — The intelligence that fixes the factory while it runs',
-  description: 'European-made, research-led autonomous intelligence for manufacturing. Understanding processes, adapting to change and learning across batches.',
+  description: 'Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.',
 };
 
 const copy = publicCopy.home;
@@ -39,8 +39,8 @@ export default function HomePage() {
       <section className={`container section ${styles.valueSection}`} aria-labelledby="research-title">
         <h2 id="research-title" className={`statement ${styles.valueTitle}`}>{copy.valueTitle}</h2>
         <AnimatedContent className="accentRule ledger" distance={10} duration={.38} stagger={.045}>
-          <div><p className="eyebrow">01 · {copy.visionLabel}</p><p>{copy.vision}</p></div>
-          <div><p className="eyebrow">02 · {copy.valueLabel}</p><p>{copy.value}</p><a className="textLink" href="/research/">{copy.researchLink} <Arrow /></a></div>
+          <div><p className="eyebrow">01 · {copy.valueLabel}</p><p>{copy.value}</p></div>
+          <div><p className="eyebrow">02 · {copy.visionLabel}</p><p>{copy.vision}</p><a className="textLink" href="/research/">{copy.researchLink} <Arrow /></a></div>
         </AnimatedContent>
       </section>
 

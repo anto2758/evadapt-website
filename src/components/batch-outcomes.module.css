@@ -1,0 +1,17 @@
+.figure{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:64px;align-items:end;padding-top:28px}
+.chart{width:100%;height:auto;overflow:visible}
+.axis{stroke:var(--line-strong);stroke-width:1.5}
+.tick{font-family:var(--font-mono);font-size:13px;letter-spacing:.04em;fill:var(--ink)}
+.planned,.lost,.failed,.response,.cross{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.planned{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 7}
+.lost{stroke:var(--ink);stroke-width:3}
+.failed{stroke:var(--ink);stroke-width:3.5;stroke-dasharray:0 8}.cross{stroke:var(--ink);stroke-width:3}
+.response{stroke:var(--orange);stroke-width:4}
+.fault{fill:var(--orange);stroke:var(--paper);stroke-width:3}
+.caption{display:flex;flex-direction:column;gap:24px}
+.caption p{font-size:var(--text-body);line-height:27px}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:var(--text-body)}
+.legend li{display:flex;align-items:center;gap:14px}
+.legend svg{flex-shrink:0;overflow:visible}
+@media(max-width:900px){.figure{grid-template-columns:1fr;gap:32px}}
+@media(max-width:700px){.tick{font-size:22px}}

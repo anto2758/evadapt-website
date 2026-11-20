@@ -1,13 +1,15 @@
 
 import { Arrow } from '@/components/Arrow';
 import { BioreactorStory } from '@/components/BioreactorStory';
+import { BatchOutcomes } from '@/components/BatchOutcomes';
 import { PageIntro } from '@/components/PageIntro';
+import { PhaseTrack } from '@/components/PhaseTrack';
 import publicCopy from '@/content/public-pages.json';
 import styles from './approach.module.css';
 
 export const metadata = {
   title: 'Our approach',
-  description: 'Understand the process. Adapt to what changes. The intended experience behind Evadapt and learning across manufacturing batches.',
+  description: 'How Evadapt diagnoses a fault while the batch runs and recommends a recovery within operating limits, and how our engineers deploy it.',
 };
 const copy = publicCopy.approach;
 
@@ -34,7 +36,18 @@ export default function ApproachPage() {
           <p>{copy.why}</p>
         </div>
       </section>
-      <section className={`container ${styles.context}`} aria-label="The plug-and-play ambition">
+      <section className={`container ${styles.chartSection}`} aria-labelledby="approach-outcomes">
+        <h2 id="approach-outcomes" className="heading2">{copy.chartTitle}</h2>
+        <div className="accentRule"><BatchOutcomes caption={copy.chartCaption} /></div>
+      </section>
+      <section className={`container ${styles.pathSection}`} aria-labelledby="approach-path">
+        <div className={styles.split}>
+          <h2 id="approach-path" className="heading2">{copy.pathTitle}</h2>
+          <p>{copy.pathLead}</p>
+        </div>
+        <PhaseTrack rows={copy.path} current="Today" />
+      </section>
+      <section className={`container ${styles.context}`} aria-label="How Evadapt is deployed">
         <div className={`accentRule ${styles.contextGrid}`} data-motion-group="editorial">
           <div className={styles.links}>
             <a className="textLink" href="/research/">{copy.links[0]} <Arrow /></a>

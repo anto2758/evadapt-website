@@ -8,8 +8,10 @@ import { PageMotion } from '@/components/PageMotion';
 import { WebsiteThemeProvider } from '@/components/ThemeControls';
 
 export const metadata: Metadata = {
-  title: { default: 'Evadapt — Autonomous industrial intelligence', template: '%s — Evadapt' },
-  description: 'European-made industrial intelligence. Research into adapting to unfamiliar faults and learning across batches.',
+  metadataBase: new URL('https://evadapt.eu'),
+  title: { default: 'Evadapt — Physics, machine learning and AI for fermentation', template: '%s — Evadapt' },
+  description: 'Evadapt diagnoses fermentation faults while the batch runs and recommends the recovery, using physics, machine learning and AI. European-made.',
+  openGraph: { siteName: 'Evadapt', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Evadapt: the intelligence that fixes the factory while it runs and learns from every batch.' }] },
   robots: { index: true, follow: true },
   icons: { icon: '/favicon.svg' },
 };

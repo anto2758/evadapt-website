@@ -1,5 +1,5 @@
 /* Phase track: done = filled square, current = orange square with ink outline, future = hollow square. */
-.track{list-style:none;padding:0;margin:48px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.track{list-style:none;padding:0;margin:48px 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start}
 .track li{display:flex;flex-direction:column;gap:24px;min-width:0}
 .marker{display:flex;align-items:center;height:24px}
 .marker::before{content:"";box-sizing:border-box;width:16px;height:16px;flex-shrink:0;background:var(--ink)}
@@ -14,7 +14,7 @@
 .track :is(h2,h3){font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
 .track p{font-size:var(--text-body);line-height:27px}
 @media(max-width:700px){
-  .track{grid-template-columns:1fr;gap:0;margin-block:32px}
+  .track{grid-auto-flow:row;grid-template-columns:1fr;gap:0;margin-block:32px}
   .track li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:16px}
   .marker{flex-direction:column;height:auto;align-self:stretch}
   .marker::before{margin-inline:auto}

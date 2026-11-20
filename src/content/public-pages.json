@@ -16,7 +16,7 @@
       }
     ],
     "qualification": "The illustration shows how we want Evadapt to respond. We tested the prototype in a simulated bioreactor.",
-    "context": "We built the first prototype for a synthetic bioreactor. Applying it to another process will require understanding its equipment, its operating limits and what its operators need. Our longer-term goal is to make that adaptation easier.",
+    "context": "Our engineers install Evadapt in the factory, connecting it to the plant’s equipment and data on site. The factory pays per tank, priced against the batches it saves. Each deployment makes the next one faster, built on shared modules and our engineers’ know-how, never on customer data.",
     "links": [
       "Explore the research",
       "Discuss collaboration"
@@ -42,15 +42,41 @@
       }
     ],
     "whyTitle": "Why it is built this way",
-    "why": "A language model can sound confident and still be wrong. We are designing Evadapt so that its suggestions are considered in the context of the process, rather than treated as instructions to act. Experience from earlier batches could offer useful context, but each response still needs to fit the current conditions and operating limits. These are design goals; industrial validation remains a separate, future stage."
+    "why": "A language model can sound confident and still be wrong. We are designing Evadapt so that its suggestions are considered in the context of the process, rather than treated as instructions to act. Experience from earlier batches could offer useful context, but each response still needs to fit the current conditions and operating limits.",
+    "pathTitle": "Where Evadapt goes.",
+    "pathLead": "Fermentation in Europe today. Pharma and biologic medicines next. Then every process plant, and finally the whole factory as one interconnected system.",
+    "path": [
+      {
+        "status": "Today",
+        "title": "Fermentation, Europe",
+        "text": "Food and industrial fermentation plants, starting in Denmark."
+      },
+      {
+        "status": "Next",
+        "title": "Pharma and biologics",
+        "text": "Medicine plants, where a lost batch costs the most."
+      },
+      {
+        "status": "Then",
+        "title": "Every process plant",
+        "text": "Evadapt learns whatever process a factory runs."
+      },
+      {
+        "status": "Vision",
+        "title": "The whole factory",
+        "text": "One interconnected system that connects the whole plant."
+      }
+    ],
+    "chartTitle": "Every fault costs yield. The worst cost the whole batch.",
+    "chartCaption": "Schematic, not measured data. After a fault, today’s batch either finishes with lost yield or is lost entirely. The intended response brings it back on track while it is still running."
   },
   "research": {
     "lead": "We’re investigating how industrial intelligence could respond to unfamiliar faults, adapt as conditions change and learn across batches. Computer science, machine learning and process control provide the foundations for this work.",
-    "introduction": "Physical process models give a way to describe how a process behaves. Machine learning offers ways to learn from observations and experience. AI reasoning can help interpret a situation in context. We’re exploring their contribution to a purpose-built industrial system, with LLMs as one component. The ambition extends beyond a standalone or fine-tuned language model; it depends on understanding and acting within a physical process.",
+    "introduction": "Physical process models give a way to describe how a process behaves. Machine learning offers ways to learn from observations and experience. AI reasoning can help interpret a situation in context. We’re exploring their contribution to a purpose-built industrial system, with LLMs as one component. The ambition extends beyond a standalone or fine-tuned language model; it depends on understanding and acting within a physical process. AI and machine learning are improving faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model replaces an old one, or joins it, only once it fits and passes the same test.",
     "questions": [
       {
         "title": "Responding to unfamiliar faults",
-        "text": "A useful system needs to handle situations that were not anticipated during development. We’re asking how it could recognise that its current understanding is incomplete and still make a useful contribution to recovery. This is a research objective, not a capability established by the work so far."
+        "text": "A useful system needs to handle situations that were not anticipated during development. We’re asking how it could recognise that its current understanding is incomplete and still make a useful contribution to recovery."
       },
       {
         "title": "Adapting to changing conditions",
@@ -58,7 +84,7 @@
       },
       {
         "title": "Learning usefully across batches",
-        "text": "Recording an incident is different from learning something that improves a later response. We’re exploring what useful learning would mean for a manufacturing process: experience that can inform future decisions while remaining sensitive to the circumstances of the current batch. This remains part of the work ahead."
+        "text": "Recording an incident is different from learning something that improves a later response. We’re exploring what useful learning would mean for a manufacturing process: experience that can inform future decisions while remaining sensitive to the circumstances of the current batch."
       }
     ],
     "environmentTitle": "Inside the simulated bioreactor.",
@@ -127,7 +153,7 @@
         "title": "Keep customers in control.",
         "paragraphs": [
           "Manufacturing knowledge is valuable. Process data can reflect years of experience, careful decisions and hard-won improvements. Respect for that knowledge and the organisations responsible for it is a guiding principle for Evadapt.",
-          "We want customer control to shape the product as it develops: clear choices about how industrial intelligence is used and how sensitive information is handled. These are commitments that must guide future product and deployment decisions. We have tested the prototype in simulation. Industrial validation is ahead."
+          "We want customer control to shape the product as it develops. Our commitment: all data and models stay on your site or on EU servers, and are never shared with other customers. We reuse methods, never customer data."
         ]
       }
     ],
@@ -137,10 +163,10 @@
     "secondaryCta": "Explore the research"
   },
   "home": {
-    "earlyCta": "Meet João",
-    "valueTitle": "Grounded decisions.\nLearning across batches.",
+    "earlyCta": "Talk to us about a pilot",
+    "valueTitle": "The alarm says something is wrong.\nNothing says what to do.",
     "vision": "When a fault appears, Evadapt diagnoses the batch and recommends a recovery while it is still running. It advises first, then earns autonomy step by step: advise, act with approval, recover on its own. The operator stays in control.",
-    "value": "For manufacturers, the intended value is a more consistent response to faults, less repeated troubleshooting and better use of the experience generated during production.",
+    "value": "The alarm shows which reading is off, not why or what to do. A fault at 02:00 waits for an engineer at 08:00 while the batch keeps running and losing yield. At one industrial enzyme plant, 23 of 246 batches were contaminated (Nguyen et al., 2025); a lost 2,000 L biologics batch can cost about $1M (Cytiva, 2017).",
     "researchLink": "Explore the research",
     "progressTitle": "From prototype to evidence.",
     "progressLead": "Our first prototype has completed testing in a simulated bioreactor. We now have a record of what it did when a batch ran normally and when a fault occurred.",
@@ -164,11 +190,11 @@
     "progressLink": "Explore development progress",
     "closingText": "João built tools that helped manufacturing teams interpret production data at Novo Nordisk. At Evadapt, he uses a simulated bioreactor to study what a process engineer could do next.",
     "visionLabel": "The aim",
-    "valueLabel": "For manufacturers"
+    "valueLabel": "The problem"
   },
   "collaboration": {
     "founderName": "João Pedro Gonçalves",
-    "founderRole": "Process engineer · MSc in Applied Biotechnology, Uppsala University",
+    "founderRole": "Process engineer, Novo Nordisk (Kalundborg) · MSc Applied Biotechnology, Uppsala University",
     "founderBio": "With Evadapt, he is exploring the next decision. When a fermentation batch starts to drift, which adjustment might help it recover? He built a simulated bioreactor to study that question.",
     "linkedinUrl": "https://www.linkedin.com/in/jpgoncalves24/",
     "invitations": [
@@ -183,13 +209,18 @@
     ],
     "email": "joao@evadapt.eu",
     "generalSubject": "Evadapt — let’s talk",
-    "founderLead": "At Novo Nordisk, João built tools that helped manufacturing teams interpret production data.",
+    "founderLead": "At Novo Nordisk in Kalundborg, João was one of seven selected for the Manufacturing Talent Programme. He supported GLP-1 fermentation on the shop floor across four facilities, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits.",
     "investor": {
       "label": "Investors and incubators",
       "title": "Where the prototype goes next.",
       "text": "We’re taking Evadapt from simulation to real fermentation tanks: lab tests first, then paid pilots in Danish food and industrial fermentation plants. An introduction to a fermentation team facing a recurring batch problem would be especially useful.",
       "cta": "Talk to João about Evadapt",
       "subject": "Evadapt — investor or incubator conversation"
+    },
+    "pilot": {
+      "label": "Pilots",
+      "title": "How a pilot works.",
+      "text": "Our engineers connect Evadapt on site, read-only to your plant data. It advises; your team decides. A paid pilot runs 3–6 months, and its fee is deducted from the first-year licence. Data and models stay on your site or on EU servers."
     }
   }
 }

@@ -79,7 +79,7 @@ try {
   await page.goto(base);
   await page.waitForTimeout(1000);
   const supportsTransitions = await page.evaluate(() => 'CSSViewTransitionRule' in window && 'onpagereveal' in window);
-  await page.getByRole('link', { name: 'Meet João', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Talk to us about a pilot', exact: true }).first().click();
   await expect(page).toHaveURL(base + '/build-with-us/');
   await expect(page.getByRole('link', { name: 'Email João', exact: true })).toBeVisible();
   if (supportsTransitions) {

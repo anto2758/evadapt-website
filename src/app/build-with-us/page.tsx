@@ -22,6 +22,15 @@ export default function BuildWithUsPage() {
         <EmailContact />
       </div>
     </section>
+    <section className={`container ${styles.columns}`} aria-labelledby="pilot-heading" data-motion-group="invitation">
+      <article className={styles.stack} id="pilot">
+        <p className="eyebrow">{copy.pilot.label}</p><h2 id="pilot-heading" className={styles.secondary}>{copy.pilot.title}</h2><p>{copy.pilot.text}</p>
+      </article>
+      {copy.invitations.map(item => <article className={styles.stack} id={item.id} key={item.id}>
+        <p className="eyebrow">{item.label}</p><h2 className={styles.secondary}>{item.title}</h2><p>{item.text}</p>
+        <a className="textLink" href={mailto(item.subject)}>{item.cta} <Arrow /></a>
+      </article>)}
+    </section>
     <section className="dark" id="incubators" aria-labelledby="investor-heading">
       <div className={`container ${styles.columns}`} data-motion-group="invitation">
         <div><p className="eyebrow">{copy.investor.label}</p><h2 id="investor-heading">{copy.investor.title}</h2></div>
@@ -29,12 +38,6 @@ export default function BuildWithUsPage() {
           <a className="textLink" href={mailto(copy.investor.subject)}>{copy.investor.cta} <Arrow /></a>
         </div>
       </div>
-    </section>
-    <section className={`container ${styles.columns}`} aria-label="Other conversations" data-motion-group="invitation">
-      {copy.invitations.map(item => <article className={styles.stack} id={item.id} key={item.id}>
-        <p className="eyebrow">{item.label}</p><h2 className={styles.secondary}>{item.title}</h2><p>{item.text}</p>
-        <a className="textLink" href={mailto(item.subject)}>{item.cta} <Arrow /></a>
-      </article>)}
     </section>
   </>;
 }
