@@ -193,9 +193,6 @@
     "valueLabel": "The problem"
   },
   "collaboration": {
-    "founderName": "João Pedro Gonçalves",
-    "founderRole": "Process engineer, Novo Nordisk (Kalundborg) · MSc Applied Biotechnology, Uppsala University",
-    "founderBio": "He was one of seven selected for the Manufacturing Talent Programme, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits. He built Evadapt’s first prototype and tested it in a simulated bioreactor.",
     "linkedinUrl": "https://www.linkedin.com/in/jpgoncalves24/",
     "invitations": [
       {
@@ -221,6 +218,20 @@
       "label": "Pilots",
       "title": "How a pilot works.",
       "text": "We connect Evadapt on site, read-only to your plant data. It advises; your team decides. A paid pilot runs 3–6 months, and its fee is deducted from the first-year licence. Data and models stay on your site or on EU servers."
-    }
+    },
+    "founders": [
+      {
+        "name": "João Pedro Gonçalves",
+        "role": "Process engineer, Novo Nordisk (Kalundborg) · MSc Applied Biotechnology, Uppsala University",
+        "bio": "He was one of seven selected for the Manufacturing Talent Programme, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits. He built Evadapt’s first prototype and tested it in a simulated bioreactor.",
+        "photo": "/team/joao.jpg"
+      },
+      {
+        "name": "Anton Lienhøft Larsen",
+        "role": "BSc Cognition and Data Science, University of Copenhagen (in progress), specialising in machine learning",
+        "bio": "He built and shipped Graphite, a technical study workspace used by him and the students he tutors. He specialises in UI/UX and software development.",
+        "photo": "/team/anton.jpg"
+      }
+    ]
   }
 }

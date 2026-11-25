@@ -1,10 +1,12 @@
 .columns{display:grid;grid-template-columns:repeat(2,minmax(0,610px));justify-content:space-between;align-items:start;gap:64px;padding-block:56px}
-.columns h1{font-size:clamp(55px,6.53vw,94px);line-height:.98;letter-spacing:-.055em;margin-block:16px}
-.credential{max-width:336px;font-size:16px;line-height:23px}
+.columns h1{font-size:clamp(40px,3.9vw,56px);line-height:1.02;letter-spacing:-.03em;margin-block:16px}
+.credential{max-width:420px;font-size:16px;line-height:1.5;color:var(--muted)}
+.founders img{width:160px;height:160px;object-fit:cover;border-radius:2px;margin-bottom:8px}
+.founders .ledgerTitle{margin:0}
 .stack{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .stack>p:where(:not(:global(.eyebrow))){font-size:clamp(18px,1.47vw,21px);line-height:1.43}
 .stack>p.lead{font-size:var(--text-subhead);line-height:1.2;font-weight:500;letter-spacing:-.015em}
-.columns h2{font-size:clamp(36px,4.3vw,62px);line-height:1.04;margin-top:16px;max-width:510px;text-wrap:balance}
-.columns .secondary{font-size:clamp(26px,2.45vw,35px);margin:0}
+.columns h2{font-size:var(--text-heading);line-height:1.1;margin-top:16px;max-width:510px}
+.columns .secondary{font-size:var(--text-subhead);margin:0}
 @media(max-width:760px){.columns{grid-template-columns:minmax(0,1fr);padding-block:32px;gap:24px}.columns>article+article{border-top:1px solid var(--line);padding-top:32px;margin-top:8px}}
 @media(max-width:700px){.columns h1{font-size:clamp(32px,9.74vw,38px);line-height:1.05}}

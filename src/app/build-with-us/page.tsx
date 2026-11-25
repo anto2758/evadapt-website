@@ -4,8 +4,8 @@ import publicCopy from '@/content/public-pages.json';
 import styles from './contact.module.css';
 
 export const metadata = {
-  title: 'Meet João Pedro Gonçalves',
-  description: 'Meet the process engineer behind Evadapt and discuss the prototype or a recurring manufacturing problem.',
+  title: 'Talk to us',
+  description: 'Meet the founders of Evadapt and talk about the prototype, a pilot or a recurring batch problem.',
 };
 const copy = publicCopy.collaboration;
 const mailto = (subject: string) => `mailto:${copy.email}?subject=${encodeURIComponent(subject)}`;
@@ -13,14 +13,22 @@ const mailto = (subject: string) => `mailto:${copy.email}?subject=${encodeURICom
 export default function BuildWithUsPage() {
   return <>
     <section className={`container ${styles.columns}`} aria-labelledby="contact-heading">
-      <div><p className="eyebrow">Founder / Evadapt</p>
-        <h1 id="contact-heading">João Pedro<br />Gonçalves</h1>
-        <p className={styles.credential}>{copy.founderRole}</p>
+      <div><p className="eyebrow">Founders / Evadapt</p>
+        <h1 id="contact-heading">Talk to us.</h1>
       </div>
       <div className={styles.stack}>
-        <p className={styles.lead}>{copy.founderLead}</p><p>{copy.founderBio}</p>
+        <p className={styles.lead}>{copy.founderLead}</p>
         <EmailContact />
       </div>
+    </section>
+    <section className="container" aria-label="Founders">
+      <ul className={`accentRule ledger ${styles.founders}`}>{copy.founders.map(person => <li key={person.name}>
+        <img src={person.photo} width="293" height="293" alt={person.name} />
+        <p className="eyebrow">Co-founder · Copenhagen</p>
+        <h2 className="ledgerTitle">{person.name}</h2>
+        <p className={styles.credential}>{person.role}</p>
+        <p>{person.bio}</p>
+      </li>)}</ul>
     </section>
     <section className={`container ${styles.columns}`}>
       <article className={styles.stack} id="pilot">

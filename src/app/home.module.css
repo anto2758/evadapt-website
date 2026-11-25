@@ -28,3 +28,4 @@
   .heroAside{width:100%}
   .valueSection{gap:32px;padding-block:72px 64px}
 }
+.team{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:24px 32px}.team li{display:flex;align-items:center;gap:16px}.team img{width:88px;height:88px;object-fit:cover;border-radius:2px}

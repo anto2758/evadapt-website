@@ -6,7 +6,7 @@ import publicCopy from '@/content/public-pages.json';
 import styles from './home.module.css';
 
 export const metadata = {
-  title: 'Evadapt — Recover fermentation batches while they are still running',
+  title: 'Evadapt — The intelligence that rescues fermentation batches',
   description: 'When a fault appears, Evadapt names the likely cause and recommends a recovery tested against a process model. The operator decides.',
 };
 
@@ -20,7 +20,7 @@ export default function HomePage() {
           <p className={styles.europe}><a href="/eu-first/">European-made. Help advance European tech sovereignty.</a></p>
           <p className={`eyebrow ${styles.live}`}>AI and machine learning for fermentation plants · Prototype tested in simulation</p>
         </div>
-        <h1 id="home-title" className={styles.headline}>Recover fermentation batches while they are still running.</h1>
+        <h1 id="home-title" className={styles.headline}>The intelligence that rescues fermentation batches.</h1>
         <div className={styles.introduction}>
           <div className={styles.heroAside}>
             <a data-opening-action className={`button buttonOrange ${styles.earlyLink}`} href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
@@ -58,12 +58,15 @@ export default function HomePage() {
       <section className="dark closing" id="home-founder" aria-labelledby="build-title">
         <div className="container closingInner" data-closing-content>
           <div className="accentTick closingLead">
-            <div><p className="eyebrow">Founder / {publicCopy.collaboration.founderName}</p>
+            <div><p className="eyebrow">Founders</p>
               <h2 id="build-title" className="sectionTitle">From watching a batch to choosing a response.</h2>
             </div>
             <a className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
           </div>
-          <div className="closingCopy"><p>{copy.closingText}</p></div>
+          <div className="closingCopy">
+            <ul className={styles.team}>{publicCopy.collaboration.founders.map(person => <li key={person.name}><img src={person.photo} width="293" height="293" alt="" /><span className="eyebrow">{person.name}</span></li>)}</ul>
+            <p>{copy.closingText}</p>
+          </div>
         </div>
       </section>
     </>
