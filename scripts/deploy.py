@@ -109,7 +109,8 @@ def upload_file(path, relative, password):
 
 def deploy_htaccess(password):
     """Upload the hosting configuration alone; restore the old one if the site stops loading."""
-    new = (REPO / 'out' / '.htaccess').read_bytes()
+    new = (REPO / 'public' / '.htaccess').read_bytes()
+    before = live_bytes('index.html')
     with connect(password) as ftp:
         chunks = []
         ftp.retrbinary('RETR .htaccess', chunks.append)
@@ -120,7 +121,8 @@ def deploy_htaccess(password):
         ftp.storbinary('STOR .htaccess.evadapt-upload', io.BytesIO(new))
         ftp.rename('.htaccess.evadapt-upload', '.htaccess')
         try:
-            if live_bytes('index.html') != (REPO / 'out' / 'index.html').read_bytes():
+            # Compare with the live page from just before, not a local build (build IDs change).
+            if before is None or live_bytes('index.html') != before:
                 raise RuntimeError('Home page differs after the configuration change')
         except (OSError, RuntimeError):
             ftp.storbinary('STOR .htaccess', io.BytesIO(previous))
