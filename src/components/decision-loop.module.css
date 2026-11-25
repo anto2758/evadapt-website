@@ -1,0 +1,20 @@
+.loop{margin:0;display:grid;gap:16px}
+.body{display:grid;grid-template-columns:minmax(0,696px) minmax(0,1fr);gap:48px;align-items:start}
+.stepsCol{position:relative;padding-left:56px}
+/* The left rail is the loop back from the last step to the first. */
+.rail{position:absolute;left:0;top:32px;bottom:32px;width:24px;border:1px solid var(--ink);border-right:0}
+.rail::after{content:"";position:absolute;right:-6px;top:-5px;border:5px solid transparent;border-left:6px solid var(--ink)}
+.rail span{position:absolute;left:-1px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font:500 12px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:var(--paper);padding:4px 8px;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.steps li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding:20px 24px;border:1px solid var(--line-strong);background:var(--paper)}
+.steps li+li::before{content:"";position:absolute;left:43px;top:-25px;height:24px;border-left:1px solid var(--ink)}
+.steps li.plan{border:2px solid var(--ink)}
+.steps h3,.adviser h3{font-size:20px;line-height:1.3;letter-spacing:-.01em;font-weight:500}
+.steps p:not(:global(.eyebrow)),.adviser p:not(:global(.eyebrow)){font-size:16px;line-height:1.5;margin-top:4px}
+.adviser{position:relative;padding:20px 24px;border:1px dashed var(--line-strong);margin-top:262px}
+.adviser::before{content:"";position:absolute;right:100%;top:40px;width:48px;border-top:1px dashed var(--ink)}
+@media(max-width:900px){
+  .body{grid-template-columns:1fr;gap:24px}.stepsCol{padding-left:40px}
+  .adviser{margin:0 0 0 40px}
+  .adviser::before{display:none}
+}

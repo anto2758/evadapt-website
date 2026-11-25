@@ -10,7 +10,6 @@ import styles from './header.module.css';
 
 const links = [
   { href: '/approach/', label: 'Approach' },
-  { href: '/research/', label: 'Research' },
   { href: '/progress/', label: 'Progress' },
   { href: '/eu-first/', label: 'EU first' },
   { href: '/build-with-us/', label: 'Talk to us', primary: true },

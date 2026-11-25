@@ -5,7 +5,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   for (const theme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: 'reduce' });
-    for (const route of ['/', '/approach/', '/research/', '/progress/', '/eu-first/', '/build-with-us/', '/progress/why-simulation/', '/privacy/', '/not-a-page/']) {
+    for (const route of ['/', '/approach/', '/progress/', '/eu-first/', '/build-with-us/', '/progress/why-simulation/', '/privacy/', '/not-a-page/']) {
       await page.goto(base + route);
       assert.equal(await page.locator('body').evaluate(e => /\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3/u.test(e.textContent)), false, `No emoji: ${route}`);
       await expect(page.locator('[data-story-overview]')).toHaveCount(0);

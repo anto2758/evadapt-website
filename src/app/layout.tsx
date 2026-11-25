@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <PageMotion>{children}</PageMotion>
     <footer className="siteFooter"><div className="container footerInner">
       <a className="footerBrand" href="/" aria-label="Evadapt home"><BrandLogo id="footer-logo" /></a>
-      <span className="eyebrow">European-made / Industrial intelligence</span>
+      <span className="footerNote">Evadapt is being founded by João Pedro Gonçalves and Anton Lienhøft Larsen, Copenhagen.</span>
       <div className="footerLinks"><a href="/eu-first/">EU first</a><a href="/privacy/">Privacy</a></div>
     </div></footer>
   </WebsiteThemeProvider></body></html>;

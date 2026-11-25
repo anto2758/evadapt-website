@@ -6,6 +6,8 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\.evadapt\.eu$ [NC]
   RewriteRule ^ https://evadapt.eu%{REQUEST_URI} [R=301,L]
+  # The Research page was merged into Approach.
+  RewriteRule ^research/?$ /approach/ [R=301,L]
 </IfModule>
 
 # Compress text files.

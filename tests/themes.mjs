@@ -71,7 +71,7 @@ try {
   const blockedPage = await blocked.newPage();
   const blockedErrors = [];
   blockedPage.on('pageerror', error => blockedErrors.push(error.message));
-  await blockedPage.goto(base + '/research/');
+  await blockedPage.goto(base + '/progress/');
   await expect(blockedPage.locator('html')).toHaveAttribute('data-theme', 'dark');
   await blockedPage.getByRole('radio', { name: 'Light', exact: true }).click();
   await expect(blockedPage.locator('html')).toHaveAttribute('data-theme', 'light');

@@ -34,7 +34,7 @@ export default function ProgressPage() {
         <div className="container closingInner">
           <div className="accentTick closingLead">
             <h2 id="progress-invitation" className="sectionTitle">Help shape what comes next.</h2>
-            <a className="button buttonOrange" href="/build-with-us/">Start a conversation <Arrow /></a>
+            <a className="button buttonOrange" href="/build-with-us/">Talk to us <Arrow /></a>
           </div>
           <div className="closingCopy"><p>Bring a recurring batch problem, a manufacturing perspective or an introduction to a fermentation team.</p></div>
         </div>

@@ -4,7 +4,7 @@ import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4173';
-const routes = ['/', '/approach/', '/research/', '/progress/', '/progress/why-simulation/', '/build-with-us/', '/privacy/', '/eu-first/'];
+const routes = ['/', '/approach/', '/progress/', '/progress/why-simulation/', '/build-with-us/', '/privacy/', '/eu-first/'];
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
 const results = [];
 await mkdir('test-results', { recursive: true });
@@ -59,8 +59,8 @@ try {
       await expect(page.getByRole('navigation').getByRole('link', { name: 'Talk to us' })).not.toBeFocused();
       await page.setViewportSize({ width: 390, height: 1000 });
       await menu.click();
-      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Research', exact: true }).click();
-      await expect(page).toHaveURL(base + '/research/');
+      await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Progress', exact: true }).click();
+      await expect(page).toHaveURL(base + '/progress/');
       results.push({ check: 'Mobile menu open, Escape/focus, navigate', status: 'pass' });
     }
     await context.close();

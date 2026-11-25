@@ -1,18 +1,23 @@
-.hero{padding-top:56px;padding-bottom:56px}
+.hero{padding-top:28px;padding-bottom:28px}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .europe{font-size:var(--text-lead);font-weight:500;line-height:30px}
 .live{display:inline-flex;align-items:flex-start;gap:10px;text-wrap:balance}
 .live::before{content:"";width:8px;height:8px;flex-shrink:0;margin-top:6px;background:var(--signal)}
-.headline{font-size:clamp(48px,5.56vw,80px);font-weight:500;letter-spacing:-.035em;line-height:.98;margin:32px 0;text-wrap:balance;max-width:1180px}
+.headline{font-size:clamp(48px,5.56vw,80px);font-weight:500;letter-spacing:-.035em;line-height:.98;margin:20px 0 24px;text-wrap:balance;max-width:1180px}
 .introduction{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}
 .introCopy{grid-column:2;grid-row:1}
-.heroAside{grid-column:1;grid-row:1;padding-top:4px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.heroAside{grid-column:1;grid-row:1;padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
 .earlyLink{gap:24px;justify-content:space-between}
 .introCopy{display:grid;gap:20px}
 .intro{font-size:var(--text-lead);line-height:29px}
 
-.valueSection{display:flex;flex-direction:column;gap:48px;padding-block:clamp(96px,10vw,144px) clamp(80px,9vw,128px)}
-.valueTitle{white-space:pre-line}
+.problem{padding-bottom:28px}
+.problemGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;padding-top:20px}
+.problemTitle{font-size:var(--text-subhead);line-height:1.15;letter-spacing:-.015em;margin-top:12px;white-space:pre-line}
+.problemCopy{display:grid;gap:16px}
+.figures{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.figures li{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px;font-size:var(--text-caption)}
+.figures li>p:first-child{font-size:16px;line-height:1.4}
 
 .progress{background:var(--surface)}
 .progress :global(.section){padding-block:clamp(72px,8vw,112px)}
@@ -26,6 +31,6 @@
   .headline{font-size:clamp(32px,9.74vw,38px);line-height:1.05;letter-spacing:-.05em;margin:28px 0}
   .introduction{display:flex;flex-direction:column;gap:28px}.introCopy{gap:20px}.intro{font-size:var(--text-body);line-height:27px}
   .heroAside{width:100%}
-  .valueSection{gap:32px;padding-block:72px 64px}
+  .problemGrid{display:flex;flex-direction:column;gap:16px}.figures{grid-template-columns:1fr}
 }
 .team{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:24px 32px}.team li{display:flex;align-items:center;gap:16px}.team img{width:88px;height:88px;object-fit:cover;border-radius:2px}

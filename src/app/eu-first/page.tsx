@@ -7,13 +7,17 @@ import styles from './eu-first.module.css';
 
 export const metadata: Metadata = {
   title: 'EU first',
-  description: 'Evadapt’s European-first mission: advancing tech sovereignty through research, practical technology choices and customer control.',
+  description: 'Evadapt’s commitments: your data stays on your site or on EU servers, read-only access, European infrastructure.',
 };
 const copy = publicCopy.euFirst;
 
 export default function EuFirstPage() {
   return <>
     <PageIntro eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+    <section className="container" aria-labelledby="eu-commitments">
+      <h2 id="eu-commitments" className="eyebrow">{copy.commitmentsTitle}</h2>
+      <ul className="accentRule ledger ledger3">{copy.commitments.map(item => <li key={item.title}><h3 className="ledgerTitle">{item.title}</h3><p>{item.text}</p></li>)}</ul>
+    </section>
     <section className={styles.principles} aria-label="Our principles">
       <div className="container">
         <ol className="accentRule ledgerRows">
@@ -30,7 +34,7 @@ export default function EuFirstPage() {
           <h2 id="eu-invitation" className="sectionTitle">{copy.closingTitle}</h2>
           <div className={styles.links}>
             <a className="button buttonOrange" href="/build-with-us/">{copy.primaryCta} <Arrow /></a>
-            <a className="textLink" href="/research/">{copy.secondaryCta} <Arrow /></a>
+            <a className="textLink" href="/approach/">{copy.secondaryCta} <Arrow /></a>
           </div>
         </div>
         <div className="closingCopy"><p>{copy.closingText}</p></div>

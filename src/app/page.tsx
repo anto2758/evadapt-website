@@ -32,15 +32,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      <BioreactorStory />
-
-      <section className={`container section ${styles.valueSection}`} aria-labelledby="research-title">
-        <h2 id="research-title" className={`statement ${styles.valueTitle}`}>{copy.valueTitle}</h2>
-        <div className="accentRule ledger">
-          <div><p className="eyebrow">01 · {copy.valueLabel}</p><p>{copy.value}</p></div>
-          <div><p className="eyebrow">02 · {copy.visionLabel}</p><p>{copy.vision}</p><a className="textLink" href="/research/">{copy.researchLink} <Arrow /></a></div>
+      <section className={`container ${styles.problem}`} aria-labelledby="problem-title">
+        <div className={`accentRule ${styles.problemGrid}`}>
+          <div><p className="eyebrow">{copy.problemLabel}</p><h2 id="problem-title" className={styles.problemTitle}>{copy.valueTitle}</h2></div>
+          <div className={styles.problemCopy}>
+            <p>{copy.problemText}</p>
+            <ul className={styles.figures}>{copy.problemFigures.map(item => <li key={item.source}><p>{item.figure}</p><p className="eyebrow muted">{item.source}</p></li>)}</ul>
+          </div>
         </div>
       </section>
+
+      <BioreactorStory />
 
       <section className={styles.progress} aria-labelledby="progress-title">
         <div className="container section">

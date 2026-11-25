@@ -1,28 +1,28 @@
 {
   "approach": {
-    "lead": "Raw materials vary. Equipment drifts. An unexpected disturbance can change how a batch behaves. Evadapt’s ambition is to understand those changes, respond to unfamiliar faults and carry useful experience into the next batch.",
+    "lead": "A batch changes when raw materials vary, equipment drifts or a disturbance hits. Evadapt finds the likely cause of an unfamiliar fault and recommends a recovery while the batch runs. Learning across batches comes next.",
     "story": [
       {
         "title": "Understand the process",
-        "text": "A sensor reading matters in the context of the process around it. In this conceptual example, dissolved oxygen begins to fall and the cause is unfamiliar. We want Evadapt to recognise that its current understanding is no longer enough, so a manufacturing team can see the change in the context of the batch."
+        "text": "A sensor reading matters in the context of the process. Here, dissolved oxygen starts to fall and the cause is unfamiliar. Evadapt flags that its model no longer explains the batch, so the team sees the change in context."
       },
       {
         "title": "Respond within limits",
-        "text": "Recognising a change is only part of the challenge. Here, Evadapt names a likely cause and ranks recovery actions: more air, less feed. The operator decides. We’re exploring how Evadapt could recommend a useful response to an unfamiliar fault while respecting the process’s operating limits."
+        "text": "Evadapt names a likely cause and ranks recovery actions: more air, less feed. Each action is checked against the process’s operating limits. The operator decides."
       },
       {
         "title": "Learn across batches",
-        "text": "An incident should leave something useful behind. Experience from the first batch informs a later one, with the ambition of recognising a related change earlier and responding more appropriately. The research question is how to carry that experience forward while remaining sensitive to the current batch, which may need a different response."
+        "text": "Planned for the next phase: an incident leaves a record that helps on a later batch, so a similar change is recognised earlier. Each batch still gets a response that fits its own conditions."
       }
     ],
-    "qualification": "The illustration shows how we want Evadapt to respond. We tested the prototype in a simulated bioreactor.",
-    "context": "We install Evadapt in the factory, connecting it to the plant’s equipment and data on site. The factory pays per tank, priced against the batches it aims to save. Each deployment is designed to make the next one faster: shared modules and know-how, never customer data.",
+    "qualification": "The illustration shows the intended response. We tested the prototype in a simulated bioreactor.",
+    "context": "We install Evadapt in the factory, connected to the plant’s equipment and data on site. The factory pays per tank, priced against what failed batches cost it. Each deployment makes the next one faster: shared methods, never customer data.",
     "links": [
-      "Explore the research",
+      "See development progress",
       "Discuss collaboration"
     ],
     "principlesTitle": "Principles behind every response.",
-    "principlesLead": "Four design principles for the system we are building.",
+    "principlesLead": "Four rules behind every recommendation.",
     "principles": [
       {
         "title": "Sees",
@@ -30,7 +30,7 @@
       },
       {
         "title": "Thinks",
-        "text": "Rehearses recovery plans in a physics model with a machine-learning correction. An AI adviser steps in when a fault appears and watches the batch throughout the run."
+        "text": "Rehearses recovery plans in a physics model corrected by machine learning. An AI adviser adds ideas when a fault appears."
       },
       {
         "title": "Checks",
@@ -42,9 +42,9 @@
       }
     ],
     "whyTitle": "Why it is built this way.",
-    "why": "An AI model can sound confident and still be wrong. So the AI adviser’s suggestions are checked against a model of the process and its operating limits before anything is recommended, and the operator decides. Experience from earlier batches adds context, but each response must fit the current batch.",
+    "why": "An AI model can sound confident and still be wrong. So every suggestion from the AI adviser is checked against a model of the process and its limits, and the operator decides. AI and machine learning improve faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model joins only once it passes the same test.",
     "pathTitle": "Where Evadapt goes.",
-    "pathLead": "Fermentation in Europe today. Pharma and biologic medicines next. Then every process plant, and finally the whole factory as one interconnected system.",
+    "pathLead": "Fermentation in Europe first, then pharma and biologics, then any process plant.",
     "path": [
       {
         "status": "First market",
@@ -59,57 +59,45 @@
       {
         "status": "Then",
         "title": "Every process plant",
-        "text": "Built to learn whatever process a factory runs."
+        "text": "Any plant that runs a process."
       },
       {
         "status": "Vision",
         "title": "The whole factory",
-        "text": "One interconnected system that connects the whole plant."
+        "text": "The whole factory as one connected system."
       }
     ],
     "chartTitle": "Every fault costs yield. The worst cost the whole batch.",
-    "chartCaption": "Schematic, not measured data. After a fault, today’s batch either finishes with lost yield or is lost entirely. The intended response brings it back on track while it is still running."
-  },
-  "research": {
-    "lead": "We’re investigating how industrial intelligence could respond to unfamiliar faults, adapt as conditions change and learn across batches. Computer science, machine learning and process control provide the foundations for this work.",
-    "introduction": "Physical process models give a way to describe how a process behaves. Machine learning offers ways to learn from observations and experience. AI reasoning can help interpret a situation in context. We’re combining them in one purpose-built industrial system, with an AI adviser as one part. The ambition extends beyond a standalone AI model; it depends on understanding and acting within a physical process. AI and machine learning are improving faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model replaces an old one, or joins it, only once it fits and passes the same test.",
-    "questions": [
-      {
-        "title": "Responding to unfamiliar faults",
-        "text": "A useful system needs to handle situations that were not anticipated during development. We’re asking how it could recognise that its current understanding is incomplete and still make a useful contribution to recovery."
-      },
-      {
-        "title": "Adapting to changing conditions",
-        "text": "A process can change between batches as well as within one. We’re investigating how intelligence could remain useful as those conditions evolve, reducing the need to rebuild a solution for each variation. The challenge includes knowing when past experience is relevant and when it needs to be reconsidered."
-      },
-      {
-        "title": "Learning usefully across batches",
-        "text": "Recording an incident is different from learning something that improves a later response. We’re exploring what useful learning would mean for a manufacturing process: experience that can inform future decisions while remaining sensitive to the circumstances of the current batch."
-      }
-    ],
-    "environmentTitle": "Inside the simulated bioreactor.",
-    "environment": "We tested the prototype in a simulated bioreactor under normal conditions and during faults. An industrial trial would bring in the equipment, constraints and operators of a real process.",
-    "collaborationTitle": "Research grows through dialogue.",
-    "collaboration": "We welcome researchers and manufacturing specialists who can sharpen the questions, challenge assumptions and help connect this work with a useful industrial problem.",
-    "collaborationLink": "Explore collaboration"
+    "chartCaption": "Schematic, not measured data. After a fault, a batch either finishes with lost yield or is lost. The intended response recovers it while it runs.",
+    "decidesTitle": "How Evadapt decides.",
+    "decidesLead": "One careful decision every 30 minutes: rehearse the options in a model of the tank, check the best one is safe, recommend one move, then look again."
   },
   "progress": {
-    "lead": "We built Evadapt’s first prototype and completed an end-to-end study in a simulated bioreactor. The prototype made control decisions during each batch, and we recorded how the process responded. In simulation it acted on the batch directly; in a plant, it advises first and the operator decides.",
+    "lead": "In November 2026 we built Evadapt’s first prototype and tested it end to end in a simulated bioreactor. In the simulation it acted on the batch directly; in a plant it advises and the operator decides.",
     "stages": [
       {
         "title": "Simulation prototype",
-        "status": "Completed · November 2026",
+        "status": "Completed",
+        "date": "November 2026",
         "text": "We built the first prototype and tested it end to end in a simulated bioreactor."
       },
       {
         "title": "Lab validation",
         "status": "Current phase",
-        "text": "We’re preparing to test fault recovery in real fermentation tanks in a lab."
+        "date": "Q1 2027",
+        "text": "Fault recovery tested in real lab fermenters, with faults we cause on purpose."
       },
       {
-        "title": "Pilots",
-        "status": "Next step",
-        "text": "Paid pilots in Danish food and industrial fermentation plants, advising on live batches."
+        "title": "Pilot tanks",
+        "status": "Next",
+        "date": "Q2 2027",
+        "text": "Two runs on 20–30 L pilot tanks."
+      },
+      {
+        "title": "First plant pilot",
+        "status": "Then",
+        "date": "Q3 2027",
+        "text": "A paid pilot in a Danish food or industrial fermentation plant, advising on live batches."
       }
     ],
     "updatesTitle": "From the development work.",
@@ -124,73 +112,95 @@
     "paragraphs": [
       "In November 2026 we completed an end-to-end test of Evadapt’s first prototype. It controlled batches in a simulated bioreactor where oxygen availability and nutrient supply change over time. We recorded what the prototype observed, which actions it took and how each batch ended.",
       "A simulator lets us ask what would have happened to the same batch under a different decision, which is hard to do on a factory floor.",
-      "Next, we take Evadapt from simulation to real fermentation tanks: lab tests first, then pilots in Danish food and industrial fermentation plants, where it advises on live batches."
+      "Next: lab tests in real fermentation tanks, then pilot tanks, then a paid pilot in a Danish food or industrial fermentation plant, advising on live batches."
     ],
     "collaborationTitle": "Help shape what comes next.",
-    "collaboration": "Bring a manufacturing challenge or a research perspective. We welcome conversations that help take Evadapt from simulation to real fermentation tanks.",
-    "collaborationLink": "Build with us"
+    "collaboration": "Bring a manufacturing problem or a research question.",
+    "collaborationLink": "Talk to us"
   },
   "euFirst": {
     "eyebrow": "EU first / Our commitment",
     "title": "Help advance European tech sovereignty.",
-    "lead": "Evadapt’s mission is to build industrial intelligence that recovers batches while they run, and to help advance European tech sovereignty. We want Europe to develop more of the knowledge, technology and infrastructure behind industrial AI and machine learning, with customers retaining control.",
+    "lead": "Evadapt is built in Europe, on European infrastructure where it fits, and customers keep control of their data.",
     "sections": [
       {
-        "title": "Turn European research into industrial capability.",
+        "title": "Build industrial AI in Europe.",
         "paragraphs": [
-          "Europe has people and ideas capable of shaping the future of industrial AI and machine learning. Our ambition is to help turn that knowledge into useful technology for manufacturing: intelligence that understands processes, adapts to change and learns from experience.",
-          "We want the expertise, skills and value created along that path to strengthen Europe’s technology ecosystem. That means building capability here, connecting research with industrial needs and seeking collaboration with European researchers, manufacturers and people building AI infrastructure."
+          "Europe has the researchers and the fermentation plants. We build Evadapt here, with European researchers, manufacturers and infrastructure providers."
         ]
       },
       {
-        "title": "Choose European technology where practical.",
+        "title": "Choose European technology where it fits.",
         "paragraphs": [
-          "EU first is a practical preference that guides how we build. We aim to prioritise European research, technology providers and infrastructure where they fit the work and the needs of future customers.",
-          "It also means taking part in open research and open-source communities. European sovereignty grows through the ability to understand, develop and make informed choices about technology. Our long-term ambition is to contribute to an ecosystem with more of that capability in European hands."
-        ]
-      },
-      {
-        "title": "Keep customers in control.",
-        "paragraphs": [
-          "Manufacturing knowledge is valuable. Process data can reflect years of experience, careful decisions and hard-won improvements. Respect for that knowledge and the organisations responsible for it is a guiding principle for Evadapt.",
-          "We want customer control to shape the product as it develops. Our commitment: all data and models stay on your site or on EU servers, and are never shared with other customers. We reuse methods, never customer data."
+          "We prefer European research, technology providers and infrastructure when they fit the work and our customers’ needs. We take part in open research and open-source communities."
         ]
       }
     ],
     "closingTitle": "Build Europe’s industrial intelligence with us.",
-    "closingText": "This is a long-term mission, built through practical choices and shared work. We welcome manufacturing partners, researchers and infrastructure collaborators who want to help advance it.",
+    "closingText": "We welcome manufacturing partners, researchers and infrastructure providers.",
     "primaryCta": "Talk to us",
-    "secondaryCta": "Explore the research"
+    "secondaryCta": "How Evadapt works",
+    "commitmentsTitle": "Our commitments",
+    "commitments": [
+      {
+        "title": "Your data stays yours",
+        "text": "Data and models stay on your site or on EU servers. Never shared with other customers. We reuse methods, never customer data."
+      },
+      {
+        "title": "Read-only, operator decides",
+        "text": "Evadapt reads plant data read-only and advises. Your team decides what changes in the tank."
+      },
+      {
+        "title": "European infrastructure",
+        "text": "This website and our email run on Scaleway, in Paris."
+      }
+    ]
   },
   "home": {
     "earlyCta": "Talk to us",
     "valueTitle": "The alarm says something is wrong.\nNothing says what to do.",
-    "vision": "When a fault appears, Evadapt diagnoses the batch and recommends a recovery while it is still running. It advises first, then earns autonomy step by step: advise, act with approval, recover on its own. The operator stays in control.",
-    "value": "The alarm shows which reading is off, not why or what to do. A fault at 02:00 waits for an engineer at 08:00 while the batch keeps running and losing yield. At one industrial enzyme plant, 23 of 246 batches were contaminated (Nguyen et al., 2025); a lost 2,000 L biologics batch can cost about $1M (Cytiva, 2017).",
-    "researchLink": "Explore the research",
     "progressTitle": "From prototype to evidence.",
-    "progressLead": "Our first prototype has completed testing in a simulated bioreactor. We now have a record of what it did when a batch ran normally and when a fault occurred.",
+    "progressLead": "The first prototype is tested in a simulated bioreactor, in normal batches and during faults. Real tanks are next.",
     "progressRows": [
       {
         "title": "Simulation prototype",
-        "status": "Completed · November 2026",
+        "status": "Completed",
+        "date": "November 2026",
         "text": "We built the first prototype and tested it end to end in a simulated bioreactor."
       },
       {
         "title": "Lab validation",
         "status": "Current phase",
-        "text": "We’re preparing to test fault recovery in real fermentation tanks in a lab."
+        "date": "Q1 2027",
+        "text": "Fault recovery tested in real lab fermenters, with faults we cause on purpose."
       },
       {
-        "title": "Pilots",
-        "status": "Next step",
-        "text": "Paid pilots in Danish food and industrial fermentation plants, advising on live batches."
+        "title": "Pilot tanks",
+        "status": "Next",
+        "date": "Q2 2027",
+        "text": "Two runs on 20–30 L pilot tanks."
+      },
+      {
+        "title": "First plant pilot",
+        "status": "Then",
+        "date": "Q3 2027",
+        "text": "A paid pilot in a Danish food or industrial fermentation plant, advising on live batches."
       }
     ],
     "progressLink": "Explore development progress",
     "closingText": "At Novo Nordisk, João supported fermentation on the shop floor across four facilities and saw the same frustration in all of them. Evadapt is the answer he wanted then.",
-    "visionLabel": "The aim",
-    "valueLabel": "The problem"
+    "problemLabel": "The problem",
+    "problemText": "A fault at 02:00 waits for an engineer at 08:00 while the batch keeps losing yield.",
+    "problemFigures": [
+      {
+        "figure": "23 of 246 batches contaminated at one industrial enzyme plant",
+        "source": "Nguyen et al., 2025"
+      },
+      {
+        "figure": "About $1M lost with one 2,000 L biologics batch",
+        "source": "Cytiva, 2017"
+      }
+    ]
   },
   "collaboration": {
     "linkedinUrl": "https://www.linkedin.com/in/jpgoncalves24/",
@@ -199,7 +209,7 @@
         "id": "manufacturers",
         "label": "Manufacturing teams",
         "title": "What keeps going wrong in a batch?",
-        "text": "Tell João what the operator sees first and how the team decides whether to intervene.",
+        "text": "Tell us what the operator sees first and how the team decides whether to act.",
         "cta": "Discuss a recurring batch problem",
         "subject": "Evadapt — recurring batch problem"
       }
@@ -210,8 +220,8 @@
     "investor": {
       "label": "Investors and incubators",
       "title": "Where the prototype goes next.",
-      "text": "We’re taking Evadapt from simulation to real fermentation tanks: lab tests first, then paid pilots in Danish food and industrial fermentation plants. An introduction to a fermentation team facing a recurring batch problem would be especially useful.",
-      "cta": "Talk to João about Evadapt",
+      "text": "Next we take Evadapt from simulation to real fermentation tanks: lab tests, pilot tanks, then paid pilots in Danish food and industrial fermentation plants. Introductions to fermentation teams with a recurring batch problem help most.",
+      "cta": "Email us about Evadapt",
       "subject": "Evadapt — investor or incubator conversation"
     },
     "pilot": {

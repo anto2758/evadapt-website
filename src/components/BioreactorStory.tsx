@@ -6,7 +6,7 @@ import publicCopy from '@/content/public-pages.json';
 const scenes = [
   { stage: 'Detect', step: 'Batch 1 / Detect', title: 'Oxygen starts to fall.', description: 'Dissolved oxygen drops during the batch. The current model no longer explains what the sensors observe.', short: 'Unexpected change', summary: 'An unfamiliar fault changes the conditions.', offset: 0, plot: 'Oxygen falls' },
   { stage: 'Adapt', step: 'Batch 1 / Adapt', title: 'A likely cause and ranked actions.', description: 'Evadapt names the likely cause and ranks recovery actions, here more air and less feed. The operator decides.', short: 'Recommended response', summary: 'The system recommends a response to the change.', offset: 450, plot: 'Recovery target' },
-  { stage: 'Learn', step: 'Batch 2 / Apply learning', title: 'Could this experience help on the next batch?', description: 'An earlier batch could help an operator decide how to respond when similar conditions return.', short: 'Learning across batches', summary: 'Experience informs the next batch.', offset: 850, plot: 'Later batch' },
+  { stage: 'Learn', step: 'Batch 2 / Planned', title: 'Learning from the earlier batch.', description: 'Planned next: a record from an earlier batch helps the operator respond when similar conditions return.', short: 'Learning across batches', summary: 'Experience informs the next batch.', offset: 850, plot: 'Later batch' },
 ];
 
 export function BioreactorStory({ compact = false }: { compact?: boolean }) {

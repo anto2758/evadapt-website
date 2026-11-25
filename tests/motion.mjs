@@ -78,7 +78,7 @@ try {
     await expect(story).toHaveAttribute('data-enhanced', 'false');
     assert.ok(await story.locator('[data-draw]').evaluateAll(paths => paths.every(path => !path.style.strokeDasharray && !path.style.strokeDashoffset)), 'Preference changes restore original strokes');
     for (const stage of stages) await expect(page.locator(`#story-home-${stage.toLowerCase()}`)).toBeVisible();
-    await expect(page.locator('#research-title')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#problem-title')).toHaveCSS('opacity', '1');
     assert.equal(await page.locator('.motionLine').count(), 0, 'Reduced motion restores original heading markup');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(story).toHaveAttribute('data-enhanced', 'true');
@@ -97,7 +97,7 @@ try {
   await expect(page.locator('[data-motion-story]')).toHaveAttribute('data-active-stage', '1');
   await page.close();
   const shared = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
-  await shared.goto(base + '/research/');
+  await shared.goto(base + '/progress/');
   assert.equal(await shared.locator('.motionLine').count(), 0, 'Headings do not move on scroll');
   await shared.getByRole('button', { name: 'Menu', exact: true }).evaluate(button => button.click());
   await shared.waitForTimeout(80);
@@ -117,7 +117,7 @@ try {
   await shared.close();
   const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await staticPage.goto(base + '/#story-home-learn');
-  for (const id of ['home-title', 'research-title', 'progress-title', 'home-founder', 'build-title']) await expect(staticPage.locator(`#${id}`)).toBeVisible();
+  for (const id of ['home-title', 'problem-title', 'progress-title', 'home-founder', 'build-title']) await expect(staticPage.locator(`#${id}`)).toBeVisible();
   for (const stage of stages) await expect(staticPage.locator(`#story-home-${stage.toLowerCase()}`)).toBeVisible();
   console.log('Motion checks passed: sticky mobile/tablet/desktop scene, scroll-linked trace advance/hold/reverse, readable captions, stage links/history/focus, direct entry, resize, runtime reduced motion, canonical geometry, no-JS content, stable entrance, moving experience record, static headings, staggered menu, still phase track and closing band.');
 } finally { await browser.close(); }

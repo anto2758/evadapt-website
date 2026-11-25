@@ -3,6 +3,7 @@ import { Arrow } from '@/components/Arrow';
 import { BioreactorStory } from '@/components/BioreactorStory';
 import { BatchOutcomes } from '@/components/BatchOutcomes';
 import { PageIntro } from '@/components/PageIntro';
+import { DecisionLoop } from '@/components/DecisionLoop';
 import { PhaseTrack } from '@/components/PhaseTrack';
 import publicCopy from '@/content/public-pages.json';
 import styles from './approach.module.css';
@@ -30,6 +31,13 @@ export default function ApproachPage() {
           </li>)}
         </ol>
       </section>
+      <section className={`container stack ${styles.decides}`} aria-labelledby="approach-decides">
+        <div className={styles.split}>
+          <h2 id="approach-decides" className="heading2">{copy.decidesTitle}</h2>
+          <p>{copy.decidesLead}</p>
+        </div>
+        <DecisionLoop />
+      </section>
       <section className="container" aria-labelledby="approach-why">
         <div className={styles.split}>
           <h2 id="approach-why" className="heading2 accentTick">{copy.whyTitle}</h2>
@@ -50,7 +58,7 @@ export default function ApproachPage() {
       <section className={`container ${styles.context}`} aria-label="How Evadapt is deployed">
         <div className={`accentRule ${styles.contextGrid}`}>
           <div className={styles.links}>
-            <a className="textLink" href="/research/">{copy.links[0]} <Arrow /></a>
+            <a className="textLink" href="/progress/">{copy.links[0]} <Arrow /></a>
             <a className="textLink" href="/build-with-us/">{copy.links[1]} <Arrow /></a>
           </div>
           <p>{copy.context}</p>
