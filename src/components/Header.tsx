@@ -13,7 +13,7 @@ const links = [
   { href: '/research/', label: 'Research' },
   { href: '/progress/', label: 'Progress' },
   { href: '/eu-first/', label: 'EU first' },
-  { href: '/build-with-us/', label: 'Build with us', primary: true },
+  { href: '/build-with-us/', label: 'Talk to us', primary: true },
 ];
 
 export default function Header() {

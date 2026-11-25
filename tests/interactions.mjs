@@ -65,8 +65,8 @@ try {
       await menu.focus();
       await page.keyboard.press('Tab');
       await expect(home).toBeFocused();
-      await navigation.getByRole('link', { name: 'Build with us' }).focus();
-      await expect(navigation.getByRole('link', { name: 'Build with us' })).toBeInViewport();
+      await navigation.getByRole('link', { name: 'Talk to us' }).focus();
+      await expect(navigation.getByRole('link', { name: 'Talk to us' })).toBeInViewport();
       await page.keyboard.press('Escape');
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(menu).toBeFocused();

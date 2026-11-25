@@ -53,9 +53,9 @@ try {
       await menu.click();
       await page.setViewportSize({ width: 1000, height: 1000 });
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
-      await page.getByRole('navigation').getByRole('link', { name: 'Build with us' }).focus();
+      await page.getByRole('navigation').getByRole('link', { name: 'Talk to us' }).focus();
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('navigation').getByRole('link', { name: 'Build with us' })).not.toBeFocused();
+      await expect(page.getByRole('navigation').getByRole('link', { name: 'Talk to us' })).not.toBeFocused();
       await page.setViewportSize({ width: 390, height: 1000 });
       await menu.click();
       await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Research', exact: true }).click();
@@ -69,7 +69,7 @@ try {
 
   const page = await browser.newPage();
   await page.goto(base + '/');
-  await expect(page.getByText('Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.', { exact: true })).toBeVisible();
+  await expect(page.getByText('When a fault appears, Evadapt names the likely cause and recommends a recovery tested against a process model. The operator decides.', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Three bioreactors: oxygen falls, a recommended response, and learning carried into a later batch. Equal liquid levels.', exact: true })).toHaveCount(1);
   await expect(page.getByText('When conditions change.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'From prototype to evidence.', exact: true })).toBeVisible();

@@ -44,7 +44,7 @@ try {
       const record = await story.locator('[data-experience]').boundingBox();
       assert.ok(record.width >= 14 && record.height >= 20, 'The moving record remains legible on phones');
       await page.goto(base);
-      const intro = page.getByText('Physics, machine learning and AI working as one system to recover fermentation batches while they run. Europe first. Every factory next.', { exact: true });
+      const intro = page.getByText('When a fault appears, Evadapt names the likely cause and recommends a recovery tested against a process model. The operator decides.', { exact: true });
       assert.ok((await intro.boundingBox()).y > (await page.locator('[data-opening-action]').boundingBox()).y, 'Founder action precedes the introduction on phones');
       assert.ok(await intro.evaluate(e => Boolean(e.compareDocumentPosition(document.querySelector('[data-opening-action]')) & Node.DOCUMENT_POSITION_PRECEDING)), 'Reading order matches the mobile layout');
     }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://evadapt.eu'),
   title: { default: 'Evadapt — Physics, machine learning and AI for fermentation', template: '%s — Evadapt' },
   description: 'Evadapt diagnoses fermentation faults while the batch runs and recommends the recovery, using physics, machine learning and AI. European-made.',
-  openGraph: { siteName: 'Evadapt', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Evadapt: the intelligence that fixes the factory while it runs and learns from every batch.' }] },
+  openGraph: { siteName: 'Evadapt', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Evadapt: recover fermentation batches while they are still running.' }] },
   robots: { index: true, follow: true },
   icons: { icon: '/favicon.svg' },
 };

@@ -17,7 +17,7 @@ try {
     await expect(page.getByRole('button', { name: 'Close', exact: true })).toBeInViewport();
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     assert.ok(await page.locator('main').evaluate(element => element.inert), 'Underlying content is inert while the menu is open');
-    const last = navigation.getByRole('link', { name: 'Build with us', exact: true });
+    const last = navigation.getByRole('link', { name: 'Talk to us', exact: true });
     await last.focus();
     await expect(last).toBeInViewport();
     await page.keyboard.press('Escape');

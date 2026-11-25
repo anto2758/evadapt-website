@@ -159,11 +159,11 @@
     ],
     "closingTitle": "Build Europe’s industrial intelligence with us.",
     "closingText": "This is a long-term mission, built through practical choices and shared work. We welcome manufacturing partners, researchers and infrastructure collaborators who want to help advance it.",
-    "primaryCta": "Build with us",
+    "primaryCta": "Talk to us",
     "secondaryCta": "Explore the research"
   },
   "home": {
-    "earlyCta": "Talk to us about a pilot",
+    "earlyCta": "Talk to us",
     "valueTitle": "The alarm says something is wrong.\nNothing says what to do.",
     "vision": "When a fault appears, Evadapt diagnoses the batch and recommends a recovery while it is still running. It advises first, then earns autonomy step by step: advise, act with approval, recover on its own. The operator stays in control.",
     "value": "The alarm shows which reading is off, not why or what to do. A fault at 02:00 waits for an engineer at 08:00 while the batch keeps running and losing yield. At one industrial enzyme plant, 23 of 246 batches were contaminated (Nguyen et al., 2025); a lost 2,000 L biologics batch can cost about $1M (Cytiva, 2017).",
