@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 import fcntl
+import io
 from ftplib import FTP_TLS, error_perm, error_temp
 import json
 from pathlib import Path, PurePosixPath
@@ -106,14 +107,39 @@ def upload_file(path, relative, password):
             print(f'Transfer interrupted: {relative}; reconnecting ({attempt}/3).', flush=True)
 
 
+def deploy_htaccess(password):
+    """Upload the hosting configuration alone; restore the old one if the site stops loading."""
+    new = (REPO / 'out' / '.htaccess').read_bytes()
+    with connect(password) as ftp:
+        chunks = []
+        ftp.retrbinary('RETR .htaccess', chunks.append)
+        previous = b''.join(chunks)
+        backup = REPO / '.deploy' / 'backups' / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') / '.htaccess'
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_bytes(previous)
+        ftp.storbinary('STOR .htaccess.evadapt-upload', io.BytesIO(new))
+        ftp.rename('.htaccess.evadapt-upload', '.htaccess')
+        try:
+            if live_bytes('index.html') != (REPO / 'out' / 'index.html').read_bytes():
+                raise RuntimeError('Home page differs after the configuration change')
+        except (OSError, RuntimeError):
+            ftp.storbinary('STOR .htaccess', io.BytesIO(previous))
+            raise RuntimeError('Site check failed; the previous .htaccess was restored (backup: ' + str(backup) + ')')
+    print('Hosting configuration live; home page verified. Backup: ' + str(backup))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--setup', action='store_true', help='Save the existing hosting password in Keychain')
     mode.add_argument('--verify', action='store_true', help='Verify the live export without credentials or uploads')
+    mode.add_argument('--htaccess', action='store_true', help='Upload only the hosting configuration, with a rollback check')
     args = parser.parse_args()
     if args.setup:
         save_password()
+        return
+    if args.htaccess:
+        deploy_htaccess(saved_password())
         return
     root = REPO / 'out'
     files = site_files(root)

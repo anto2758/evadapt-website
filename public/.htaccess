@@ -1,2 +1,25 @@
 Options -Indexes
 ErrorDocument 404 /404.html
+
+# One address: www.evadapt.eu redirects to evadapt.eu.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.evadapt\.eu$ [NC]
+  RewriteRule ^ https://evadapt.eu%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Compress text files.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Hashed build files never change; pages are checked on every visit; other files keep for a day.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=86400"
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#(/|\.html|\.txt)$#">
+    Header set Cache-Control "no-cache"
+  </If>
+</IfModule>

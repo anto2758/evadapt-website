@@ -11,10 +11,13 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + '/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // On phones the theme control lives inside the menu.
   const theme = page.getByRole('radiogroup', { name: 'Colour theme' });
-  const pick = (target, name) => target.getByRole('radio', { name, exact: true }).click();
-  const expectChecked = name => expect(page.getByRole('radio', { name, exact: true })).toHaveAttribute('aria-checked', 'true');
-  await expect(theme).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  const pick = async (target, name) => { if (await menu.isVisible()) await menu.click(); await target.getByRole('radio', { name, exact: true }).click(); };
+  const expectChecked = name => expect(page.locator(`.themeSelector [role=radio][aria-label="${name}"]`)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.headerActions .themeSelector')).toHaveCount(0);
+  await expect(menu).toBeVisible();
   await expectChecked('System');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -33,7 +36,7 @@ try {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  await page.keyboard.press('Escape');
   await menu.click();
   await expect(theme).toBeVisible();
   await page.getByRole('radio', { name: 'Light', exact: true }).focus();

@@ -12,6 +12,7 @@
     "deploy:setup": "python3 -B scripts/deploy.py --setup",
     "deploy": "npm run typecheck && npm test && npm run build && python3 -B scripts/deploy.py",
     "deploy:verify": "python3 -B scripts/deploy.py --verify",
+    "deploy:htaccess": "npm run build && python3 -B scripts/deploy.py --htaccess",
     "test:motion": "node tests/motion.mjs && node tests/preview-completion.mjs && node tests/design-review.mjs && node tests/navigation-review.mjs"
   },
   "dependencies": {

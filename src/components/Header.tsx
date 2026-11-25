@@ -70,7 +70,7 @@ export default function Header() {
       if (!window.matchMedia('(max-width: 900px)').matches) return;
       if (event.key === 'Escape') { setOpen(false); toggle.current?.focus({ preventScroll: true }); }
       if (event.key !== 'Tab') return;
-      const items = [...(nav.current?.querySelectorAll<HTMLAnchorElement>('a') ?? []), ...(actions.current?.querySelectorAll<HTMLElement>('select, button') ?? [])].filter(Boolean) as HTMLElement[];
+      const items = [...(nav.current?.querySelectorAll<HTMLElement>('a, button') ?? []), ...(actions.current?.querySelectorAll<HTMLElement>('select, button') ?? [])].filter(Boolean) as HTMLElement[];
       const first = items[0], last = items.at(-1);
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -97,8 +97,9 @@ export default function Header() {
         return <a key={link.href} className={`${link.primary ? 'navCta' : ''}${active ? ' active' : ''}`} href={link.href} aria-current={active ? 'page' : undefined} onClick={() => setOpen(false)}>{link.label}</a>;
       })}
       <p className="mobileMission eyebrow">European-made.<br />Help advance European tech sovereignty.</p>
+      {mobile && <div className="mobileTheme"><span className="eyebrow">Theme</span><ThemeSelector /></div>}
     </nav>
-    <div className="headerActions" ref={actions}><ThemeSelector />
+    <div className="headerActions" ref={actions}>{!mobile && <ThemeSelector />}
       <button ref={toggle} className="menuToggle" type="button" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
     </div>
   </div></header>;
