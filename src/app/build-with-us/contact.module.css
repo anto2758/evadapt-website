@@ -3,7 +3,7 @@
 .credential{max-width:336px;font-size:16px;line-height:23px}
 .stack{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .stack>p:where(:not(:global(.eyebrow))){font-size:clamp(18px,1.47vw,21px);line-height:1.43}
-.stack>p.lead{font-size:clamp(26px,2.36vw,34px);line-height:1.18;font-weight:550;letter-spacing:-.035em}
+.stack>p.lead{font-size:var(--text-subhead);line-height:1.2;font-weight:500;letter-spacing:-.015em}
 .columns h2{font-size:clamp(36px,4.3vw,62px);line-height:1.04;margin-top:16px;max-width:510px;text-wrap:balance}
 .columns .secondary{font-size:clamp(26px,2.45vw,35px);margin:0}
 @media(max-width:760px){.columns{grid-template-columns:minmax(0,1fr);padding-block:32px;gap:24px}.columns>article+article{border-top:1px solid var(--line);padding-top:32px;margin-top:8px}}

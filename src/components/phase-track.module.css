@@ -13,7 +13,7 @@
 .item{display:flex;flex-direction:column;gap:12px}
 .done .item,.future .item{padding:24px 40px 0 0}
 .current .item{margin-right:40px;padding:24px;background:var(--phase-bg);color:var(--phase-fg)}
-.track :is(h2,h3){font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
+.track :is(h2,h3){font-size:var(--text-subhead);line-height:32px;letter-spacing:-.015em;font-weight:500}
 .track p{font-size:var(--text-body);line-height:27px}
 @media(max-width:700px){
   .track{grid-auto-flow:row;grid-template-columns:1fr;gap:0;margin-block:32px}

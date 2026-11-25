@@ -2,6 +2,6 @@
 .emailButton{gap:24px;margin-bottom:4px}
 .address,.copy,.profile{font-size:17px;line-height:24px;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
 .address{user-select:all}
-.copy{padding:0;border:0;color:inherit;background:transparent;font-weight:550}
+.copy{padding:0;border:0;color:inherit;background:transparent;font-weight:500}
 .profile,.status{font-size:14px}
 .status:empty{margin:0}

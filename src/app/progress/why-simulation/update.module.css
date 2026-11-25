@@ -1,6 +1,6 @@
 .hero{display:flex;flex-direction:column;gap:40px;padding-block:72px 56px}
 .hero a{text-underline-offset:4px}
-.headline{max-width:1000px;font-size:clamp(40px,4.45vw,64px);font-weight:600;letter-spacing:-.05em;line-height:1;text-wrap:balance}
+.headline{max-width:1000px;font-size:clamp(40px,3.9vw,56px);font-weight:500;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
 .body{padding-bottom:clamp(80px,9vw,112px)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}
 .body .grid{padding-top:32px}

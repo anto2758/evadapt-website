@@ -23,7 +23,7 @@ export default function ApproachPage() {
           <h2 id="approach-principles" className="heading2">{copy.principlesTitle}</h2>
           <p>{copy.principlesLead}</p>
         </div>
-        <ol className="accentRule ledger ledger4" data-motion-group="editorial">
+        <ol className="accentRule ledger ledger4">
           {copy.principles.map((principle, index) => <li key={principle.title}>
             <p className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</p>
             <h3 className="ledgerTitle">{principle.title}</h3><p>{principle.text}</p>
@@ -31,7 +31,7 @@ export default function ApproachPage() {
         </ol>
       </section>
       <section className="container" aria-labelledby="approach-why">
-        <div className={styles.split} data-motion-group="editorial">
+        <div className={styles.split}>
           <h2 id="approach-why" className="heading2 accentTick">{copy.whyTitle}</h2>
           <p>{copy.why}</p>
         </div>
@@ -48,7 +48,7 @@ export default function ApproachPage() {
         <PhaseTrack rows={copy.path} current="" />
       </section>
       <section className={`container ${styles.context}`} aria-label="How Evadapt is deployed">
-        <div className={`accentRule ${styles.contextGrid}`} data-motion-group="editorial">
+        <div className={`accentRule ${styles.contextGrid}`}>
           <div className={styles.links}>
             <a className="textLink" href="/research/">{copy.links[0]} <Arrow /></a>
             <a className="textLink" href="/build-with-us/">{copy.links[1]} <Arrow /></a>

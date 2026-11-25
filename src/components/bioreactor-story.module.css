@@ -1,27 +1,27 @@
 .story{background:var(--paper);padding:20px 0;color:var(--ink)}
-.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.title{font-size:clamp(28px,3.9vw,56px);line-height:1.04;letter-spacing:-.05em;font-weight:550}.caption{font-size:15px;line-height:22px}
-.panorama{position:relative;overflow:clip;margin-top:24px;background:var(--illustration-ground);border:1px solid var(--illustration-line);color:var(--on-orange)}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.title{font-size:clamp(28px,2.5vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:500}.caption{font-size:15px;line-height:22px}
+.panorama{position:relative;overflow:clip;margin-top:24px;background:var(--illustration-ground);border:1px solid var(--illustration-line);color:var(--ink)}
 .track{position:relative;transform-origin:0 0}
 .panorama img,.panorama svg{width:100%;height:auto}
-.panorama span{position:absolute;background:var(--illustration-ground);font-size:var(--text-caption);font-weight:550;line-height:1.4;white-space:nowrap}
+.panorama span{position:absolute;background:var(--illustration-ground);font-size:var(--text-caption);font-weight:500;line-height:1.4;white-space:nowrap}
 .plotOne{left:21.9%;top:71.6%}.plotTwo{left:56.2%;top:71.6%}.plotThree{left:89%;top:71.6%}.lessFeed{left:37.1%;top:7%}.moreAir{left:36.2%;top:80.2%}.record{left:62%;top:19.5%}
 .key{display:flex;justify-content:space-between;gap:20px;font-size:var(--text-caption);line-height:20px;margin-block:24px}
 .scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding-top:24px}
 .scene{scroll-margin-top:min(38vw,520px,max(24px,calc(100svh - 260px)))}
-.scene h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.025em;font-weight:550;margin:12px 0}
+.scene h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.025em;font-weight:500;margin:12px 0}
 .scene>p:last-child{font-size:var(--text-body);line-height:27px}
 .mobileImage{display:none}
 .step{font-family:var(--font-mono);text-transform:uppercase}
 .concept{display:flex;margin-top:48px}
 .story :global(.eyebrow){color:inherit}
 .stageLinks{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px;font-size:var(--text-control);line-height:20px}
-.stageLinks a{background:transparent;color:var(--ink);font-weight:450;display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;padding:12px 0 9px;border-bottom:3px solid transparent}
+.stageLinks a{background:transparent;color:var(--ink);font-weight:400;display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;padding:12px 0 9px;border-bottom:3px solid transparent}
 .stageLinks a:hover{text-decoration:underline}
-.stageLinks a::after{content:attr(data-label);font-weight:650;height:0;overflow:hidden;visibility:hidden}
+.stageLinks a::after{content:attr(data-label);font-weight:500;height:0;overflow:hidden;visibility:hidden}
 :where(.story:not(:has(.scene:target))) .stageLinks a:first-child,
 :where(.story:has(.scene[data-stage="Detect"]:target)) .stageLinks a[href$="-detect"],
 :where(.story:has(.scene[data-stage="Adapt"]:target)) .stageLinks a[href$="-adapt"],
-:where(.story:has(.scene[data-stage="Learn"]:target)) .stageLinks a[href$="-learn"]{border-bottom-color:var(--orange);font-weight:650}
+:where(.story:has(.scene[data-stage="Learn"]:target)) .stageLinks a[href$="-learn"]{border-bottom-color:var(--orange);font-weight:500}
 :where(.story:not(:has(.scene:target))) .scene:first-child h3,.scene:target h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .scene:focus-visible{outline:2px solid currentColor;outline-offset:8px}
 @media(prefers-reduced-motion:no-preference){.stageLinks a{transition:background-color 180ms ease-out,color 180ms ease-out}}
@@ -36,15 +36,15 @@
 :global([data-motion-story][data-enhanced="true"]) .stage{position:sticky;top:0;height:100svh;padding-block:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:clamp(32px,6vw,80px);row-gap:20px}
 :global([data-motion-story][data-enhanced="true"]) .heading{grid-column:1/-1}
 :global([data-motion-story][data-enhanced="true"]) .stageLinks{grid-column:1/-1;margin:0;gap:32px}
-:global([data-motion-story][data-enhanced="true"]) .stageLinks a{border-bottom-color:transparent;font-weight:450}
-:global([data-motion-story][data-enhanced="true"]) .stageLinks a[aria-current="step"]{border-bottom-color:var(--orange);font-weight:650}
+:global([data-motion-story][data-enhanced="true"]) .stageLinks a{border-bottom-color:transparent;font-weight:400}
+:global([data-motion-story][data-enhanced="true"]) .stageLinks a[aria-current="step"]{border-bottom-color:var(--orange);font-weight:500}
 :global([data-motion-story][data-enhanced="true"]) .panorama,
 :global([data-motion-story][data-enhanced="true"]) .mobileImage{display:none}
-:global([data-motion-story][data-enhanced="true"]) .frames{display:grid;grid-column:1;grid-row:3;min-height:0;background:var(--illustration-ground);border:1px solid var(--illustration-line);color:var(--on-orange);overflow:clip}
+:global([data-motion-story][data-enhanced="true"]) .frames{display:grid;grid-column:1;grid-row:3;min-height:0;background:var(--illustration-ground);border:1px solid var(--illustration-line);color:var(--ink);overflow:clip}
 .frame{grid-area:1/1;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:20px}
 .frame svg{height:100%;width:100%;min-height:0}
 .frame:not(:last-child) :global(:is(svg,[data-clip])>path){visibility:hidden}
-.frameNote,.frameLabel{font-size:var(--text-control);line-height:22px;font-weight:550;letter-spacing:0}
+.frameNote,.frameLabel{font-size:var(--text-control);line-height:22px;font-weight:500;letter-spacing:0}
 .frameLabel{padding-top:8px}
 :global([data-motion-story][data-enhanced="true"]) .key{display:block;grid-column:1;grid-row:4;margin:0;font-size:var(--text-caption);line-height:18px}
 :global([data-motion-story][data-enhanced="true"]) .scenes{display:grid;grid-template-columns:minmax(0,1fr);grid-column:2;grid-row:3;align-content:center;gap:0;padding:0}
@@ -88,3 +88,6 @@
   :global([data-motion-story][data-enhanced="true"]) .homeStory .scene h3{font-size:clamp(23px,2vw,29px);margin-block:8px}
   :global([data-motion-story][data-enhanced="true"]) .homeStory .key{grid-row:5}
 }
+
+/* Line work follows the theme (ink on paper); orange stays the process signal. */
+.story svg [stroke="#0A0A0A"]{stroke:var(--ink)}.story svg [fill="#0A0A0A"]{fill:var(--ink)}.story svg [fill="#FFFFFF"]{fill:var(--paper)}

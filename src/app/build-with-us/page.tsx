@@ -17,12 +17,12 @@ export default function BuildWithUsPage() {
         <h1 id="contact-heading">João Pedro<br />Gonçalves</h1>
         <p className={styles.credential}>{copy.founderRole}</p>
       </div>
-      <div className={styles.stack} data-motion-group="editorial">
+      <div className={styles.stack}>
         <p className={styles.lead}>{copy.founderLead}</p><p>{copy.founderBio}</p>
         <EmailContact />
       </div>
     </section>
-    <section className={`container ${styles.columns}`} data-motion-group="invitation">
+    <section className={`container ${styles.columns}`}>
       <article className={styles.stack} id="pilot">
         <p className="eyebrow">{copy.pilot.label}</p><h2 id="pilot-heading" className={styles.secondary}>{copy.pilot.title}</h2><p>{copy.pilot.text}</p>
       </article>
@@ -32,7 +32,7 @@ export default function BuildWithUsPage() {
       </article>)}
     </section>
     <section className="dark" id="incubators" aria-labelledby="investor-heading">
-      <div className={`container ${styles.columns}`} data-motion-group="invitation">
+      <div className={`container ${styles.columns}`}>
         <div><p className="eyebrow">{copy.investor.label}</p><h2 id="investor-heading">{copy.investor.title}</h2></div>
         <div className={styles.stack}><p>{copy.investor.text}</p>
           <a className="textLink" href={mailto(copy.investor.subject)}>{copy.investor.cta} <Arrow /></a>

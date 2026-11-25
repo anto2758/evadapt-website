@@ -20,7 +20,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
       </nav>
       <div className={styles.panorama}>
         <div className={styles.track} data-story-track>
-        {compact ? <img src="/bioreactor.svg" width="1312" height="430" alt="Three wireframe bioreactors: oxygen falls, a response changes aeration, and a record informs a later batch. Each vessel has the same liquid level." /> : <BioreactorDrawing label="Three bioreactors: oxygen falls, a recommended response, and learning carried into a later batch. Equal liquid levels." />}
+        {compact ? <BioreactorDrawing label="Three wireframe bioreactors: oxygen falls, a response changes aeration, and a record informs a later batch. Each vessel has the same liquid level." /> : <BioreactorDrawing label="Three bioreactors: oxygen falls, a recommended response, and learning carried into a later batch. Equal liquid levels." />}
         <span className={styles.plotOne}>Oxygen falls</span><span className={styles.plotTwo}>Recovery target</span><span className={styles.plotThree}>Later batch</span>
         <><span className={styles.lessFeed}>Less feed</span><span className={styles.moreAir}>More air</span><span className={styles.record}>Incident record</span></>
         </div>

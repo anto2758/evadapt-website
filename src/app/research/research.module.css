@@ -1,7 +1,7 @@
 .questions{padding-bottom:clamp(80px,9vw,128px)}
 .question{scroll-margin-top:32px}
 .numeral{font-family:var(--font-mono);font-size:clamp(40px,3.9vw,56px);line-height:1;font-weight:400;letter-spacing:-.04em}
-.question h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.03em;font-weight:550}
+.question h3{font-size:var(--text-subhead);line-height:32px;letter-spacing:-.015em;font-weight:500}
 .question:target h3{text-decoration:underline;text-underline-offset:6px}
 .environment{background:var(--surface);padding-block:clamp(72px,8vw,112px)}
 .environmentGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:64px;align-items:start}

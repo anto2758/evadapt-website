@@ -20,11 +20,11 @@ export default function SimulationUpdatePage() {
       <div className={`container ${styles.body}`}>
         <div className={`accentRule ${styles.grid}`}>
           <p className="eyebrow">João Pedro Gonçalves · Updated <time dateTime="2026-11-18">18 November 2026</time></p>
-          <div className={styles.prose} data-motion-group="editorial">{copy.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
+          <div className={styles.prose}>{copy.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
         </div>
       </div>
       <section className={`container ${styles.collaboration}`} aria-labelledby="help-shape">
-        <div className={styles.grid} data-motion-group="editorial">
+        <div className={styles.grid}>
           <h2 id="help-shape" className="heading2 accentTick">{copy.collaborationTitle}</h2>
           <div className={styles.collaborationCopy}>
             <p>{copy.collaboration}</p>

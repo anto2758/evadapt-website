@@ -98,8 +98,7 @@ try {
   await page.close();
   const shared = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
   await shared.goto(base + '/research/');
-  await expect(shared.locator('h1 .motionLine').first()).toBeVisible();
-  await expect(shared.locator('h1 .motionLine').first()).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  assert.equal(await shared.locator('.motionLine').count(), 0, 'Headings do not move on scroll');
   await shared.getByRole('button', { name: 'Menu', exact: true }).evaluate(button => button.click());
   await shared.waitForTimeout(80);
   const lastLink = shared.locator('#main-navigation .navCta');
@@ -110,22 +109,15 @@ try {
   await expect(shared.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
   await shared.goto(base);
   await expect(shared.locator('#home-title')).toBeVisible();
-  const phase = shared.locator('[data-current-phase]');
-  const phaseBefore = await phase.evaluate(e => getComputedStyle(e).transform);
-  await phase.scrollIntoViewIfNeeded();
-  await shared.waitForTimeout(1000);
-  assert.notEqual(await phase.evaluate(e => getComputedStyle(e).transform), phaseBefore, 'The current phase has its own entrance');
-  const closing = shared.locator('[data-closing-content]');
-  await closing.evaluate(e => scrollTo(0, scrollY + e.parentElement.getBoundingClientRect().top - innerHeight * .9));
-  await shared.waitForTimeout(150);
-  const closingBefore = await closing.evaluate(e => getComputedStyle(e).transform);
-  await closing.evaluate(e => scrollTo(0, scrollY + e.parentElement.getBoundingClientRect().top - innerHeight * .3));
-  await shared.waitForTimeout(150);
-  assert.notEqual(await closing.evaluate(e => getComputedStyle(e).transform), closingBefore, 'The closing reveal tracks scrolling');
+  // The phase track and the closing band stay still; only the story moves.
+  await shared.locator('[data-current-phase]').scrollIntoViewIfNeeded();
+  await shared.waitForTimeout(600);
+  await expect(shared.locator('[data-current-phase]')).toHaveCSS('transform', 'none');
+  await expect(shared.locator('[data-closing-content]')).toHaveCSS('transform', 'none');
   await shared.close();
   const staticPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   await staticPage.goto(base + '/#story-home-learn');
   for (const id of ['home-title', 'research-title', 'progress-title', 'home-founder', 'build-title']) await expect(staticPage.locator(`#${id}`)).toBeVisible();
   for (const stage of stages) await expect(staticPage.locator(`#story-home-${stage.toLowerCase()}`)).toBeVisible();
-  console.log('Motion checks passed: sticky mobile/tablet/desktop scene, scroll-linked trace advance/hold/reverse, readable captions, stage links/history/focus, direct entry, resize, runtime reduced motion, canonical geometry, no-JS content, stable entrance, moving experience record, shared heading masks, staggered menu, phase entrance and closing reveal.');
+  console.log('Motion checks passed: sticky mobile/tablet/desktop scene, scroll-linked trace advance/hold/reverse, readable captions, stage links/history/focus, direct entry, resize, runtime reduced motion, canonical geometry, no-JS content, stable entrance, moving experience record, static headings, staggered menu, still phase track and closing band.');
 } finally { await browser.close(); }

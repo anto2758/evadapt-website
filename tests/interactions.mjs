@@ -32,7 +32,7 @@ try {
         await page.goto(base + route + `#story-${prefix}-adapt`);
         await expect(page.locator(`#story-${prefix}-adapt h3`)).toHaveCSS('text-decoration-line', 'underline');
         await expect(page.locator(`#story-${prefix}-adapt`)).toBeInViewport();
-        if (width === 1440) await expect(page.locator(route === '/' ? '[data-motion-story] svg' : '[data-motion-story] img[src="/bioreactor.svg"]' ).first()).toBeInViewport({ ratio: 0.8 });
+        if (width === 1440) await expect(page.locator("[data-motion-story] svg" ).first()).toBeInViewport({ ratio: 0.8 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No story overflow');
       }
       await context.close();

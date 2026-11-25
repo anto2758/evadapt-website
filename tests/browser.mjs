@@ -29,16 +29,12 @@ try {
       }
       if (route === '/') {
         const phase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
-        await expect(phase.locator(':scope > div')).toHaveCSS('background-color', colorScheme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(32, 32, 32)');
-        await expect(phase.locator(':scope > div')).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(24, 24, 24)' : 'rgb(255, 255, 255)');
+        await expect(phase.locator(':scope > div')).toHaveCSS('background-color', colorScheme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(31, 30, 28)');
+        await expect(phase.locator(':scope > div')).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(24, 24, 24)' : 'rgb(246, 245, 242)');
       }
       if ([1440, 390].includes(width)) {
         const name = route === '/' ? 'home' : route.replaceAll('/', '-').replace(/^-|-$/g, '');
-        // Capture the settled design after hydration on pages with a heading entrance.
         await expect(page.getByRole('radio', { name: 'System', exact: true })).toBeEnabled();
-        for (const line of await page.locator('h1 .motionLine').all()) {
-          await expect(line).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
-        }
         await page.screenshot({ path: `test-results/${name}-${colorScheme}-${width}.png`, fullPage: true });
         const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target) })), [], `Accessibility ${width}: ${route}`);
@@ -80,7 +76,7 @@ try {
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
   await expect(currentPhase.getByRole('heading', { name: 'Lab validation', exact: true })).toBeVisible();
   await expect(currentPhase).toHaveAttribute('aria-current', 'step');
-  await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(32, 32, 32)');
+  await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(31, 30, 28)');
   assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/eu-first/');
 
   await page.getByRole('link', { name: 'Read the simulation update' }).click();

@@ -13,7 +13,7 @@ try {
         if (await control.isVisible()) await expect(control).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       }
       for (const action of await page.locator('.navCta').all()) {
-        if (await action.isVisible()) await expect(action).toHaveCSS('background-color', theme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(32, 32, 32)');
+        if (await action.isVisible()) await expect(action).toHaveCSS('background-color', theme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(31, 30, 28)');
       }
       const buttons = page.locator('.button, .navCta, [data-button], .themeSelector, nav[aria-label="Bioreactor story stages"] a');
       for (const button of await buttons.all()) {
@@ -26,20 +26,6 @@ try {
     await page.close();
   }
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
-  for (const route of ['/research/', '/progress/', '/eu-first/', '/build-with-us/', '/progress/why-simulation/']) {
-    await page.goto(base + route);
-    const group = page.locator('[data-motion-group]').last();
-    await expect(group).toHaveAttribute('data-motion-ready', 'true');
-    const child = group.locator(':scope > *').last();
-    const before = await child.evaluate(e => getComputedStyle(e).transform);
-    await group.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1100);
-    assert.notEqual(await child.evaluate(e => getComputedStyle(e).transform), before, `Coordinated section movement: ${route}`);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(group).not.toHaveAttribute('data-motion-ready', 'true');
-    await expect(child).toHaveCSS('transform', 'none');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-  }
   for (const route of ['/']) {
     await page.goto(base + route);
     await expect(page.locator('[data-motion-story]')).toHaveAttribute('data-enhanced', 'true');

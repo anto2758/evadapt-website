@@ -1,4 +1,4 @@
-React Bits — AnimatedContent
+React Bits — StaggeredMenu (entrance adapted in src/components/Header.tsx)
 https://github.com/DavidHDev/react-bits
 
 MIT + Commons Clause License Condition v1.0

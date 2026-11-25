@@ -1,6 +1,5 @@
 
 import { Arrow } from '@/components/Arrow';
-import AnimatedContent from '@/components/react-bits/AnimatedContent';
 import { BioreactorStory } from '@/components/BioreactorStory';
 import { PhaseTrack } from '@/components/PhaseTrack';
 import publicCopy from '@/content/public-pages.json';
@@ -37,10 +36,10 @@ export default function HomePage() {
 
       <section className={`container section ${styles.valueSection}`} aria-labelledby="research-title">
         <h2 id="research-title" className={`statement ${styles.valueTitle}`}>{copy.valueTitle}</h2>
-        <AnimatedContent className="accentRule ledger" distance={10} duration={.38} stagger={.045}>
+        <div className="accentRule ledger">
           <div><p className="eyebrow">01 · {copy.valueLabel}</p><p>{copy.value}</p></div>
           <div><p className="eyebrow">02 · {copy.visionLabel}</p><p>{copy.vision}</p><a className="textLink" href="/research/">{copy.researchLink} <Arrow /></a></div>
-        </AnimatedContent>
+        </div>
       </section>
 
       <section className={styles.progress} aria-labelledby="progress-title">

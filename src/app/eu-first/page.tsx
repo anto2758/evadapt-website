@@ -16,7 +16,7 @@ export default function EuFirstPage() {
     <PageIntro eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
     <section className={styles.principles} aria-label="Our principles">
       <div className="container">
-        <ol className="accentRule ledgerRows" data-motion-group="commitment">
+        <ol className="accentRule ledgerRows">
           {copy.sections.map((section, index) => <li key={section.title}>
             <div className={styles.principleHead}><span className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><h2 id={`eu-principle-${index}`} className="ledgerTitle">{section.title}</h2></div>
             <div className={styles.principleText}>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
@@ -25,7 +25,7 @@ export default function EuFirstPage() {
       </div>
     </section>
     <section className="dark closing" aria-labelledby="eu-invitation">
-      <div className="container closingInner" data-motion-group="invitation">
+      <div className="container closingInner">
         <div className="accentTick closingLead">
           <h2 id="eu-invitation" className="sectionTitle">{copy.closingTitle}</h2>
           <div className={styles.links}>
