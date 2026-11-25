@@ -16,33 +16,17 @@ export default function HomePage() {
   return (
     <>
       <section className={`container ${styles.hero}`} aria-labelledby="home-title">
-        <div className={styles.topline}>
-          <p className={styles.europe}><a href="/eu-first/">European-made. Help advance European tech sovereignty.</a></p>
-          <p className={`eyebrow ${styles.live}`}>AI and machine learning for fermentation plants · Prototype tested in simulation</p>
-        </div>
         <h1 id="home-title" className={styles.headline}>The intelligence that rescues fermentation batches.</h1>
-        <div className={styles.introduction}>
-          <div className={styles.heroAside}>
-            <a data-opening-action className={`button buttonOrange ${styles.earlyLink}`} href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
-            <a className="textLink" href="/progress/why-simulation/">Read the simulation update</a>
-          </div>
-          <div className={styles.introCopy}>
-            <p className={styles.intro}>When a fault appears, Evadapt names the likely cause and recommends a recovery tested against a process model. The operator decides.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className={`container ${styles.problem}`} aria-labelledby="problem-title">
-        <div className={`accentRule ${styles.problemGrid}`}>
-          <div><p className="eyebrow">{copy.problemLabel}</p><h2 id="problem-title" className={styles.problemTitle}>{copy.valueTitle}</h2></div>
-          <div className={styles.problemCopy}>
-            <p>{copy.problemText}</p>
-            <ul className={styles.figures}>{copy.problemFigures.map(item => <li key={item.source}><p>{item.figure}</p><p className="eyebrow muted">{item.source}</p></li>)}</ul>
-          </div>
-        </div>
+        <p className={styles.intro}>When a fault appears, Evadapt names the likely cause and recommends a recovery tested against a process model. The operator decides.</p>
+        <a data-opening-action className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
       </section>
 
       <BioreactorStory />
+
+      <section className={`container ${styles.figuresSection}`} aria-label="What a lost batch costs">
+        <ul className={`accentRule ${styles.figures}`}>{copy.problemFigures.map(item => <li key={item.source}><p>{item.figure}</p><p className="eyebrow muted">{item.source}</p></li>)}</ul>
+      </section>
+
 
       <section className={styles.progress} aria-labelledby="progress-title">
         <div className="container section">

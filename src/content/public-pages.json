@@ -158,7 +158,6 @@
   },
   "home": {
     "earlyCta": "Talk to us",
-    "valueTitle": "The alarm says something is wrong.\nNothing says what to do.",
     "progressTitle": "From prototype to evidence.",
     "progressLead": "The first prototype is tested in a simulated bioreactor, in normal batches and during faults. Real tanks are next.",
     "progressRows": [
@@ -189,8 +188,6 @@
     ],
     "progressLink": "Explore development progress",
     "closingText": "At Novo Nordisk, João supported fermentation on the shop floor across four facilities and saw the same frustration in all of them. Evadapt is the answer he wanted then.",
-    "problemLabel": "The problem",
-    "problemText": "A fault at 02:00 waits for an engineer at 08:00 while the batch keeps losing yield.",
     "problemFigures": [
       {
         "figure": "23 of 246 batches contaminated at one industrial enzyme plant",

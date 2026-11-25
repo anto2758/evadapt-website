@@ -78,9 +78,10 @@ try {
   await expect(currentPhase.getByRole('heading', { name: 'Lab validation', exact: true })).toBeVisible();
   await expect(currentPhase).toHaveAttribute('aria-current', 'step');
   await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(31, 30, 28)');
-  assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/eu-first/');
+  assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/build-with-us/');
 
-  await page.getByRole('link', { name: 'Read the simulation update' }).click();
+  await page.goto(base + '/progress/');
+  await page.getByRole('link', { name: 'Read update' }).click();
   await expect(page.getByRole('heading', { name: 'Testing the prototype in simulation', level: 1 })).toBeVisible();
   await page.goto(base + '/build-with-us/');
   await expect(page.locator('form')).toHaveCount(0);

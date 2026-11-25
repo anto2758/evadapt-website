@@ -87,6 +87,7 @@
   :global([data-motion-story][data-enhanced="true"]) .homeStory :is(.frame,.scene):not(:first-child){grid-area:auto;opacity:1;visibility:visible;align-self:stretch}
   :global([data-motion-story][data-enhanced="true"]) .homeStory .scene h3{font-size:clamp(23px,2vw,29px);margin-block:8px}
   :global([data-motion-story][data-enhanced="true"]) .homeStory .key{grid-row:5}
+  :global([data-motion-story][data-enhanced="true"]) .homeStory .frame svg{height:auto;max-height:100%;align-self:start}
 }
 
 /* Line work follows the theme (ink on paper); orange stays the process signal. */

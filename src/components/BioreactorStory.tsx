@@ -14,7 +14,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
   const content = <section className={`${styles.story} ${compact ? '' : styles.homeStory}`} aria-label="A conceptual bioreactor story">
     <div className={`container ${styles.layout}`}>
       <div className={styles.stage} data-story-stage>
-      <div className={styles.heading}><p className="eyebrow">Illustrative scenario</p><h2 className={styles.title}>{compact ? 'Learning across bioreactor batches.' : 'When oxygen starts to fall.'}</h2></div>
+      <div className={styles.heading}><p className="eyebrow">{compact ? 'Illustrative scenario' : 'The problem'}</p><h2 id={compact ? undefined : 'problem-title'} className={styles.title}>{compact ? 'Learning across bioreactor batches.' : 'The alarm sounds at 02:00. Nothing says what to do.'}</h2></div>
       <nav className={styles.stageLinks} aria-label="Bioreactor story stages">
         {scenes.map(scene => <a key={scene.stage} data-label={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
       </nav>
@@ -32,7 +32,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
           <p className={styles.frameLabel}>{scene.plot}{index === 1 ? ' · more air, less feed' : index === 2 ? ' · Batch 1 learning' : ''}</p>
         </div>)}
       </div>}
-      {<p className={styles.key}>Dissolved oxygen · shared scale · dashed line: reference level</p>}
+      {<p className={styles.key}>Illustrative scenario, tested in simulation · dissolved oxygen on a shared scale · dashed line: reference level</p>}
       <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} data-stage={scene.stage} data-reveal={compact ? undefined : 'scene'} key={scene.step}>
         <BioreactorDrawing className={styles.mobileImage} viewBox={`${scene.offset} 0 ${index === 2 ? 462 : 412} 370`} label={`${scene.short}: ${scene.plot.toLowerCase()} in a synthetic bioreactor.`} experience={compact && index === 2} />
         <p className={`eyebrow ${styles.step}`}>{scene.step}</p>
