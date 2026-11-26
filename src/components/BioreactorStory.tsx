@@ -5,7 +5,7 @@ import publicCopy from '@/content/public-pages.json';
 
 const scenes = [
   { stage: 'Detect', step: 'Batch 1 / Detect', title: 'Oxygen starts to fall.', description: 'Dissolved oxygen drops during the batch. The current model no longer explains what the sensors observe.', short: 'Unexpected change', summary: 'An unfamiliar fault changes the conditions.', offset: 0, plot: 'Oxygen falls' },
-  { stage: 'Adapt', step: 'Batch 1 / Adapt', title: 'A likely cause and ranked actions.', description: 'Evadapt names the likely cause and ranks recovery actions, here more air and less feed. The operator decides.', short: 'Recommended response', summary: 'The system recommends a response to the change.', offset: 450, plot: 'Recovery target' },
+  { stage: 'Adapt', step: 'Batch 1 / Adapt', title: 'A likely cause and a recovery.', description: 'Evadapt names the likely cause and recommends a recovery, here more air and less feed. The operator decides.', short: 'Recommended response', summary: 'The system recommends a response to the change.', offset: 450, plot: 'Recovery target' },
   { stage: 'Learn', step: 'Batch 2 / Planned', title: 'Learning from the earlier batch.', description: 'Planned next: a record from an earlier batch helps the operator respond when similar conditions return.', short: 'Learning across batches', summary: 'Experience informs the next batch.', offset: 850, plot: 'Later batch' },
 ];
 
@@ -14,7 +14,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
   const content = <section className={`${styles.story} ${compact ? '' : styles.homeStory}`} aria-label="A conceptual bioreactor story">
     <div className={`container ${styles.layout}`}>
       <div className={styles.stage} data-story-stage>
-      <div className={styles.heading}><p className="eyebrow">{compact ? 'Illustrative scenario' : 'The problem'}</p><h2 id={compact ? undefined : 'problem-title'} className={styles.title}>{compact ? 'Learning across bioreactor batches.' : 'The alarm sounds at 02:00. Nothing says what to do.'}</h2></div>
+      {!compact && <div className={styles.heading}><p className="eyebrow">The problem</p><h2 id="problem-title" className={styles.title}>The alarm sounds at 02:00. Nothing says what to do.</h2></div>}
       <nav className={styles.stageLinks} aria-label="Bioreactor story stages">
         {scenes.map(scene => <a key={scene.stage} data-label={scene.stage} href={`#${prefix}-${scene.stage.toLowerCase()}`}>{scene.stage}</a>)}
       </nav>
@@ -33,7 +33,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
         </div>)}
       </div>}
       {<p className={styles.key}>Illustrative scenario, tested in simulation · dissolved oxygen on a shared scale · dashed line: reference level</p>}
-      <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} data-stage={scene.stage} data-reveal={compact ? undefined : 'scene'} key={scene.step}>
+      <div className={styles.scenes}>{scenes.map((scene, index) => <article id={`${prefix}-${scene.stage.toLowerCase()}`} tabIndex={-1} className={styles.scene} data-stage={scene.stage} key={scene.step}>
         <BioreactorDrawing className={styles.mobileImage} viewBox={`${scene.offset} 0 ${index === 2 ? 462 : 412} 370`} label={`${scene.short}: ${scene.plot.toLowerCase()} in a synthetic bioreactor.`} experience={compact && index === 2} />
         <p className={`eyebrow ${styles.step}`}>{scene.step}</p>
         <h3>{compact ? publicCopy.approach.story[index].title : scene.title}</h3>
@@ -43,7 +43,7 @@ export function BioreactorStory({ compact = false }: { compact?: boolean }) {
 
     </div>
   </section>;
-  return <><StoryMotion walkthrough={compact}>{content}</StoryMotion>{compact && <p className={`container eyebrow liveLabel ${styles.concept}`}>{publicCopy.approach.qualification}</p>}</>;
+  return <StoryMotion walkthrough={compact}>{content}</StoryMotion>;
 }
 
 export default BioreactorStory;

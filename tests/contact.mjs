@@ -71,7 +71,7 @@ for (const clipboardState of ['denied', 'unavailable']) {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: state === 'unavailable' ? undefined : { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } } });
       }, clipboardState);
       await page.getByRole('button', { name: 'Copy address', exact: true }).click();
-      await expect(page.getByRole('status')).toHaveText('Copy unavailable. Select the email address above.');
+      await expect(page.getByRole('status')).toHaveText('Copy unavailable. Select the email address.');
       const address = page.locator('main').getByText('joao@evadapt.eu', { exact: true });
       await expect(address).toBeVisible();
       assert.notEqual(await address.evaluate(element => getComputedStyle(element).userSelect), 'none');

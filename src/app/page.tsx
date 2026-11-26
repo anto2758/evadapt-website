@@ -44,14 +44,11 @@ export default function HomePage() {
       <section className="dark closing" id="home-founder" aria-labelledby="build-title">
         <div className="container closingInner" data-closing-content>
           <div className="accentTick closingLead">
-            <div><p className="eyebrow">Founders</p>
-              <h2 id="build-title" className="sectionTitle">From watching a batch to choosing a response.</h2>
-            </div>
-            <a className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
-          </div>
-          <div className="closingCopy">
-            <ul className={styles.team}>{publicCopy.collaboration.founders.map(person => <li key={person.name}><img src={person.photo} width="293" height="293" alt="" /><span className="eyebrow">{person.name}</span></li>)}</ul>
+            <p className="eyebrow">Founders</p>
+            <h2 id="build-title" className="sectionTitle">From watching a batch to choosing a response.</h2>
+            <ul className={styles.team}>{publicCopy.collaboration.founders.map(person => <li key={person.name}><img src={person.photo} width="293" height="293" alt="" /><span><span className="eyebrow">{person.name}</span><span className={styles.teamLine}>{person.homeLine}</span></span></li>)}</ul>
             <p>{copy.closingText}</p>
+            <a className="button buttonOrange" href="/build-with-us/">{copy.earlyCta} <Arrow /></a>
           </div>
         </div>
       </section>

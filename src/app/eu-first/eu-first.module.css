@@ -1,5 +1,4 @@
-.principles{background:var(--surface);padding-block:clamp(72px,8vw,112px)}
-.principleHead{display:flex;flex-direction:column;gap:16px}
-.principleText{display:flex;flex-direction:column;gap:20px;padding-top:36px;font-size:var(--text-body);line-height:27px}
-.links{display:flex;flex-direction:column;align-items:flex-start;gap:32px}
-@media(max-width:900px){.principleText{padding-top:0}}
+.commitments{padding-bottom:clamp(72px,8vw,112px)}
+.head{display:flex;flex-direction:column;gap:16px}
+.text{padding-top:36px;font-size:var(--text-body);line-height:27px}
+@media(max-width:900px){.text{padding-top:0}}

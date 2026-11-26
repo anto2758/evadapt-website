@@ -7,7 +7,6 @@
 .figures li{display:grid;gap:8px}
 .figures li>p:first-child{font-size:var(--text-subhead);line-height:1.2;letter-spacing:-.015em;max-width:520px;text-wrap:balance}
 
-.progress{background:var(--surface)}
 .progress :global(.section){padding-block:clamp(72px,8vw,112px)}
 .sectionIntro{max-width:760px}
 .sectionCopy{font-size:var(--text-body);line-height:27px;margin-top:16px}
@@ -20,5 +19,5 @@
   .figures{grid-template-columns:1fr;gap:28px}
   .figures li>p:first-child{font-size:20px}
 }
-.team{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:24px 32px}.team li{display:flex;align-items:center;gap:16px}.team img{width:88px;height:88px;object-fit:cover;border-radius:2px}
+.team{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:24px 40px}.team li{display:flex;align-items:center;gap:16px}.team li>span{display:flex;flex-direction:column;gap:4px}.teamLine{font-size:var(--text-control);line-height:1.4;color:var(--on-band)}.team img{width:88px;height:88px;object-fit:cover;border-radius:2px}
 @media(max-width:350px){.headline{font-size:29px}}

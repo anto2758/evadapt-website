@@ -3,108 +3,57 @@
     "lead": "A batch changes when raw materials vary, equipment drifts or a disturbance hits. Evadapt finds the likely cause of an unfamiliar fault and recommends a recovery while the batch runs. Learning across batches comes next.",
     "story": [
       {
-        "title": "Understand the process",
+        "title": "Oxygen starts to fall.",
         "text": "A sensor reading matters in the context of the process. Here, dissolved oxygen starts to fall and the cause is unfamiliar. Evadapt flags that its model no longer explains the batch, so the team sees the change in context."
       },
       {
         "title": "Respond within limits",
-        "text": "Evadapt names a likely cause and ranks recovery actions: more air, less feed. Each action is checked against the process’s operating limits. The operator decides."
+        "text": "Evadapt names a likely cause and recommends a recovery: more air, less feed. Each action is checked against the process’s operating limits. The operator decides."
       },
       {
         "title": "Learn across batches",
         "text": "Planned for the next phase: an incident leaves a record that helps on a later batch, so a similar change is recognised earlier. Each batch still gets a response that fits its own conditions."
       }
     ],
-    "qualification": "The illustration shows the intended response. We tested the prototype in a simulated bioreactor.",
-    "context": "We install Evadapt in the factory, connected to the plant’s equipment and data on site. The factory pays per tank, priced against what failed batches cost it. Each deployment makes the next one faster: shared methods, never customer data.",
+    "context": "We install Evadapt in the factory, connected to the plant’s equipment and data on site. Data and models stay on your site or on EU servers. The factory pays per tank, priced against what failed batches cost it. We start with fermentation plants in Europe, then pharma and biologics, then any process plant.",
     "links": [
-      "See development progress",
-      "Discuss collaboration"
-    ],
-    "principlesTitle": "Principles behind every response.",
-    "principlesLead": "Four rules behind every recommendation.",
-    "principles": [
-      {
-        "title": "Sees",
-        "text": "Reads your plant data, read-only. Built for faults that develop over hours."
-      },
-      {
-        "title": "Thinks",
-        "text": "Rehearses recovery plans in a physics model corrected by machine learning. An AI adviser adds ideas when a fault appears."
-      },
-      {
-        "title": "Checks",
-        "text": "Every move must stay within operating limits before it is recommended."
-      },
-      {
-        "title": "Stays yours",
-        "text": "Data and models stay on your site or on EU servers. Never shared with other customers."
-      }
+      "See development progress"
     ],
     "whyTitle": "Why it is built this way.",
-    "why": "An AI model can sound confident and still be wrong. So every suggestion from the AI adviser is checked against a model of the process and its limits, and the operator decides. AI and machine learning improve faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model joins only once it passes the same test.",
-    "pathTitle": "Where Evadapt goes.",
-    "pathLead": "Fermentation in Europe first, then pharma and biologics, then any process plant.",
-    "path": [
-      {
-        "status": "First market",
-        "title": "Fermentation, Europe",
-        "text": "Food and industrial fermentation plants, starting in Denmark."
-      },
-      {
-        "status": "Next",
-        "title": "Pharma and biologics",
-        "text": "Medicine plants, where a lost batch costs the most."
-      },
-      {
-        "status": "Then",
-        "title": "Every process plant",
-        "text": "Any plant that runs a process."
-      },
-      {
-        "status": "Vision",
-        "title": "The whole factory",
-        "text": "The whole factory as one connected system."
-      }
-    ],
-    "chartTitle": "Every fault costs yield. The worst cost the whole batch.",
-    "chartCaption": "Schematic, not measured data. After a fault, a batch either finishes with lost yield or is lost. The intended response recovers it while it runs.",
+    "why": "An AI model can sound confident and still be wrong, so every move is checked against a model of the process and its limits, and the operator decides. AI and machine learning improve faster than any plant can re-engineer, so Evadapt is built as a baseplate: a new model joins only once it passes the same test.",
     "decidesTitle": "How Evadapt decides.",
-    "decidesLead": "One careful decision every 30 minutes: rehearse the options in a model of the tank, check the best one is safe, recommend one move, then look again."
+    "decidesLead": "One careful decision every 30 minutes: rehearse the options in a model of the tank, check them against its limits, recommend a recovery, then look again.",
+    "contextTitle": "How Evadapt is deployed."
   },
   "progress": {
     "lead": "In November 2026 we built Evadapt’s first prototype and tested it end to end in a simulated bioreactor. In the simulation it acted on the batch directly; in a plant it advises and the operator decides.",
     "stages": [
       {
         "title": "Simulation prototype",
-        "status": "Completed",
-        "date": "November 2026",
-        "text": "We built the first prototype and tested it end to end in a simulated bioreactor."
+        "status": "Current phase",
+        "date": "Nov 2026",
+        "text": "Read the development note: testing the prototype in simulation.",
+        "href": "/progress/why-simulation/"
       },
       {
         "title": "Lab validation",
-        "status": "Current phase",
+        "status": "Next",
         "date": "Q1 2027",
         "text": "Fault recovery tested in real lab fermenters, with faults we cause on purpose."
       },
       {
         "title": "Pilot tanks",
-        "status": "Next",
+        "status": "Then",
         "date": "Q2 2027",
         "text": "Two runs on 20–30 L pilot tanks."
       },
       {
         "title": "First plant pilot",
-        "status": "Then",
+        "status": "Later",
         "date": "Q3 2027",
         "text": "A paid pilot in a Danish food or industrial fermentation plant, advising on live batches."
       }
-    ],
-    "updatesTitle": "From the development work.",
-    "updateLabel": "Development note",
-    "updateTitle": "Testing the prototype in simulation",
-    "updateSummary": "What a simulator lets us learn, and why real fermentation tanks come next.",
-    "updateLink": "Read update"
+    ]
   },
   "update": {
     "eyebrow": "Progress / Development note",
@@ -121,26 +70,10 @@
   "euFirst": {
     "eyebrow": "EU first / Our commitment",
     "title": "Help advance European tech sovereignty.",
-    "lead": "Evadapt is built in Europe, on European infrastructure where it fits, and customers keep control of their data.",
-    "sections": [
-      {
-        "title": "Build industrial AI in Europe.",
-        "paragraphs": [
-          "Europe has the researchers and the fermentation plants. We build Evadapt here, with European researchers, manufacturers and infrastructure providers."
-        ]
-      },
-      {
-        "title": "Choose European technology where it fits.",
-        "paragraphs": [
-          "We prefer European research, technology providers and infrastructure when they fit the work and our customers’ needs. We take part in open research and open-source communities."
-        ]
-      }
-    ],
+    "lead": "Europe has the researchers and the fermentation plants. Evadapt is built here, on European infrastructure where it fits, and customers keep control of their data.",
     "closingTitle": "Build Europe’s industrial intelligence with us.",
     "closingText": "We welcome manufacturing partners, researchers and infrastructure providers.",
     "primaryCta": "Talk to us",
-    "secondaryCta": "How Evadapt works",
-    "commitmentsTitle": "Our commitments",
     "commitments": [
       {
         "title": "Your data stays yours",
@@ -152,7 +85,11 @@
       },
       {
         "title": "European infrastructure",
-        "text": "This website and our email run on Scaleway, in Paris."
+        "text": "We run Evadapt on European infrastructure where it fits. This website and our email already run on Scaleway, in Paris."
+      },
+      {
+        "title": "European technology where it fits",
+        "text": "We prefer European research, technology providers and infrastructure when they fit the work and our customers’ needs. We take part in open research and open-source communities."
       }
     ]
   },
@@ -163,25 +100,25 @@
     "progressRows": [
       {
         "title": "Simulation prototype",
-        "status": "Completed",
-        "date": "November 2026",
+        "status": "Current phase",
+        "date": "Nov 2026",
         "text": "We built the first prototype and tested it end to end in a simulated bioreactor."
       },
       {
         "title": "Lab validation",
-        "status": "Current phase",
+        "status": "Next",
         "date": "Q1 2027",
         "text": "Fault recovery tested in real lab fermenters, with faults we cause on purpose."
       },
       {
         "title": "Pilot tanks",
-        "status": "Next",
+        "status": "Then",
         "date": "Q2 2027",
         "text": "Two runs on 20–30 L pilot tanks."
       },
       {
         "title": "First plant pilot",
-        "status": "Then",
+        "status": "Later",
         "date": "Q3 2027",
         "text": "A paid pilot in a Danish food or industrial fermentation plant, advising on live batches."
       }
@@ -206,7 +143,7 @@
         "id": "manufacturers",
         "label": "Manufacturing teams",
         "title": "What keeps going wrong in a batch?",
-        "text": "Tell us what the operator sees first and how the team decides whether to act.",
+        "text": "Tell us what the operator sees first and how the team decides whether to act. A paid pilot runs 3–6 months, and its fee is deducted from the first-year licence.",
         "cta": "Discuss a recurring batch problem",
         "subject": "Evadapt — recurring batch problem"
       }
@@ -216,28 +153,25 @@
     "founderLead": "At Novo Nordisk, João supported GLP-1 fermentation on the shop floor across four facilities and saw the same frustration in all of them.",
     "investor": {
       "label": "Investors and incubators",
-      "title": "Where the prototype goes next.",
-      "text": "Next we take Evadapt from simulation to real fermentation tanks: lab tests, pilot tanks, then paid pilots in Danish food and industrial fermentation plants. Introductions to fermentation teams with a recurring batch problem help most.",
+      "title": "Help us reach fermentation teams.",
+      "text": "Introductions to fermentation teams with a recurring batch problem help most.",
       "cta": "Email us about Evadapt",
       "subject": "Evadapt — investor or incubator conversation"
-    },
-    "pilot": {
-      "label": "Pilots",
-      "title": "How a pilot works.",
-      "text": "We connect Evadapt on site, read-only to your plant data. It advises; your team decides. A paid pilot runs 3–6 months, and its fee is deducted from the first-year licence. Data and models stay on your site or on EU servers."
     },
     "founders": [
       {
         "name": "João Pedro Gonçalves",
         "role": "Process engineer, Novo Nordisk (Kalundborg) · MSc Applied Biotechnology, Uppsala University",
-        "bio": "He was one of seven selected for the Manufacturing Talent Programme, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits. He built Evadapt’s first prototype and tested it in a simulated bioreactor.",
-        "photo": "/team/joao.jpg"
+        "bio": "He was one of seven selected for the Manufacturing Talent Programme, coordinated three GMP validation batches and built tools that show operators when a process drifts out of limits. Together with Anton, he built Evadapt’s prototype in three weeks and tested it in a simulated bioreactor.",
+        "photo": "/team/joao.jpg",
+        "homeLine": "Fermentation process engineer, Novo Nordisk"
       },
       {
         "name": "Anton Lienhøft Larsen",
         "role": "BSc Cognition and Data Science, University of Copenhagen (in progress), specialising in machine learning",
         "bio": "He built and shipped Graphite, a technical study workspace used by him and the students he tutors. He specialises in UI/UX and software development.",
-        "photo": "/team/anton.jpg"
+        "photo": "/team/anton.jpg",
+        "homeLine": "Machine learning and software, University of Copenhagen"
       }
     ]
   }

@@ -4,9 +4,9 @@ import styles from './decision-loop.module.css';
 const steps = [
   { name: 'Sense', text: 'Reads the tank’s sensors, read-only.' },
   { name: 'Watch', text: 'Flags anything unfamiliar.' },
-  { name: 'Plan', text: 'Tries about 100 recovery plans in a model of the tank, physics corrected by machine learning, and keeps the best.', adviser: true },
-  { name: 'Check', text: 'Tests the first move of each plan on 135 versions of the tank. Only moves that stay within limits pass.' },
-  { name: 'Recommend', text: 'Shows the move to the operator, who decides.' },
+  { name: 'Plan', text: 'Tries many recovery plans in a model of the tank, physics corrected by machine learning, and keeps the best.', adviser: true },
+  { name: 'Check', text: 'Tests the first move of each plan on many versions of the tank. Only moves that stay within limits pass.' },
+  { name: 'Recommend', text: 'Shows the recommendation to the operator, who decides.' },
 ];
 
 export function DecisionLoop() {
@@ -27,6 +27,5 @@ export function DecisionLoop() {
         <p>Reads the recent history and suggests a recovery idea. Its idea joins the plans and goes through the same check. It advises; it never acts.</p>
       </aside>
     </div>
-    <figcaption className="eyebrow muted">How Evadapt decides · repeated every 30 minutes · tested in simulation</figcaption>
   </figure>;
 }

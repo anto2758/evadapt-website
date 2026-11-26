@@ -1,3 +1,5 @@
+> **Status (26 Nov 2026):** the SplitText headings, section fade-ups (AnimatedContent) and bookend illustrations described below were removed and should not come back. Current motion: the bioreactor story, a sliding story-tab bar, key presses, a still header between pages, and diagrams that draw once on entry (Progress track, Approach decision loop) via `DrawOnce`.
+
 # Homepage motion preview
 
 Approved scope: preserve the current Paper colours, contrast and copy; animate the homepage bioreactor story; add shared heading and menu motion across the preview pages; strengthen the progress and closing entrances. Verify locally and leave production unchanged.

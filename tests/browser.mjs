@@ -30,8 +30,8 @@ try {
       }
       if (route === '/') {
         const phase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
-        await expect(phase.locator(':scope > div')).toHaveCSS('background-color', colorScheme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(31, 30, 28)');
-        await expect(phase.locator(':scope > div')).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(24, 24, 24)' : 'rgb(246, 245, 242)');
+        await expect(phase.locator(':scope > div')).toHaveCSS('background-color', colorScheme === 'dark' ? 'rgb(36, 36, 36)' : 'rgb(233, 231, 226)');
+        await expect(phase.locator(':scope > div')).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(242, 240, 235)' : 'rgb(31, 30, 28)');
       }
       if ([1440, 390].includes(width)) {
         const name = route === '/' ? 'home' : route.replaceAll('/', '-').replace(/^-|-$/g, '');
@@ -75,13 +75,13 @@ try {
   await expect(page.getByText('When conditions change.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'From prototype to evidence.', exact: true })).toBeVisible();
   const currentPhase = page.locator('li').filter({ has: page.getByText('Current phase', { exact: true }) });
-  await expect(currentPhase.getByRole('heading', { name: 'Lab validation', exact: true })).toBeVisible();
+  await expect(currentPhase.getByRole('heading', { name: 'Simulation prototype', exact: true })).toBeVisible();
   await expect(currentPhase).toHaveAttribute('aria-current', 'step');
-  await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(31, 30, 28)');
+  await expect(currentPhase.locator(':scope > div')).toHaveCSS('background-color', 'rgb(233, 231, 226)');
   assert.equal(await page.locator('main').getByRole('link').first().getAttribute('href'), '/build-with-us/');
 
   await page.goto(base + '/progress/');
-  await page.getByRole('link', { name: 'Read update' }).click();
+  await page.getByRole('link', { name: 'Read the development note: testing the prototype in simulation.' }).click();
   await expect(page.getByRole('heading', { name: 'Testing the prototype in simulation', level: 1 })).toBeVisible();
   await page.goto(base + '/build-with-us/');
   await expect(page.locator('form')).toHaveCount(0);

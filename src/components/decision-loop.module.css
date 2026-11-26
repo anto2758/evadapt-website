@@ -4,7 +4,7 @@
 /* The left rail is the loop back from the last step to the first. */
 .rail{position:absolute;left:0;top:32px;bottom:32px;width:24px;border:1px solid var(--ink);border-right:0}
 .rail::after{content:"";position:absolute;right:-6px;top:-5px;border:5px solid transparent;border-left:6px solid var(--ink)}
-.rail span{position:absolute;left:-1px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font:500 12px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:var(--paper);padding:4px 8px;color:var(--muted)}
+.rail span{position:absolute;left:-1px;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font:500 var(--text-caption)/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:var(--paper);padding:4px 8px;color:var(--muted)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:24px}
 .steps li{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding:20px 24px;border:1px solid var(--line-strong);background:var(--paper)}
 .steps li+li::before{content:"";position:absolute;left:43px;top:-25px;height:24px;border-left:1px solid var(--ink)}
@@ -17,4 +17,10 @@
   .body{grid-template-columns:1fr;gap:24px}.stepsCol{padding-left:40px}
   .adviser{margin:0 0 0 40px}
   .adviser::before{display:none}
+}
+
+/* Drawn once on entry (DrawOnce): the loop-back rail rises from the last step to the first. */
+@media(prefers-reduced-motion:no-preference){
+  :global([data-draw-once]) .rail{clip-path:inset(-8px -12px -8px -24px);transition:clip-path 700ms cubic-bezier(.4,0,.2,1) 200ms}
+  :global([data-draw-once][data-armed]:not([data-inview])) .rail{clip-path:inset(calc(100% + 8px) -12px -8px -24px)}
 }

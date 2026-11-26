@@ -22,7 +22,8 @@ try {
           frames: [...root.querySelectorAll('[data-story-frame]')].filter(visible).map(e => e.dataset.storyFrame),
           clearestFrame: [...root.querySelectorAll('[data-story-frame]')].sort((a, b) => getComputedStyle(b).opacity - getComputedStyle(a).opacity)[0].dataset.storyFrame,
           clearestCaption: [...root.querySelectorAll('article[data-stage]')].sort((a, b) => getComputedStyle(b).opacity - getComputedStyle(a).opacity)[0].dataset.stage,
-          selected: [...root.querySelectorAll('nav a')].filter(e => getComputedStyle(e).borderBottomColor === 'rgb(238, 120, 60)').map(e => e.textContent),
+          // The sliding bar sits under exactly the selected tab.
+          selected: [...root.querySelectorAll('nav a')].filter(e => e.getAttribute('aria-current') === 'step' && Math.abs(parseFloat(e.parentElement.style.getPropertyValue('--mark-x')) - e.offsetLeft) < 1 && getComputedStyle(e.parentElement, '::before').backgroundColor === 'rgb(238, 120, 60)').map(e => e.textContent),
         };
       });
       const name = ['Detect', 'Adapt', 'Learn'][Number(state.stage)];

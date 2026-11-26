@@ -35,12 +35,21 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
       const links = gsap.utils.toArray<HTMLAnchorElement>('nav a', root);
       root.dataset.enhanced = 'true';
       let activeStage = -1;
+      const nav = root.querySelector<HTMLElement>('nav')!;
+      // One orange bar slides under the active tab; it follows the stage, not the raw scroll.
+      const mark = () => {
+        const link = links[Math.max(0, activeStage)];
+        nav.style.setProperty('--mark-x', `${link.offsetLeft}px`);
+        nav.style.setProperty('--mark-w', `${link.offsetWidth}px`);
+      };
       const select = (index: number) => {
         if (activeStage === index) return;
         activeStage = index;
         root.dataset.activeStage = String(index);
         links.forEach((link, i) => i === index ? link.setAttribute('aria-current', 'step') : link.removeAttribute('aria-current'));
+        mark();
       };
+      ScrollTrigger.addEventListener('refresh', mark);
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
@@ -105,6 +114,7 @@ export function StoryMotion({ children, walkthrough = false }: { children: React
         root.dataset.enhanced = 'false';
         delete root.dataset.activeStage;
         links.forEach(link => link.removeAttribute('aria-current'));
+        ScrollTrigger.removeEventListener('refresh', mark);
         root.removeEventListener('click', click);
         window.removeEventListener('hashchange', hash);
       };

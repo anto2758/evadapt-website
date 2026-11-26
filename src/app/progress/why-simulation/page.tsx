@@ -14,7 +14,7 @@ export default function SimulationUpdatePage() {
   return (
     <article>
       <header className={`container ${styles.hero}`}>
-        <p className="eyebrow liveLabel"><a href="/progress/">Progress</a> / Development note</p>
+        <p className="eyebrow"><a href="/progress/">Progress</a> / Development note</p>
         <h1 className={styles.headline}>{copy.title}</h1>
       </header>
       <div className={`container ${styles.body}`}>

@@ -17,7 +17,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><body><WebsiteThemeProvider>
+  return <html lang="en" suppressHydrationWarning><head>
+    {/* The logo reveal plays when someone arrives at Home, not each time they return to it from another page. */}
+    <script dangerouslySetInnerHTML={{ __html: "try{if(location.pathname==='/'&&document.referrer&&new URL(document.referrer).origin===location.origin)document.documentElement.setAttribute('data-logo-seen','')}catch(e){}" }} />
+  </head><body><WebsiteThemeProvider>
     <a className="skipLink" href="#content">Skip to content</a>
     <Header />
     <PageMotion>{children}</PageMotion>
