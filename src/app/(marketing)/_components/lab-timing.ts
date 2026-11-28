@@ -21,13 +21,26 @@ export const LAB_SCROLL_VH = 900;
 export const SETTLE_AT = 0.04;
 
 /**
- * Resting → sticky hold offset (vh). Large enough that progress=0 reads as a
- * calm lower hero (title + hub clear of the nav — NOT already scrolled up),
- * small enough that the first-scroll rise still feels like a micro-settle
- * (not the old 22vh+150px page-scroll).
+ * Sticky-hold hub Y as a fraction of the viewport (after the tiny rise).
+ * Kept LOW so cards sit in the lower band with air under the nav — matching
+ * the pre-gate calm resting hero. Mid-screen 0.5 jammed the composition high
+ * with empty space below ("already scrolled up").
  */
-export const SETTLE_RISE_VH = 12;
+export const SETTLE_HUB_FRAC = 0.78;
+
+/**
+ * Tiny first-scroll rise only (vh). Resting = sticky hold + this offset.
+ * Sticky hold = stay at the post-rise Y during line draw — NOT start high.
+ */
+export const SETTLE_RISE_VH = 5;
 export const SETTLE_RISE_PX = 0;
+
+/**
+ * Permanent downward shift of the whole cluster (title + hub + cards + rings).
+ * Applied at rest AND at sticky hold so resting sits ~200px lower without
+ * faking the hold by starting already high.
+ */
+export const COMPOSITION_DOWN_PX = 200;
 
 /**
  * Overlapping staggered windows — lines draw to hub while sticky/gated.
@@ -55,9 +68,12 @@ export const UNSTICK_BUFFER = 0.06;
 /** Outer rings / cards / title start easing out of sticky here — never earlier. */
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
 
-/** Soft easeOutCubic — slows into the mid-screen sticky catch. */
+/**
+ * Smoothstep — symmetric in both directions so scrolling back up eases into
+ * rest without the easeOutCubic “last bit snaps” feel.
+ */
 export function easeSettle(t: number) {
-  return 1 - (1 - t) * (1 - t) * (1 - t);
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -77,18 +93,21 @@ export function settleProgressAt(p: number): number {
 
 /**
  * Composition Y translate (CSS calc string) for a scrollYProgress sample.
- * After SETTLE_AT this is exactly `0px` — hard pin, no residual vh/px drift.
+ * Always the same `calc()` shape (never switches to bare `0px`) so Framer
+ * doesn't snap when crossing SETTLE_AT in either direction. Sticky hold keeps
+ * COMPOSITION_DOWN_PX; resting adds the tiny rise on top.
  */
 export function compositionYAt(
   p: number,
   startOffsetVh: number = SETTLE_RISE_VH,
-  startOffsetPx: number = SETTLE_RISE_PX
+  startOffsetPx: number = SETTLE_RISE_PX,
+  baseDownPx: number = COMPOSITION_DOWN_PX
 ): string {
   const eased = settleProgressAt(p);
-  if (eased >= 1) return "0px";
-  const t = 1 - eased;
-  if (startOffsetPx === 0) return `${t * startOffsetVh}vh`;
-  return `calc(${t * startOffsetVh}vh + ${t * startOffsetPx}px)`;
+  const t = 1 - Math.min(1, Math.max(0, eased));
+  const yVh = t * startOffsetVh;
+  const yPx = t * startOffsetPx + baseDownPx;
+  return `calc(${yVh}vh + ${yPx}px)`;
 }
 
 /**

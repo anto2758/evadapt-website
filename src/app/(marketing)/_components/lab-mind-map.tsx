@@ -11,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useInnermostRingLift } from "@/components/concentric-circles-background";
 
 import { useLabScroll } from "./lab-scroll";
-import { LINE_SCROLL } from "./lab-timing";
+import { LINE_SCROLL, SETTLE_HUB_FRAC } from "./lab-timing";
 
 /**
  * Vertical stem only: merge (T crotch) → hub.
@@ -32,10 +32,8 @@ const STEM_UNSTICK_SVG = (100 / MAP_H_DVH) * 490;
  * nodes, and connector strokes animate here (Framer Motion).
  */
 const VB = { w: 1290, h: 490 };
-/** Black hub center in the exact SVG — pinned to DISC_CY at mid-screen settle. */
+/** Black hub center in the exact SVG — pinned to DISC_CY at sticky-hold Y. */
 const HUB_Y = 416;
-/** Settled sticky hub frac — must match page.tsx SETTLE_HUB_FRAC. */
-const SETTLE_HUB_FRAC = 0.5;
 
 /** Exact card rects from lab-mind-map-exact.svg */
 const CARD = {

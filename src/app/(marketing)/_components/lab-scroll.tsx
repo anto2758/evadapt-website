@@ -18,6 +18,7 @@ import {
 } from "framer-motion";
 
 import {
+  COMPOSITION_DOWN_PX,
   compositionYAt,
   LAB_SCROLL_VH,
   LINES_COMPLETE_AT,
@@ -32,6 +33,7 @@ import {
 import { useMarketingScrollSurface } from "./marketing-page-shell";
 
 export {
+  COMPOSITION_DOWN_PX,
   compositionYAt,
   isCompositionPinned,
   LAB_SCROLL_VH,
@@ -42,6 +44,7 @@ export {
   minLineProgressAt,
   scrollPhaseAt,
   SETTLE_AT,
+  SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
   settleProgressAt,
@@ -70,6 +73,8 @@ export function useLabScroll() {
  * and the first motion after release stays slow (pairs with quintic ease-in).
  */
 const UNSTICK_SPRING = { stiffness: 28, damping: 34, mass: 1.35 } as const;
+/** Settle spring — smooths the return to rest so reverse scroll doesn't snap. */
+const SETTLE_SPRING = { stiffness: 140, damping: 26, mass: 0.85 } as const;
 
 /**
  * 0→1 over [0, SETTLE_AT] (eased). Drives the micro-rise into mid sticky.
@@ -110,8 +115,8 @@ export function useUnstickProgress(
 }
 
 /**
- * Tiny micro-rise into mid-screen sticky, then hard-pin at 0px.
- * Defaults to SETTLE_RISE_VH — not the old 22vh+150px page-scroll feel.
+ * Tiny micro-rise into low sticky hold (plus COMPOSITION_DOWN_PX).
+ * Settle progress is sprung so scrolling back up eases into rest — no snap.
  */
 export function useCompositionSettle(
   scrollYProgress: MotionValue<number>,
@@ -119,9 +124,17 @@ export function useCompositionSettle(
   startOffsetVh: number = SETTLE_RISE_VH,
   startOffsetPx: number = SETTLE_RISE_PX
 ) {
-  return useTransform(scrollYProgress, (p) => {
-    if (reduceMotion) return "0px";
-    return compositionYAt(p, startOffsetVh, startOffsetPx);
+  const rawProgress = useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return 1;
+    return settleProgressAt(p);
+  });
+  const sprungProgress = useSpring(rawProgress, SETTLE_SPRING);
+  return useTransform(sprungProgress, (eased) => {
+    if (reduceMotion) {
+      return `calc(0vh + ${COMPOSITION_DOWN_PX}px)`;
+    }
+    const t = 1 - Math.min(1, Math.max(0, eased));
+    return `calc(${t * startOffsetVh}vh + ${t * startOffsetPx + COMPOSITION_DOWN_PX}px)`;
   });
 }
 

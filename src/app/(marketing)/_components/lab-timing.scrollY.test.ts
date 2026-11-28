@@ -7,6 +7,7 @@
  * A gate that only freezes Y after a huge rise (old 22vh+150px) is a FAIL.
  */
 import {
+  COMPOSITION_DOWN_PX,
   compositionYAt,
   easeUnstick,
   isCompositionPinned,
@@ -16,6 +17,7 @@ import {
   minLineProgressAt,
   scrollPhaseAt,
   SETTLE_AT,
+  SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
   UNSTICK_BUFFER,
@@ -34,18 +36,37 @@ function nearly(a: number, b: number, eps = 1e-9) {
 // --- Sequence wiring ---
 assert(SETTLE_AT < 0.08, `SETTLE_AT must be tiny, got ${SETTLE_AT}`);
 assert(
-  SETTLE_RISE_VH >= 8 && SETTLE_RISE_VH <= 16,
-  `SETTLE_RISE_VH must leave a calm lower rest (8–16vh), got ${SETTLE_RISE_VH}`
+  SETTLE_RISE_VH >= 3 && SETTLE_RISE_VH <= 6,
+  `SETTLE_RISE_VH must be a tiny rise (3–6vh), got ${SETTLE_RISE_VH}`
 );
 assert(SETTLE_RISE_PX === 0, `SETTLE_RISE_PX must be 0, got ${SETTLE_RISE_PX}`);
-// progress=0 must NOT look like end-of-settle (the regression Anton hit).
 assert(
-  compositionYAt(0) === `${SETTLE_RISE_VH}vh`,
-  `mount/resting Y must be the full rise offset, got ${compositionYAt(0)}`
+  COMPOSITION_DOWN_PX === 200,
+  `COMPOSITION_DOWN_PX must be ~200px lower, got ${COMPOSITION_DOWN_PX}`
+);
+// Sticky hold must stay LOW — mid-screen 0.5 was the "already scrolled up" bug.
+assert(
+  SETTLE_HUB_FRAC >= 0.7 && SETTLE_HUB_FRAC <= 0.85,
+  `SETTLE_HUB_FRAC must stay low (0.7–0.85), got ${SETTLE_HUB_FRAC}`
+);
+// Resting = tiny rise + 200px down; sticky hold = 200px down (same calc shape).
+assert(
+  compositionYAt(0) === `calc(${SETTLE_RISE_VH}vh + ${COMPOSITION_DOWN_PX}px)`,
+  `mount/resting Y must include rise + down, got ${compositionYAt(0)}`
+);
+assert(
+  compositionYAt(SETTLE_AT) === `calc(0vh + ${COMPOSITION_DOWN_PX}px)`,
+  `sticky hold must keep COMPOSITION_DOWN_PX, got ${compositionYAt(SETTLE_AT)}`
 );
 assert(
   compositionYAt(0) !== compositionYAt(SETTLE_AT),
   "resting layout must differ from settled sticky hold"
+);
+// Always calc() shaped — bare `0px` vs calc() was the reverse-scroll snap.
+assert(
+  compositionYAt(SETTLE_AT).startsWith("calc(") &&
+    compositionYAt(0).startsWith("calc("),
+  "Y must stay calc() shaped in both directions"
 );
 assert(
   LINES_COMPLETE_AT === Math.max(...LINE_SCROLL.map((w) => w.end)),
@@ -106,19 +127,23 @@ const pinSamples = [
 ];
 
 const pinnedY = compositionYAt(SETTLE_AT);
-assert(pinnedY === "0px", `settled compositionY must be literal 0px, got ${pinnedY}`);
+assert(
+  pinnedY === `calc(0vh + ${COMPOSITION_DOWN_PX}px)`,
+  `settled compositionY must hold COMPOSITION_DOWN_PX, got ${pinnedY}`
+);
 
-// Micro-rise at p=0 must be small.
+// Micro-rise at p=0 sits on top of the permanent down shift.
 const startY = compositionYAt(0);
 assert(
-  startY === `${SETTLE_RISE_VH}vh` || startY.includes(`${SETTLE_RISE_VH}vh`),
-  `p=0 rise must be SETTLE_RISE_VH only, got ${startY}`
+  startY.includes(`${SETTLE_RISE_VH}vh`) &&
+    startY.includes(`${COMPOSITION_DOWN_PX}px`),
+  `p=0 must include rise + down, got ${startY}`
 );
 
 for (const p of pinSamples) {
   assert(isCompositionPinned(p), `expected pinned at scrollYProgress=${p}`);
   assert(
-    compositionYAt(p) === "0px",
+    compositionYAt(p) === pinnedY,
     `composition must not translate during pin (p=${p}, y=${compositionYAt(p)})`
   );
   assert(
@@ -131,7 +156,7 @@ for (const p of pinSamples) {
 for (let i = 0; i <= 500; i++) {
   const p = SETTLE_AT + (i / 500) * (UNSTICK_START - SETTLE_AT);
   assert(
-    compositionYAt(p) === "0px",
+    compositionYAt(p) === pinnedY,
     `scrollY scan: composition Y drifted at p=${p}`
   );
   assert(unstickProgressAt(p) === 0, `scrollY scan: unstick leaked at p=${p}`);

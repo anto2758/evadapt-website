@@ -22,6 +22,7 @@ import LightRays from "@/components/light-rays";
 import { LabMindMap } from "./_components/lab-mind-map";
 import {
   LabScrollProvider,
+  SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
   UNSTICK_START,
@@ -33,11 +34,10 @@ import {
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
- * Settled sticky hub — mid-screen. Composition + title start LOWER by
- * SETTLE_RISE_VH (calm resting hero, clear of the nav), then micro-rise into
- * the sticky hold and hard-pin while lines draw.
+ * Sticky-hold hub stays LOW (SETTLE_HUB_FRAC ≈ 0.72), matching the pre-gate
+ * calm hero. Resting is only SETTLE_RISE_VH further down; first scroll does a
+ * tiny rise, then hard-pin while lines draw. Never mid-screen 0.5.
  */
-const SETTLE_HUB_FRAC = 0.5;
 const HUB_Y = `${SETTLE_HUB_FRAC * 100}dvh`;
 const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
@@ -55,7 +55,7 @@ function StickyLabStage() {
   );
   const scale = useSpring(rawScale, { stiffness: 36, damping: 30, mass: 1.1 });
 
-  // Resting lower → micro-rise → mid sticky pin → release after lines+buffer.
+  // Resting lower → tiny rise → low sticky pin → release after lines+buffer.
   const settleY = useCompositionSettle(
     scrollYProgress,
     reduceMotion,
@@ -192,13 +192,13 @@ function StickyLabStage() {
         </div>
 
         {/*
-          Hero rides settleY (starts lower, rises on first scroll) and only
-          leaves with unstickY after lines + buffer. Settled top keeps clear
-          air under the nav; resting is SETTLE_RISE_VH further down.
+          Hero rides settleY with the low composition: resting sits in the
+          calm lower hero band (air under nav, hub/cards lower). Tiny rise
+          then sticky hold; leaves only with unstickY after lines + buffer.
         */}
         <motion.h1
           data-marketing-hero
-          className="pointer-events-auto absolute inset-x-4 top-[18vh] z-[5] mx-auto max-w-[16ch] text-center text-[42px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[17vh] sm:max-w-[14ch] sm:text-[64px] lg:inset-x-10 lg:top-[16vh] lg:text-[80px] lab-gpu-layer"
+          className="pointer-events-auto absolute inset-x-4 top-[14vh] z-[5] mx-auto max-w-[16ch] text-center text-[42px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[13vh] sm:max-w-[14ch] sm:text-[64px] lg:inset-x-10 lg:top-[12vh] lg:text-[80px] lab-gpu-layer"
           style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
         >
           <span
