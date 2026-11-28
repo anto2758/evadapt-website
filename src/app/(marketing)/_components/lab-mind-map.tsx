@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 /**
  * Orthogonal Manhattan path with smooth 90° fillet corners (circular arcs).
- * `points` are the polyline vertices before rounding.
  */
 function filletPath(
   points: Array<[number, number]>,
@@ -37,7 +36,6 @@ function filletPath(
     const bx = cx + outDx * r;
     const by = cy + outDy * r;
 
-    // Screen coords (y down): positive cross ⇒ clockwise sweep.
     const cross = inDx * outDy - inDy * outDx;
     const sweep = cross > 0 ? 1 : 0;
 
@@ -51,39 +49,75 @@ function filletPath(
 
 const STROKE = "#A8B8C9";
 const STROKE_WIDTH = 1.5;
-const FILLET = 20;
+const FILLET = 26;
 
-/** Composition canvas — hub at bottom, four cards branching up/out. */
-const VB = { w: 1120, h: 700 };
+/**
+ * Banking-ref topology (wide landscape), one shared coordinate box for SVG + HTML:
+ * hub bottom → vertical → T (^) → L/R chevrons → up+down → pills → short stubs into cards.
+ *
+ * Cards are inset so left/right edges stay inside the box (never clipped).
+ */
+const VB = { w: 1120, h: 520 };
 
-const HUB = { x: 560, y: 655 };
-const J0 = { x: 560, y: 430 };
-const JL = { x: 400, y: 430 };
-const JR = { x: 720, y: 430 };
+const HUB = { x: 560, y: 492 };
+const J0 = { x: 560, y: 236 };
+/** L/R chevrons immediately beside the T (banking ref), then fork up/down. */
+const JL = { x: 478, y: 236 };
+const JR = { x: 642, y: 236 };
 
-const PILL = {
-  purpose: { x: 268, y: 430 },
-  runs: { x: 188, y: 268 },
-  explore: { x: 932, y: 268 },
-  guards: { x: 852, y: 430 },
-};
+const CARD_W = 220;
+const CARD_HW = CARD_W / 2;
+const PILL_W = 100;
+const PILL_HW = PILL_W / 2;
+/** Short stub from pill outer edge to the open circle at the card face. */
+const STUB = 20;
+/** Open-circle radius — keep the whole ring outside the card so it stays visible. */
+const ANCHOR_R = 4;
 
-/** Card centers. */
+/** Card centers — inset so full cards stay inside the frame. */
+const CARD_INSET = 48;
 const CARD = {
-  tl: { x: 188, y: 125 },
-  bl: { x: 148, y: 430 },
-  tr: { x: 932, y: 125 },
-  br: { x: 972, y: 430 },
+  tl: { x: CARD_INSET + CARD_HW, y: 100 },
+  bl: { x: CARD_INSET + CARD_HW, y: 372 },
+  tr: { x: VB.w - CARD_INSET - CARD_HW, y: 100 },
+  br: { x: VB.w - CARD_INSET - CARD_HW, y: 372 },
 };
 
-/** Half-size for edge anchors (~236×188 cards). */
-const CARD_HW = 118;
-const CARD_HH = 94;
+/** Pills sit just inboard of cards, same Y, short stub between. */
+const PILL = {
+  runs: {
+    x: CARD.tl.x + CARD_HW + STUB + PILL_HW,
+    y: CARD.tl.y,
+  },
+  purpose: {
+    x: CARD.bl.x + CARD_HW + STUB + PILL_HW,
+    y: CARD.bl.y,
+  },
+  explore: {
+    x: CARD.tr.x - CARD_HW - STUB - PILL_HW,
+    y: CARD.tr.y,
+  },
+  guards: {
+    x: CARD.br.x - CARD_HW - STUB - PILL_HW,
+    y: CARD.br.y,
+  },
+};
+
+/**
+ * Open circles sit just outside the card face (not under the card),
+ * so the full ring is visible and appears to touch the edge.
+ */
+const ANCHOR = {
+  tl: { x: CARD.tl.x + CARD_HW + ANCHOR_R, y: CARD.tl.y },
+  bl: { x: CARD.bl.x + CARD_HW + ANCHOR_R, y: CARD.bl.y },
+  tr: { x: CARD.tr.x - CARD_HW - ANCHOR_R, y: CARD.tr.y },
+  br: { x: CARD.br.x - CARD_HW - ANCHOR_R, y: CARD.br.y },
+};
 
 const PATHS = {
   stem: filletPath(
     [
-      [HUB.x, HUB.y - 42],
+      [HUB.x, HUB.y - 44],
       [J0.x, J0.y],
     ],
     FILLET
@@ -102,62 +136,39 @@ const PATHS = {
     ],
     FILLET
   ),
-  // JL → up → left into Runs column (avoids the Purpose horizontal).
-  jlToRuns: filletPath(
+  // Continuous: left fork → up → through Runs pill → short stub into TL card.
+  toTl: filletPath(
     [
       [JL.x, JL.y],
       [JL.x, PILL.runs.y],
-      [PILL.runs.x, PILL.runs.y],
+      [ANCHOR.tl.x, ANCHOR.tl.y],
     ],
     FILLET
   ),
-  runsToTl: filletPath(
-    [
-      [PILL.runs.x, PILL.runs.y - 16],
-      [CARD.tl.x, CARD.tl.y + CARD_HH],
-    ],
-    FILLET
-  ),
-  toPurpose: filletPath(
+  // Left fork → down → through Purpose → into BL card.
+  toBl: filletPath(
     [
       [JL.x, JL.y],
-      [PILL.purpose.x + 52, PILL.purpose.y],
+      [JL.x, PILL.purpose.y],
+      [ANCHOR.bl.x, ANCHOR.bl.y],
     ],
     FILLET
   ),
-  purposeToBl: filletPath(
-    [
-      [PILL.purpose.x - 52, PILL.purpose.y],
-      [CARD.bl.x + CARD_HW, CARD.bl.y],
-    ],
-    FILLET
-  ),
-  jrToExplore: filletPath(
+  // Right fork → up → through Explore → into TR card.
+  toTr: filletPath(
     [
       [JR.x, JR.y],
       [JR.x, PILL.explore.y],
-      [PILL.explore.x, PILL.explore.y],
+      [ANCHOR.tr.x, ANCHOR.tr.y],
     ],
     FILLET
   ),
-  exploreToTr: filletPath(
-    [
-      [PILL.explore.x, PILL.explore.y - 16],
-      [CARD.tr.x, CARD.tr.y + CARD_HH],
-    ],
-    FILLET
-  ),
-  toGuards: filletPath(
+  // Right fork → down → through Guards → into BR card.
+  toBr: filletPath(
     [
       [JR.x, JR.y],
-      [PILL.guards.x - 52, PILL.guards.y],
-    ],
-    FILLET
-  ),
-  guardsToBr: filletPath(
-    [
-      [PILL.guards.x + 52, PILL.guards.y],
-      [CARD.br.x - CARD_HW, CARD.br.y],
+      [JR.x, PILL.guards.y],
+      [ANCHOR.br.x, ANCHOR.br.y],
     ],
     FILLET
   ),
@@ -236,33 +247,21 @@ function ConnectorSvg() {
         <path d={PATHS.stem} />
         <path d={PATHS.leftSpine} />
         <path d={PATHS.rightSpine} />
-        <path d={PATHS.jlToRuns} />
-        <path d={PATHS.runsToTl} />
-        <path d={PATHS.toPurpose} />
-        <path d={PATHS.purposeToBl} />
-        <path d={PATHS.jrToExplore} />
-        <path d={PATHS.exploreToTr} />
-        <path d={PATHS.toGuards} />
-        <path d={PATHS.guardsToBr} />
+        <path d={PATHS.toTl} />
+        <path d={PATHS.toBl} />
+        <path d={PATHS.toTr} />
+        <path d={PATHS.toBr} />
       </g>
 
       <Junction x={J0.x} y={J0.y} dir="up" />
       <Junction x={JL.x} y={JL.y} dir="left" />
       <Junction x={JR.x} y={JR.y} dir="right" />
 
-      <Anchor x={PILL.purpose.x - 52} y={PILL.purpose.y} />
-      <Anchor x={PILL.purpose.x + 52} y={PILL.purpose.y} />
-      <Anchor x={PILL.runs.x} y={PILL.runs.y + 16} />
-      <Anchor x={PILL.runs.x} y={PILL.runs.y - 16} />
-      <Anchor x={PILL.explore.x} y={PILL.explore.y + 16} />
-      <Anchor x={PILL.explore.x} y={PILL.explore.y - 16} />
-      <Anchor x={PILL.guards.x - 52} y={PILL.guards.y} />
-      <Anchor x={PILL.guards.x + 52} y={PILL.guards.y} />
-
-      <Anchor x={CARD.tl.x} y={CARD.tl.y + CARD_HH} />
-      <Anchor x={CARD.bl.x + CARD_HW} y={CARD.bl.y} />
-      <Anchor x={CARD.tr.x} y={CARD.tr.y + CARD_HH} />
-      <Anchor x={CARD.br.x - CARD_HW} y={CARD.br.y} />
+      {/* Only card-edge open circles — banking ref style. */}
+      <Anchor x={ANCHOR.tl.x} y={ANCHOR.tl.y} />
+      <Anchor x={ANCHOR.bl.x} y={ANCHOR.bl.y} />
+      <Anchor x={ANCHOR.tr.x} y={ANCHOR.tr.y} />
+      <Anchor x={ANCHOR.br.x} y={ANCHOR.br.y} />
     </svg>
   );
 }
@@ -282,18 +281,14 @@ function GlassCard({
 }
 
 function PillLabel({
-  className,
   icon,
   label,
 }: {
-  className?: string;
   icon: ReactNode;
   label: string;
 }) {
   return (
-    <div
-      className={`lab-pill pointer-events-auto inline-flex items-center gap-1.5 ${className ?? ""}`}
-    >
+    <div className="lab-pill pointer-events-auto inline-flex w-full items-center justify-center gap-1.5">
       <span className="lab-pill-icon" aria-hidden="true">
         {icon}
       </span>
@@ -304,7 +299,7 @@ function PillLabel({
 
 function HubMark() {
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-2">
       <div className="lab-pill">Lab core</div>
       <div className="lab-hub-mark" aria-hidden="true">
         <span className="lab-hub-ring lab-hub-ring--outer" />
@@ -382,28 +377,28 @@ function IconShield() {
 
 function CardSimulations() {
   return (
-    <GlassCard className="w-[236px] p-4">
-      <div className="relative mb-3 h-[88px]">
-        <div className="absolute inset-x-3 top-1 h-[68px] rounded-[18px] bg-[#EEF3F8]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]" />
-        <div className="absolute inset-x-5 top-4 h-[68px] rounded-[18px] bg-[#F4F7FB]/88 shadow-[0_8px_18px_rgba(70,100,140,0.05)]" />
-        <div className="absolute inset-x-7 top-7 flex h-[68px] items-end justify-between rounded-[18px] bg-gradient-to-b from-white to-[#F2F6FA] px-3.5 pb-3 pt-2.5 shadow-[0_10px_22px_rgba(70,100,140,0.08)]">
+    <GlassCard className="w-full p-3">
+      <div className="relative mb-2 h-[64px]">
+        <div className="absolute inset-x-2 top-0.5 h-[50px] rounded-[14px] bg-[#EEF3F8]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]" />
+        <div className="absolute inset-x-3.5 top-2.5 h-[50px] rounded-[14px] bg-[#F4F7FB]/88 shadow-[0_8px_18px_rgba(70,100,140,0.05)]" />
+        <div className="absolute inset-x-5 top-[18px] flex h-[50px] items-end justify-between rounded-[14px] bg-gradient-to-b from-white to-[#F2F6FA] px-2.5 pb-2 pt-1.5 shadow-[0_10px_22px_rgba(70,100,140,0.08)]">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#8A97A8]">
+            <p className="text-[9px] font-medium uppercase tracking-[0.08em] text-[#8A97A8]">
               Seed
             </p>
-            <p className="mt-0.5 text-[13px] font-medium tracking-[-0.02em] text-[#1C2430]">
+            <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
               World A
             </p>
           </div>
-          <div className="rounded-full bg-[#1C2430] px-2.5 py-1 text-[10px] font-medium text-white">
+          <div className="rounded-full bg-[#1C2430] px-2 py-0.5 text-[9px] font-medium text-white">
             sim
           </div>
         </div>
       </div>
-      <p className="text-[13px] font-medium tracking-[-0.02em] text-[#1C2430]">
+      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
         Simulations
       </p>
-      <p className="mt-1 text-[12px] leading-snug text-[#6B7C90]">
+      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
         Controlled worlds for probing dynamics — placeholder theme.
       </p>
     </GlassCard>
@@ -412,25 +407,25 @@ function CardSimulations() {
 
 function CardWorldModels() {
   return (
-    <GlassCard className="w-[236px] p-4">
-      <div className="mb-3 flex h-[88px] flex-col justify-center gap-2 px-1">
-        <div className="self-start rounded-2xl bg-[#1C2430] px-3 py-1.5 text-[11px] font-medium text-white">
+    <GlassCard className="w-full p-3">
+      <div className="mb-2 flex h-[64px] flex-col justify-center gap-1 px-0.5">
+        <div className="self-start rounded-2xl bg-[#1C2430] px-2.5 py-1 text-[10px] font-medium text-white">
           Latent sketch
         </div>
-        <div className="self-end rounded-2xl border border-white/80 bg-white/75 px-3 py-1.5 text-[11px] text-[#3A4656] shadow-[0_4px_12px_rgba(70,100,140,0.06)]">
+        <div className="self-end rounded-2xl border border-white/80 bg-white/75 px-2.5 py-1 text-[10px] text-[#3A4656] shadow-[0_4px_12px_rgba(70,100,140,0.06)]">
           Rollout in the loop
         </div>
-        <div className="flex items-center gap-2 self-start text-[#8A97A8]">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#E8EEF5] text-[11px]">
+        <div className="flex items-center gap-1.5 self-start text-[#8A97A8]">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#E8EEF5] text-[10px]">
             ⌁
           </span>
-          <span className="text-[11px]">State → next</span>
+          <span className="text-[10px]">State → next</span>
         </div>
       </div>
-      <p className="text-[13px] font-medium tracking-[-0.02em] text-[#1C2430]">
+      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
         World models
       </p>
-      <p className="mt-1 text-[12px] leading-snug text-[#6B7C90]">
+      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
         Compact predictors for imagined steps — lab direction, not a claim.
       </p>
     </GlassCard>
@@ -439,17 +434,17 @@ function CardWorldModels() {
 
 function CardExplore() {
   return (
-    <GlassCard className="w-[236px] p-4">
-      <div className="relative mb-3 h-[88px] overflow-hidden rounded-[18px] bg-gradient-to-b from-[#F8FBFE] to-[#EEF3F8] px-3 pt-3">
-        <div className="absolute right-3 top-3 rounded-full bg-[#1C2430] px-2 py-0.5 text-[10px] font-medium text-white">
+    <GlassCard className="w-full p-3">
+      <div className="relative mb-2 h-[64px] overflow-hidden rounded-[14px] bg-gradient-to-b from-[#F8FBFE] to-[#EEF3F8] px-2.5 pt-2">
+        <div className="absolute right-2 top-2 rounded-full bg-[#1C2430] px-1.5 py-0.5 text-[9px] font-medium text-white">
           Δ +0.4
         </div>
-        <p className="text-[11px] text-[#8A97A8]">Holdout sketch</p>
-        <p className="mt-0.5 text-[22px] font-medium tracking-[-0.04em] text-[#1C2430]">
+        <p className="text-[10px] text-[#8A97A8]">Holdout sketch</p>
+        <p className="text-[18px] font-medium tracking-[-0.04em] text-[#1C2430]">
           0.82
         </p>
         <svg
-          className="absolute inset-x-0 bottom-0 h-[40px] w-full"
+          className="absolute inset-x-0 bottom-0 h-[28px] w-full"
           viewBox="0 0 220 40"
           fill="none"
           aria-hidden
@@ -461,20 +456,12 @@ function CardExplore() {
             strokeLinecap="round"
           />
           <circle cx="162" cy="18" r="3.2" fill="#1C2430" />
-          <circle
-            cx="162"
-            cy="18"
-            r="6"
-            stroke="#1C2430"
-            strokeOpacity="0.18"
-            strokeWidth="1"
-          />
         </svg>
       </div>
-      <p className="text-[13px] font-medium tracking-[-0.02em] text-[#1C2430]">
+      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
         Exploration
       </p>
-      <p className="mt-1 text-[12px] leading-snug text-[#6B7C90]">
+      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
         Sample metrics for a run sketch — illustrative only.
       </p>
     </GlassCard>
@@ -483,17 +470,17 @@ function CardExplore() {
 
 function CardSafety() {
   return (
-    <GlassCard className="w-[236px] overflow-hidden p-4 pb-0">
-      <div className="mb-2 rounded-2xl bg-white/60 px-3 py-2 text-[11px] leading-snug text-[#3A4656] shadow-[0_4px_14px_rgba(70,100,140,0.05)]">
+    <GlassCard className="w-full overflow-hidden p-3 pb-0">
+      <div className="mb-1 rounded-2xl bg-white/60 px-2.5 py-1.5 text-[10px] leading-snug text-[#3A4656] shadow-[0_4px_14px_rgba(70,100,140,0.05)]">
         Ready to probe failure modes in
       </div>
-      <p className="text-[13px] font-medium tracking-[-0.02em] text-[#1C2430]">
+      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
         Safety themes
       </p>
-      <p className="mt-1 text-[12px] leading-snug text-[#6B7C90]">
+      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
         Boundaries and held-out checks as a lab posture.
       </p>
-      <div className="relative mx-auto mt-1 h-[64px] w-[140px]">
+      <div className="relative mx-auto mt-0.5 h-[48px] w-[110px]">
         <svg
           viewBox="0 0 140 64"
           className="h-full w-full"
@@ -519,15 +506,18 @@ function CardSafety() {
   );
 }
 
+/** Position in the shared VB box — % of the aspect-locked map frame. */
 function AbsoluteAt({
   x,
   y,
   z = 1,
+  w,
   children,
 }: {
   x: number;
   y: number;
   z?: number;
+  w?: number;
   children: ReactNode;
 }) {
   return (
@@ -536,6 +526,7 @@ function AbsoluteAt({
       style={{
         left: `${(x / VB.w) * 100}%`,
         top: `${(y / VB.h) * 100}%`,
+        width: w != null ? `${(w / VB.w) * 100}%` : undefined,
         transform: "translate(-50%, -50%)",
         zIndex: z,
       }}
@@ -547,65 +538,96 @@ function AbsoluteAt({
 
 function DesktopMap() {
   return (
+    /*
+      Critical: the frame MUST keep exact aspect ratio under both width and
+      height caps. If width stays 100% while max-height shrinks height, SVG
+      letterboxes but HTML % positions use the full width → cards clip and
+      connectors float (the broken H-bar / ∞ state).
+    */
     <div
-      className="relative mx-auto hidden w-full max-w-[1120px] md:block"
-      style={{ aspectRatio: `${VB.w} / ${VB.h}` }}
+      className="hidden h-full w-full md:grid md:place-items-center"
+      style={{ containerType: "size" }}
     >
-      <ConnectorSvg />
-
       <div
-        className="absolute"
+        className="relative"
         style={{
-          left: `${(HUB.x / VB.w) * 100}%`,
-          top: `${(HUB.y / VB.h) * 100}%`,
-          transform: "translate(-50%, -92%)",
+          aspectRatio: `${VB.w} / ${VB.h}`,
+          width: `min(100cqw, calc(100cqh * ${VB.w} / ${VB.h}))`,
+          height: `min(100cqh, calc(100cqw * ${VB.h} / ${VB.w}))`,
         }}
       >
-        <HubMark />
+        <ConnectorSvg />
+
+        <div
+          className="absolute"
+          style={{
+            left: `${(HUB.x / VB.w) * 100}%`,
+            top: `${(HUB.y / VB.h) * 100}%`,
+            transform: "translate(-50%, -92%)",
+          }}
+        >
+          <HubMark />
+        </div>
+
+        <AbsoluteAt x={PILL.runs.x} y={PILL.runs.y} z={1} w={PILL_W}>
+          <PillLabel icon={<IconLayers />} label="Runs" />
+        </AbsoluteAt>
+        <AbsoluteAt x={PILL.purpose.x} y={PILL.purpose.y} z={1} w={PILL_W}>
+          <PillLabel icon={<IconOrbit />} label="Purpose" />
+        </AbsoluteAt>
+        <AbsoluteAt x={PILL.explore.x} y={PILL.explore.y} z={1} w={PILL_W}>
+          <PillLabel icon={<IconSpark />} label="Explore" />
+        </AbsoluteAt>
+        <AbsoluteAt x={PILL.guards.x} y={PILL.guards.y} z={1} w={PILL_W}>
+          <PillLabel icon={<IconShield />} label="Guards" />
+        </AbsoluteAt>
+
+        <AbsoluteAt x={CARD.tl.x} y={CARD.tl.y} z={2} w={CARD_W}>
+          <CardSimulations />
+        </AbsoluteAt>
+        <AbsoluteAt x={CARD.bl.x} y={CARD.bl.y} z={2} w={CARD_W}>
+          <CardWorldModels />
+        </AbsoluteAt>
+        <AbsoluteAt x={CARD.tr.x} y={CARD.tr.y} z={2} w={CARD_W}>
+          <CardExplore />
+        </AbsoluteAt>
+        <AbsoluteAt x={CARD.br.x} y={CARD.br.y} z={2} w={CARD_W}>
+          <CardSafety />
+        </AbsoluteAt>
       </div>
-
-      <AbsoluteAt x={PILL.purpose.x} y={PILL.purpose.y} z={1}>
-        <PillLabel icon={<IconOrbit />} label="Purpose" />
-      </AbsoluteAt>
-      <AbsoluteAt x={PILL.runs.x} y={PILL.runs.y} z={1}>
-        <PillLabel icon={<IconLayers />} label="Runs" />
-      </AbsoluteAt>
-      <AbsoluteAt x={PILL.explore.x} y={PILL.explore.y} z={1}>
-        <PillLabel icon={<IconSpark />} label="Explore" />
-      </AbsoluteAt>
-      <AbsoluteAt x={PILL.guards.x} y={PILL.guards.y} z={1}>
-        <PillLabel icon={<IconShield />} label="Guards" />
-      </AbsoluteAt>
-
-      <AbsoluteAt x={CARD.tl.x} y={CARD.tl.y} z={2}>
-        <CardSimulations />
-      </AbsoluteAt>
-      <AbsoluteAt x={CARD.bl.x} y={CARD.bl.y} z={2}>
-        <CardWorldModels />
-      </AbsoluteAt>
-      <AbsoluteAt x={CARD.tr.x} y={CARD.tr.y} z={2}>
-        <CardExplore />
-      </AbsoluteAt>
-      <AbsoluteAt x={CARD.br.x} y={CARD.br.y} z={2}>
-        <CardSafety />
-      </AbsoluteAt>
     </div>
   );
 }
 
 function MobileStack() {
   return (
-    <div className="mx-auto flex w-full max-w-[320px] flex-col items-center gap-5 md:hidden">
+    <div className="mx-auto flex w-full max-w-[300px] flex-col items-center gap-4 md:hidden">
       <HubMark />
       <div className="lab-mobile-stem" aria-hidden="true" />
-      <PillLabel icon={<IconLayers />} label="Runs" />
-      <CardSimulations />
-      <PillLabel icon={<IconOrbit />} label="Purpose" />
-      <CardWorldModels />
-      <PillLabel icon={<IconSpark />} label="Explore" />
-      <CardExplore />
-      <PillLabel icon={<IconShield />} label="Guards" />
-      <CardSafety />
+      <div className="w-[100px]">
+        <PillLabel icon={<IconLayers />} label="Runs" />
+      </div>
+      <div className="w-full">
+        <CardSimulations />
+      </div>
+      <div className="w-[100px]">
+        <PillLabel icon={<IconOrbit />} label="Purpose" />
+      </div>
+      <div className="w-full">
+        <CardWorldModels />
+      </div>
+      <div className="w-[100px]">
+        <PillLabel icon={<IconSpark />} label="Explore" />
+      </div>
+      <div className="w-full">
+        <CardExplore />
+      </div>
+      <div className="w-[100px]">
+        <PillLabel icon={<IconShield />} label="Guards" />
+      </div>
+      <div className="w-full">
+        <CardSafety />
+      </div>
     </div>
   );
 }
@@ -615,13 +637,15 @@ export function LabMindMap() {
     <section
       id="lab-map"
       aria-label="Lab themes"
-      className="relative z-[2] mx-auto flex w-full max-w-[1200px] flex-col items-center px-4 pb-28 pt-6 sm:px-8 sm:pb-36 sm:pt-10"
+      className="relative z-[2] mx-auto flex min-h-0 w-full flex-1 flex-col items-center"
     >
-      <p className="pointer-events-auto mb-8 max-w-[38ch] text-center text-[13px] leading-relaxed text-[#5C6B7E] sm:mb-10 sm:text-[14px]">
+      <p className="pointer-events-auto mb-1.5 max-w-[38ch] shrink-0 text-center text-[12px] leading-relaxed text-[#5C6B7E] sm:mb-2 sm:text-[13px]">
         Themes we explore in the lab — sketches, not product promises.
       </p>
-      <DesktopMap />
-      <MobileStack />
+      <div className="min-h-0 w-full flex-1">
+        <DesktopMap />
+        <MobileStack />
+      </div>
     </section>
   );
 }
