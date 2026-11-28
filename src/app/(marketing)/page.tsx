@@ -23,6 +23,7 @@ import LightRays from "@/components/light-rays";
 import { LabMindMap } from "./_components/lab-mind-map";
 import {
   LabScrollProvider,
+  useCompositionSettle,
   useCompositionUnstick,
   useLabScroll,
   useUnstickProgress,
@@ -30,10 +31,13 @@ import {
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
- * Cover baseline (CIRCLES_COVER_H) × CIRCLES_DISPLAY_SCALE (~0.8).
- * Layer top pins DISC_CY to the same hub Y as the mind-map (frac + HUB_DOWN_PX).
+ * Settled sticky hub — mid-screen. Composition starts lower and rises here.
+ * Layer top pins DISC_CY to the same hub Y as the mind-map.
  */
-const HUB_Y = `calc(${HUB_VIEWPORT_FRAC * 100}dvh + ${HUB_DOWN_PX}px)`;
+const SETTLE_HUB_FRAC = 0.5;
+/** Start hub near lower first viewport (matches normal-scroll ref). */
+const START_OFFSET_VH = (HUB_VIEWPORT_FRAC - SETTLE_HUB_FRAC) * 100;
+const HUB_Y = `${SETTLE_HUB_FRAC * 100}dvh`;
 const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 const CIRCLES_LAYER_TOP = `calc(${HUB_Y} - ${DISC_CY} * 100dvh / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
@@ -46,7 +50,13 @@ function StickyLabStage() {
   const rawScale = useTransform(scrollYProgress, [0, 0.55, 1], [1, 1.035, 1.05]);
   const scale = useSpring(rawScale, { stiffness: 60, damping: 20, mass: 0.9 });
 
-  // After lines hit hub + buffer: outer composition eases into normal scroll.
+  // Normal scroll rise → mid sticky, then outer release after lines.
+  const settleY = useCompositionSettle(
+    scrollYProgress,
+    reduceMotion,
+    START_OFFSET_VH,
+    HUB_DOWN_PX
+  );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(scrollYProgress, reduceMotion);
 
@@ -61,15 +71,17 @@ function StickyLabStage() {
       className="sticky top-0 h-dvh overflow-hidden [contain:paint]"
       style={{ backgroundColor: FIELD_COLOR }}
     >
+      {/* Whole composition rises with scroll, then center holds mid-screen. */}
       <motion.div
         className="absolute inset-0 lab-gpu-layer"
         style={
           reduceMotion
             ? undefined
             : {
+                y: settleY,
                 scale,
                 translateZ: 0,
-                transformOrigin: `50% calc(${HUB_VIEWPORT_FRAC * 100}% + ${HUB_DOWN_PX}px)`,
+                transformOrigin: `50% ${SETTLE_HUB_FRAC * 100}%`,
               }
         }
       >
@@ -87,8 +99,8 @@ function StickyLabStage() {
         </div>
 
         {/*
-          Outer rings trail per-disc via unstickProgress (smaller lag longer).
-          Light + underbelly fade use the full composition unstick.
+          2nd+3rd smallest rings trail lightly via unstickProgress.
+          Light + underbelly fade leave with the outer composition.
         */}
         <div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
@@ -146,7 +158,7 @@ function StickyLabStage() {
           />
         </motion.div>
 
-        {/* Innermost disc — stays sticky with black hub. */}
+        {/* Innermost disc — stays sticky with black hub after settle. */}
         <div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2"
           style={circlesStyle}
@@ -191,7 +203,10 @@ function StickyLabStage() {
               </span>
             </motion.h1>
 
-            <LabMindMap unstickY={unstickY} />
+            <LabMindMap
+              unstickY={unstickY}
+              unstickProgress={unstickProgress}
+            />
           </section>
         </main>
       </motion.div>

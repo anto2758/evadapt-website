@@ -334,12 +334,13 @@ function useRingLift(
 
 /**
  * Full-viewport exit in SVG units (−100vh ≈ −COVER/SCALE).
- * Smaller rings trail longer/closer; middle (~index 2) stops near screen center.
+ * 2nd+3rd smallest (indices 2, 1) trail lightly; outermost leaves fully;
+ * innermost (3) stays sticky with the hub.
  */
 const EXIT_FULL_SVG = CIRCLES_COVER_H / CIRCLES_DISPLAY_SCALE;
 /** End travel as fraction of full exit — ring 2 ≈ center of screen. */
 const EXIT_FACTOR = [1, 0.72, 0.38, 0] as const;
-/** Extra delay so smaller rings lag further behind the outer exit. */
+/** Extra delay so 2nd+3rd smallest lag behind the outer exit. */
 const EXIT_DELAY = [0, 0.1, 0.22, 1] as const;
 
 function useRingExit(

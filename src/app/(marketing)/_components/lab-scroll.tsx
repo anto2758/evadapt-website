@@ -34,8 +34,8 @@ export function useLabScroll() {
 }
 
 /**
- * Scroll runway in vh. Was 300 → 600 (half speed), now 900 (~half again).
- * Same progress windows (line draw, lifts) take 1.5× more scroll distance.
+ * Scroll runway in vh. Early fraction is normal rise-to-mid; rest holds sticky
+ * for line draw, then a short release.
  */
 export const LAB_SCROLL_VH = 900;
 
@@ -51,9 +51,36 @@ export const UNSTICK_BUFFER = 0.1;
 /** Outer rings / cards / hero start easing out of sticky here. */
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
 
-/** Soft easeInQuint — rest rise stays near-sticky much longer. */
+/**
+ * Progress where the center disc finishes settling mid-screen.
+ * Before this: whole composition rises with scroll (normal feel).
+ * After: innermost holds sticky; lines draw.
+ */
+export const SETTLE_AT = 0.14;
+
+/** Soft easeOutCubic — slows into the mid-screen sticky catch. */
+export function easeSettle(t: number) {
+  return 1 - (1 - t) * (1 - t) * (1 - t);
+}
+
+/** Soft easeInQuad — light trail release, not a snap. */
 export function easeUnstick(t: number) {
-  return t * t * t * t * t;
+  return t * t;
+}
+
+/**
+ * 0→1 over [0, SETTLE_AT] (eased). Drives the normal-scroll rise into mid sticky.
+ */
+export function useSettleProgress(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return 1;
+    if (p <= 0) return 0;
+    if (p >= SETTLE_AT) return 1;
+    return easeSettle(p / SETTLE_AT);
+  });
 }
 
 /**
@@ -71,8 +98,24 @@ export function useUnstickProgress(
 }
 
 /**
+ * Normal-scroll rise into mid-screen sticky, then hold.
+ * Positive offset starts lower; settles to 0 at SETTLE_AT.
+ */
+export function useCompositionSettle(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null,
+  startOffsetVh: number,
+  startOffsetPx = 0
+) {
+  const progress = useSettleProgress(scrollYProgress, reduceMotion);
+  return useTransform(progress, (eased) => {
+    const t = 1 - eased;
+    return `calc(${t * startOffsetVh}vh + ${t * startOffsetPx}px)`;
+  });
+}
+
+/**
  * Ease outer composition into normal scroll after hub + buffer.
- * Starts near-sticky (slow), then approaches scroll travel so it feels released.
  * Returns CSS `vh` strings for HTML `motion` layers.
  */
 export function useCompositionUnstick(
