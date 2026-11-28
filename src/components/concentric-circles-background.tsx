@@ -7,7 +7,12 @@ export const DISC_CY = 1100;
 const CX = DISC_CX;
 const CY = DISC_CY;
 export const VIEW_W = 1512;
-/** Mid-lower first viewport — large rings, hub on innermost center. */
+/**
+ * First-viewport cover height from pre-blow-up scale (b06c5e5 / 9a616d9).
+ * Display scale = dvh / COVER — not full-bleed 100vw (that read ~8× too large).
+ */
+export const CIRCLES_COVER_H = 1120;
+/** Mid-lower first viewport — hub on innermost disc center. */
 export const HUB_VIEWPORT_FRAC = 0.72;
 const MAX_RING_R = 720;
 const FAR_SHADOW_PAD = Math.ceil(42 * 3.2 + 3 + 16);

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CIRCLES_COVER_H,
   ConcentricCirclesBackground,
   DISC_CY,
   FIELD_COLOR,
@@ -14,12 +15,12 @@ import { LabMindMap } from "./_components/lab-mind-map";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
- * Full-bleed width scale (large rings). Top is chosen so DISC_CY lands at
- * HUB_VIEWPORT_FRAC — same anchor as the mind-map black hub.
+ * Pre-blow-up cover scale (CIRCLES_COVER_H = 1120): CSS px / SVG unit = dvh / COVER.
+ * Layer is centered; top pins DISC_CY to HUB_VIEWPORT_FRAC (same as mind-map hub).
  */
-const CIRCLES_LAYER_WIDTH = "100vw";
-const CIRCLES_LAYER_HEIGHT = `calc(100vw * ${CIRCLES_VIEW_H} / ${CIRCLES_VIEW_W})`;
-const CIRCLES_LAYER_TOP = `calc(${HUB_VIEWPORT_FRAC * 100}dvh - ${DISC_CY} * 100vw / ${CIRCLES_VIEW_W})`;
+const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H})`;
+const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H})`;
+const CIRCLES_LAYER_TOP = `calc(${HUB_VIEWPORT_FRAC * 100}dvh - ${DISC_CY} * 100dvh / ${CIRCLES_COVER_H})`;
 
 export default function MarketingPage() {
   return (
@@ -29,7 +30,7 @@ export default function MarketingPage() {
         className="relative h-[300vh]"
         style={{ backgroundColor: FIELD_COLOR }}
       >
-        {/* Soft neumorphic discs — large, nudged down; no scroll wipe. */}
+        {/* Soft neumorphic discs — original cover scale; hub-anchored. */}
         <div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
           style={{

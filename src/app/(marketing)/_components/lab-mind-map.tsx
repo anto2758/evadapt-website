@@ -293,7 +293,8 @@ function CardSafety() {
 function DesktopMap() {
   // Cards sit above the hub; hub pins to innermost disc center (HUB_VIEWPORT_FRAC).
   const hubFrac = HUB_Y / VB.h;
-  const mapH = `min(42dvh, calc((100vw - 48px) * ${VB.h} / ${VB.w}), 380px)`;
+  // A bit larger than the 42dvh/380px fit; keep hub pin + proportions.
+  const mapH = `min(48dvh, calc((100vw - 32px) * ${VB.h} / ${VB.w}), 430px)`;
 
   return (
     <div className="absolute inset-0 hidden md:block">
@@ -358,7 +359,7 @@ function MobileCard({ children }: { children: ReactNode }) {
 
 function MobileStack() {
   return (
-    <div className="mx-auto flex w-full max-w-[300px] flex-col items-center gap-4 md:hidden">
+    <div className="mx-auto flex w-full max-w-[320px] flex-col items-center gap-4 md:hidden">
       <HubMark />
       <div className="lab-mobile-stem" aria-hidden="true" />
       <div className="w-[100px]">
