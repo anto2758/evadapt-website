@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 
 import {
@@ -24,7 +24,6 @@ import {
   SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
-  UNSTICK_START,
   useCenterSlowY,
   useCompositionSettle,
   useCompositionUnstick,
@@ -43,19 +42,15 @@ const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H
 const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 const CIRCLES_LAYER_TOP = `calc(${HUB_Y} - ${DISC_CY} * 100dvh / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 
+/** Unmount WebGL rays once chrome has mostly left — stops RAF during deep scroll. */
+const RAYS_OFF_AT = 0.55;
+
 function StickyLabStage() {
   const { scrollYProgress } = useLabScroll();
   const reduceMotion = useReducedMotion();
 
-  // Zoom only after the hard unstick gate — no scale drift while lines draw.
-  const rawScale = useTransform(
-    scrollYProgress,
-    [0, UNSTICK_START, 1],
-    [1, 1, 1.05]
-  );
-  const scale = useSpring(rawScale, { stiffness: 36, damping: 30, mass: 1.1 });
-
   // Resting lower → tiny rise → low sticky pin → release after lines+buffer.
+  // No post-gate scale spring — that lagged then snapped (fake accelerate).
   const settleY = useCompositionSettle(
     scrollYProgress,
     reduceMotion,
@@ -66,6 +61,14 @@ function StickyLabStage() {
   const unstickY = useCompositionUnstick(unstickProgress);
   // Centre disc only — eases toward mid while the rest leaves at linear speed.
   const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
+
+  const [raysOn, setRaysOn] = useState(true);
+  useMotionValueEvent(unstickProgress, "change", (u) => {
+    setRaysOn(u < RAYS_OFF_AT);
+  });
+  useEffect(() => {
+    setRaysOn(unstickProgress.get() < RAYS_OFF_AT);
+  }, [unstickProgress]);
 
   const circlesStyle = {
     top: CIRCLES_LAYER_TOP,
@@ -83,6 +86,7 @@ function StickyLabStage() {
         Title + hub share settleY: progress=0 is the calm lower resting layout
         (NOT end-of-settle under the nav). First scroll rises SETTLE_RISE_VH,
         then this layer hard-pins at 0px while lines draw.
+        Scale stays 1 — no elastic zoom after the gate.
       */}
       <motion.div
         className="absolute inset-0 lab-gpu-layer"
@@ -92,9 +96,7 @@ function StickyLabStage() {
             ? undefined
             : {
                 y: settleY,
-                scale,
                 translateZ: 0,
-                transformOrigin: `50% ${SETTLE_HUB_FRAC * 100}%`,
               }
         }
       >
@@ -130,38 +132,40 @@ function StickyLabStage() {
             />
           </div>
         </motion.div>
-        <motion.div
-          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
-          style={{
-            ...circlesStyle,
-            y: reduceMotion ? 0 : unstickY,
-            translateZ: 0,
-          }}
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1]"
+        {raysOn ? (
+          <motion.div
+            className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
+            style={{
+              ...circlesStyle,
+              y: reduceMotion ? 0 : unstickY,
+              translateZ: 0,
+            }}
           >
-            <LightRays
-              raysOrigin="top-center"
-              raysColor="#C8D4E4"
-              lightMode
-              followMouse
-              mouseInfluence={0.05}
-              intensity={0.35}
-              opacity={0.22}
-              glow={0.25}
-              haze={0.12}
-              lightSpread={0.65}
-              rayLength={2.2}
-              rayDensity={0.85}
-              raysSpeed={0.55}
-              cursorShadow={false}
-              clickPulse={false}
-              pulsating={false}
-            />
-          </div>
-        </motion.div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[1]"
+            >
+              <LightRays
+                raysOrigin="top-center"
+                raysColor="#C8D4E4"
+                lightMode
+                followMouse
+                mouseInfluence={0.05}
+                intensity={0.35}
+                opacity={0.22}
+                glow={0.25}
+                haze={0.12}
+                lightSpread={0.65}
+                rayLength={2.2}
+                rayDensity={0.85}
+                raysSpeed={0.55}
+                cursorShadow={false}
+                clickPulse={false}
+                pulsating={false}
+              />
+            </div>
+          </motion.div>
+        ) : null}
 
         {/* Underbelly gradient leaves with the rest at linear unstick. */}
         <motion.div

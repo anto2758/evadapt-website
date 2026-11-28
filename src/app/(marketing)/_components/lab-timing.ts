@@ -7,8 +7,8 @@
  *   1. [0, SETTLE_AT]                 — tiny micro-rise into sticky hold
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
- *   4. [UNSTICK_START, 1]             — release at normal scroll speed;
- *                                      only the centre disc eases toward mid
+ *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre disc eases to mid
+ *   5. (UNSTICK_END, 1]               — motion frozen off-screen (no remap)
  */
 
 /** Scroll runway in vh — long enough for slow post-gate exit. */
@@ -77,6 +77,16 @@ export const UNSTICK_BUFFER = 0.06;
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
 
 /**
+ * Progress span after UNSTICK_START to finish the −100vh exit.
+ * ≈ one viewport of the LAB_SCROLL_VH runway so leave ≈ 1:1 with scroll,
+ * then freeze — no exotic remapping across the remaining deep sticky runway.
+ */
+export const UNSTICK_SPAN = 100 / LAB_SCROLL_VH;
+
+/** Progress where exit motion values freeze at their off-screen end state. */
+export const UNSTICK_END = UNSTICK_START + UNSTICK_SPAN;
+
+/**
  * Smoothstep — symmetric in both directions so scrolling back up eases into
  * rest without the easeOutCubic “last bit snaps” feel.
  */
@@ -93,11 +103,11 @@ export function easeUnstick(t: number) {
 }
 
 /**
- * Ease-out for the centre disc only — starts with the composition, then
- * slows as it approaches mid-screen while everything else keeps linear speed.
+ * Gentle ease-out for the centre disc only — leads linear early, then slows
+ * toward mid. Quadratic (not ^4) so the first frames don't race at 4× speed.
  */
 export function easeCenterSlow(t: number) {
-  return 1 - Math.pow(1 - t, 4);
+  return 1 - Math.pow(1 - t, 2);
 }
 
 /**
@@ -159,22 +169,26 @@ export function compositionYAt(
 }
 
 /**
- * Raw unstick 0→1 (pre-spring). HARD GATE: exactly 0 until UNSTICK_START.
- * Linear with scroll after the gate (normal speed).
+ * Raw unstick 0→1. HARD GATE: exactly 0 until UNSTICK_START.
+ * Linear ≈1:1 with scroll over UNSTICK_SPAN, then frozen at 1 so deep
+ * scroll does not keep remapping transforms (lag + fake accelerate).
  */
 export function unstickProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;
-  const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
+  if (p >= UNSTICK_END) return 1;
+  const t = (p - UNSTICK_START) / UNSTICK_SPAN;
   return easeUnstick(t);
 }
 
 /**
  * Centre-disc progress 0→1 after UNSTICK_START — ease-out so it slows toward
- * mid-screen while cards/rings/title keep linear unstick.
+ * mid-screen while cards/rings/title keep linear unstick. Same span as
+ * unstick so the intentional mid-phase ends when chrome has left, then holds.
  */
 export function centerSlowProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;
-  const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
+  if (p >= UNSTICK_END) return 1;
+  const t = (p - UNSTICK_START) / UNSTICK_SPAN;
   return easeCenterSlow(t);
 }
 

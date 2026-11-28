@@ -54,6 +54,8 @@ export {
   SETTLE_RISE_VH,
   settleProgressAt,
   UNSTICK_BUFFER,
+  UNSTICK_END,
+  UNSTICK_SPAN,
   UNSTICK_START,
   unstickProgressAt,
 } from "./lab-timing";
@@ -91,11 +93,11 @@ export function useSettleProgress(
 }
 
 /**
- * 0→1 after UNSTICK_START — linear with scroll (normal speed). Shared by
- * cards, title, outer rings, stem stretch.
+ * 0→1 after UNSTICK_START — linear ≈1:1 over UNSTICK_SPAN, then frozen.
+ * Shared by cards, title, outer rings, stem stretch.
  *
  * HARD GATE: stays exactly 0 until scroll passes lines-complete + buffer.
- * No spring / quintic accelerate — Anton wants normal speed past the gate.
+ * No spring / scale catch-up — deep scroll must not remap velocity.
  */
 export function useUnstickProgress(
   scrollYProgress: MotionValue<number>,

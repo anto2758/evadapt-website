@@ -25,8 +25,12 @@ import {
   SETTLE_RISE_VH,
   TITLE_CARDS_EXTRA_UP_PX,
   UNSTICK_BUFFER,
+  UNSTICK_END,
+  UNSTICK_SPAN,
   UNSTICK_START,
   unstickProgressAt,
+  centerSlowProgressAt,
+  centerSlowYAt,
 } from "./lab-timing.ts";
 
 function assert(cond: boolean, msg: string) {
@@ -202,6 +206,30 @@ assert(!isCompositionPinned(UNSTICK_START + 0.001), "pin releases after buffer")
 assert(nearly(easeUnstick(0.15), 0.15), "unstick must be linear");
 assert(nearly(easeUnstick(0.5), 0.5), "unstick must be linear at mid");
 assert(nearly(easeUnstick(1), 1), "unstick ease reaches 1");
+// ≈1:1 exit span (one viewport of the runway), then freeze.
+assert(
+  nearly(UNSTICK_SPAN, 100 / LAB_SCROLL_VH),
+  `UNSTICK_SPAN must be ~1 viewport of runway, got ${UNSTICK_SPAN}`
+);
+assert(
+  nearly(UNSTICK_END, UNSTICK_START + UNSTICK_SPAN),
+  "UNSTICK_END = START + SPAN"
+);
+assert(nearly(unstickProgressAt(UNSTICK_END), 1), "exit complete at UNSTICK_END");
+assert(
+  nearly(unstickProgressAt(UNSTICK_END + 0.05), 1),
+  "deep scroll must freeze unstick at 1 (no further remap)"
+);
+assert(
+  nearly(unstickProgressAt(0.99), 1),
+  "far deep scroll still frozen at 1"
+);
+// Mid-span exit is linear with the short window (≈1:1), not the old long remap.
+const midExit = UNSTICK_START + UNSTICK_SPAN * 0.5;
+assert(
+  nearly(unstickProgressAt(midExit), 0.5),
+  `mid-span unstick must be 0.5, got ${unstickProgressAt(midExit)}`
+);
 // Centre disc alone eases out (slows toward mid).
 assert(
   easeCenterSlow(0.5) > 0.5,
@@ -212,6 +240,15 @@ assert(
   easeCenterSlow(0.9) - easeCenterSlow(0.8) <
     easeCenterSlow(0.2) - easeCenterSlow(0.1),
   "centre slow must decelerate toward the end"
+);
+// Centre mid-phase finishes with the exit window, then holds (no deep remap).
+assert(
+  nearly(centerSlowProgressAt(UNSTICK_END), 1),
+  "centre slow completes by UNSTICK_END"
+);
+assert(
+  centerSlowYAt(UNSTICK_END) === centerSlowYAt(0.99),
+  "centre Y must freeze after mid-phase through deep scroll"
 );
 
 // Pre-settle: composition still rising (not yet pinned).
