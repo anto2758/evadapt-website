@@ -9,6 +9,7 @@ import {
   useState,
   type Dispatch,
   type ReactNode,
+  type RefObject,
   type SetStateAction,
 } from "react";
 
@@ -27,6 +28,9 @@ const MarketingPageThemeContext = createContext<MarketingPageTheme | null>(
   null
 );
 
+const MarketingScrollContext =
+  createContext<RefObject<HTMLDivElement | null> | null>(null);
+
 export function useMarketingPageTheme() {
   const theme = useContext(MarketingPageThemeContext);
   if (!theme) {
@@ -35,6 +39,17 @@ export function useMarketingPageTheme() {
     );
   }
   return theme;
+}
+
+/** Scroll container for Framer Motion `useScroll({ container })`. */
+export function useMarketingScrollSurface() {
+  const ref = useContext(MarketingScrollContext);
+  if (!ref) {
+    throw new Error(
+      "useMarketingScrollSurface must be used within MarketingPageShell"
+    );
+  }
+  return ref;
 }
 
 export function MarketingPageShell({ children }: { children: ReactNode }) {
@@ -69,25 +84,27 @@ export function MarketingPageShell({ children }: { children: ReactNode }) {
 
   return (
     <MarketingPageThemeContext.Provider value={theme}>
-      <div className="relative h-full min-h-0 w-full">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-[background-color] duration-[600ms] ease-out"
-          style={{ backgroundColor: background }}
-        />
-        {/* Navbar outside the overflow scroller so position:fixed stays
-            viewport-relative (WebKit otherwise pins fixed to the surface). */}
-        <Navbar scrolled={scrolled} />
-        <div
-          ref={scrollSurfaceRef}
-          data-marketing-page-scroll-surface
-          data-scrolled={scrolled ? "true" : "false"}
-          data-marketing-background={background}
-          className="relative z-10 h-full min-h-0 w-full overflow-x-hidden overflow-y-auto overscroll-none bg-transparent text-[#1c1b18]"
-        >
-          <div className="relative z-10">{children}</div>
+      <MarketingScrollContext.Provider value={scrollSurfaceRef}>
+        <div className="relative h-full min-h-0 w-full">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-[background-color] duration-[600ms] ease-out"
+            style={{ backgroundColor: background }}
+          />
+          {/* Navbar outside the overflow scroller so position:fixed stays
+              viewport-relative (WebKit otherwise pins fixed to the surface). */}
+          <Navbar scrolled={scrolled} />
+          <div
+            ref={scrollSurfaceRef}
+            data-marketing-page-scroll-surface
+            data-scrolled={scrolled ? "true" : "false"}
+            data-marketing-background={background}
+            className="relative z-10 h-full min-h-0 w-full overflow-x-hidden overflow-y-auto overscroll-none bg-transparent text-[#1c1b18]"
+          >
+            <div className="relative z-10">{children}</div>
+          </div>
         </div>
-      </div>
+      </MarketingScrollContext.Provider>
     </MarketingPageThemeContext.Provider>
   );
 }

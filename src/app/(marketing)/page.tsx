@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+
+import {
   CIRCLES_COVER_H,
   CIRCLES_DISPLAY_SCALE,
   ConcentricCirclesBackground,
@@ -14,6 +21,7 @@ import {
 import LightRays from "@/components/light-rays";
 
 import { LabMindMap } from "./_components/lab-mind-map";
+import { LabScrollProvider, useLabScroll } from "./_components/lab-scroll";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
@@ -25,13 +33,29 @@ const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H
 const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 const CIRCLES_LAYER_TOP = `calc(${HUB_Y} - ${DISC_CY} * 100dvh / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 
-export default function MarketingPage() {
+function StickyLabStage() {
+  const { scrollYProgress } = useLabScroll();
+  const reduceMotion = useReducedMotion();
+
+  // Slight zoom of the whole composition (rings + map + hub), hub-anchored.
+  const rawScale = useTransform(scrollYProgress, [0, 0.55, 1], [1, 1.035, 1.05]);
+  const scale = useSpring(rawScale, { stiffness: 60, damping: 20, mass: 0.9 });
+
   return (
-    <MarketingPageShell>
-      {/* Tall scroll page; mid/lower field continues under the full 300vh. */}
-      <div
-        className="relative h-[300vh]"
-        style={{ backgroundColor: FIELD_COLOR }}
+    <div
+      className="sticky top-0 h-dvh overflow-hidden"
+      style={{ backgroundColor: FIELD_COLOR }}
+    >
+      <motion.div
+        className="absolute inset-0"
+        style={
+          reduceMotion
+            ? undefined
+            : {
+                scale,
+                transformOrigin: `50% calc(${HUB_VIEWPORT_FRAC * 100}% + ${HUB_DOWN_PX}px)`,
+              }
+        }
       >
         {/* Soft neumorphic discs — original cover scale; hub-anchored. */}
         <div
@@ -43,7 +67,7 @@ export default function MarketingPage() {
           }}
         >
           <div className="absolute inset-0">
-            <ConcentricCirclesBackground />
+            <ConcentricCirclesBackground scrollYProgress={scrollYProgress} />
           </div>
           <div
             aria-hidden="true"
@@ -82,8 +106,8 @@ export default function MarketingPage() {
         </div>
 
         {/* Hero + mind-map: black hub on innermost disc center. */}
-        <main className="pointer-events-none relative z-[2]">
-          <section className="relative h-dvh px-3 text-center sm:px-6 lg:px-8">
+        <main className="pointer-events-none relative z-[2] h-full">
+          <section className="relative h-full px-3 text-center sm:px-6 lg:px-8">
             <h1 className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px]">
               <span
                 className="italic tracking-normal"
@@ -111,7 +135,17 @@ export default function MarketingPage() {
             <LabMindMap />
           </section>
         </main>
-      </div>
+      </motion.div>
+    </div>
+  );
+}
+
+export default function MarketingPage() {
+  return (
+    <MarketingPageShell>
+      <LabScrollProvider>
+        <StickyLabStage />
+      </LabScrollProvider>
     </MarketingPageShell>
   );
 }

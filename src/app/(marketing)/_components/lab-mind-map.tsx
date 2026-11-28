@@ -1,16 +1,25 @@
 "use client";
 
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import type { CSSProperties, ReactNode } from "react";
 
 import {
   HUB_DOWN_PX,
   HUB_VIEWPORT_FRAC,
+  useInnermostRingLift,
 } from "@/components/concentric-circles-background";
 
+import { useLabScroll } from "./lab-scroll";
+
 /**
- * Anton's exact mind-map SVG (public/lab-mind-map-exact.svg) is the
- * source of truth for paths, hub, pills shells, junctions, and card frames.
- * HTML only fills Evadapt content into the four card rects + pill labels.
+ * Base SVG keeps only the black hub. Cards, side pills, hub pill, junction
+ * nodes, and connector strokes animate here (Framer Motion).
  */
 const VB = { w: 1290, h: 490 };
 /** Black hub center in the exact SVG — pinned to DISC_CY via HUB_VIEWPORT_FRAC. */
@@ -24,7 +33,6 @@ const CARD = {
   br: { x: 981.5, y: 193.5, w: 298, h: 195 },
 } as const;
 
-/** Exact pill rects (empty shells in the SVG — labels overlaid here). */
 const PILL = {
   hub: { x: 570, y: 356, w: 149, h: 30 },
   runs: { x: 342, y: 67, w: 101, h: 30 },
@@ -33,6 +41,71 @@ const PILL = {
   guards: { x: 835, y: 275, w: 101, h: 30 },
 } as const;
 
+/** Junction node boxes from exact SVG (chevron circles). */
+const JUNCTION = {
+  down: { x: 634, y: 283, w: 22, h: 22 },
+  right: { x: 697, y: 175, w: 22, h: 22 },
+  left: { x: 563, y: 175, w: 22, h: 22 },
+} as const;
+
+/** Hub → card paths (draw reverse via pathOffset: card → hub). */
+const CONNECTORS = [
+  // 0 BL — Purpose
+  "M645 402V215.5C645 198.931 631.569 185.5 615 185.5H532C515.431 185.5 502 198.931 502 215.5V260C502 276.569 488.569 290 472 290H310",
+  // 1 TL — Runs
+  "M645.002 402V215.5C645.002 198.931 631.57 185.5 615.002 185.5H532.002C515.433 185.5 502.002 172.069 502.002 155.5V110.5C502.002 93.9315 488.57 80.5 472.002 80.5H308.5",
+  // 2 BR — Guards
+  "M645 402V215.5C645 198.931 658.431 185.5 675 185.5H758C774.569 185.5 788 198.931 788 215.5V260C788 276.569 801.431 290 818 290H979",
+  // 3 TR — Explore
+  "M645.002 402V215.5C645.002 198.932 658.433 185.5 675.002 185.5H757.001C773.57 185.5 787.001 172.069 787.001 155.5V112C787.001 95.4314 800.433 82 817.001 82H980.5",
+] as const;
+
+const CHEVRONS = [
+  { d: "M649 293L645.781 297.024C645.381 297.524 644.619 297.524 644.219 297.024L641 293", revealAt: 0.72 },
+  { d: "M710 190L705.976 186.781C705.476 186.381 705.476 185.619 705.976 185.219L710 182", revealAt: 0.48 },
+  { d: "M572 182L576.024 185.219C576.524 185.619 576.524 186.381 576.024 186.781L572 190", revealAt: 0.48 },
+] as const;
+
+const LINE_STROKE = "#8B95A3";
+const CHEVRON_STROKE = "#7A8494";
+
+/** Overlapping staggered windows — lines draw to hub at slightly different speeds. */
+const LINE_SCROLL = [
+  { start: 0.02, end: 0.72 },
+  { start: 0.05, end: 0.78 },
+  { start: 0.04, end: 0.74 },
+  { start: 0.07, end: 0.82 },
+] as const;
+
+/** Side tags near card end of reverse-drawn stroke. */
+const PILL_REVEAL_AT = 0.12;
+/** Lab core pill sits just above the hub — late on reverse draw. */
+const HUB_PILL_REVEAL_AT = 0.86;
+/** T-junction nodes (left/right). */
+const T_NODE_REVEAL_AT = 0.48;
+/** Stem node above Lab core. */
+const STEM_NODE_REVEAL_AT = 0.72;
+
+const CARD_ENTRANCE_NO_Y = {
+  hidden: { opacity: 0, scale: 0.96 },
+  show: (i: number) => ({
+    opacity: 1,
+    scale: 1,
+    transition: {
+      delay: 0.1 + i * 0.06,
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  }),
+};
+
+const SIDE_PILLS = [
+  { key: "purpose" as const, icon: "orbit", label: "Purpose", line: 0 },
+  { key: "runs" as const, icon: "layers", label: "Runs", line: 1 },
+  { key: "guards" as const, icon: "shield", label: "Guards", line: 2 },
+  { key: "explore" as const, icon: "spark", label: "Explore", line: 3 },
+];
+
 function Slot({
   x,
   y,
@@ -40,6 +113,7 @@ function Slot({
   h,
   z = 1,
   className,
+  style,
   children,
 }: {
   x: number;
@@ -48,6 +122,7 @@ function Slot({
   h: number;
   z?: number;
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }) {
   return (
@@ -59,6 +134,7 @@ function Slot({
         width: `${(w / VB.w) * 100}%`,
         height: `${(h / VB.h) * 100}%`,
         zIndex: z,
+        ...style,
       }}
     >
       {children}
@@ -74,12 +150,21 @@ function PillLabel({
   label: string;
 }) {
   return (
-    <div className="pointer-events-auto flex h-full w-full items-center justify-center gap-1.5 text-[11px] font-medium tracking-[-0.01em] text-[#2a3442]">
+    <div className="pointer-events-auto flex h-full w-full items-center justify-center gap-1.5 rounded-[10px] border border-white/95 bg-gradient-to-b from-white to-[#f5f8fc] text-[11px] font-medium tracking-[-0.01em] text-[#2a3442] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_6px_16px_rgba(70,100,140,0.08),0_1px_2px_rgba(40,60,90,0.04)]">
       <span className="lab-pill-icon" aria-hidden="true">
         {icon}
       </span>
       <span>{label}</span>
     </div>
+  );
+}
+
+function JunctionNode() {
+  return (
+    <div
+      className="h-full w-full rounded-[10px] border border-white/95 bg-[#FDFDFD] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_10px_rgba(70,100,140,0.08)]"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -161,171 +246,180 @@ function IconShield() {
   );
 }
 
-/** Shared card chrome — SVG supplies the outer frame; HTML fills content. */
-function CardShell({
-  children,
-  className,
+function pillIcon(kind: string) {
+  if (kind === "orbit") return <IconOrbit />;
+  if (kind === "layers") return <IconLayers />;
+  if (kind === "spark") return <IconSpark />;
+  return <IconShield />;
+}
+
+function useStaggeredLineProgress(scrollYProgress: MotionValue<number>) {
+  const p0 = useTransform(
+    scrollYProgress,
+    [LINE_SCROLL[0].start, LINE_SCROLL[0].end],
+    [0, 1],
+    { clamp: true }
+  );
+  const p1 = useTransform(
+    scrollYProgress,
+    [LINE_SCROLL[1].start, LINE_SCROLL[1].end],
+    [0, 1],
+    { clamp: true }
+  );
+  const p2 = useTransform(
+    scrollYProgress,
+    [LINE_SCROLL[2].start, LINE_SCROLL[2].end],
+    [0, 1],
+    { clamp: true }
+  );
+  const p3 = useTransform(
+    scrollYProgress,
+    [LINE_SCROLL[3].start, LINE_SCROLL[3].end],
+    [0, 1],
+    { clamp: true }
+  );
+  return [p0, p1, p2, p3] as const;
+}
+
+/** Shared stem progress — max of the four lines (nodes sit on shared trunk). */
+function useStemProgress(lines: readonly MotionValue<number>[]) {
+  return useTransform(() => Math.max(...lines.map((p) => p.get())));
+}
+
+function useCardLift(
+  scrollYProgress: MotionValue<number>,
+  index: number,
+  reduceMotion: boolean | null
+) {
+  // More lift, slower, heavily overlapping with sibling cards.
+  const start = 0.02 + index * 0.022;
+  const mid = start + 0.32;
+  const end = mid + 0.26;
+  const lift = reduceMotion ? 0 : -22;
+  const raw = useTransform(
+    scrollYProgress,
+    [start, mid, end],
+    lift === 0 ? [0, 0, 0] : [0, lift * 1.18, lift],
+    { clamp: true }
+  );
+  return useSpring(raw, { stiffness: 65, damping: 18, mass: 0.9 });
+}
+
+function ConnectorStroke({
+  d,
+  progress,
+  reduced,
 }: {
-  children: ReactNode;
-  className?: string;
+  d: string;
+  progress: MotionValue<number>;
+  reduced: boolean;
 }) {
+  const pathLength = useTransform(progress, [0, 1], [0, 1]);
+  const pathOffset = useTransform(progress, [0, 1], [1, 0]);
+
+  if (reduced) {
+    return (
+      <path
+        d={d}
+        fill="none"
+        stroke={LINE_STROKE}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    );
+  }
+
   return (
-    <div
-      className={`pointer-events-auto flex h-full flex-col px-3.5 py-3 text-left ${className ?? ""}`}
-    >
+    <motion.path
+      d={d}
+      fill="none"
+      stroke={LINE_STROKE}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ pathLength, pathOffset }}
+    />
+  );
+}
+
+function FadeIn({
+  progress,
+  revealAt,
+  reduced,
+  className,
+  children,
+}: {
+  progress: MotionValue<number>;
+  revealAt: number;
+  reduced: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const opacity = useTransform(
+    progress,
+    [revealAt, revealAt + 0.08],
+    [0, 1],
+    { clamp: true }
+  );
+
+  if (reduced) {
+    return <div className={className ?? "h-full w-full"}>{children}</div>;
+  }
+
+  return (
+    <motion.div className={className ?? "h-full w-full"} style={{ opacity }}>
       {children}
-    </div>
-  );
-}
-
-function CardTitle({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-[13px] font-semibold tracking-[-0.03em] text-[#1C2430]">
-      {children}
-    </p>
-  );
-}
-
-function CardBody({ children }: { children: ReactNode }) {
-  return (
-    <p className="mt-1 text-[11px] leading-[1.35] text-[#6B7C90]">{children}</p>
-  );
-}
-
-function CardSimulations() {
-  return (
-    <CardShell>
-      <div className="relative mb-2.5 h-[54px] shrink-0">
-        <div className="absolute inset-x-1 top-0 h-[38px] rounded-[11px] bg-[#E8EEF5]/70" />
-        <div className="absolute inset-x-2.5 top-1.5 h-[38px] rounded-[11px] bg-[#F2F6FA] shadow-[0_4px_10px_rgba(70,100,140,0.04)]" />
-        <div className="absolute inset-x-4 top-3 flex h-[40px] items-center justify-between rounded-[11px] border border-white/90 bg-gradient-to-b from-white to-[#F4F7FB] px-2.5 shadow-[0_8px_18px_rgba(70,100,140,0.08)]">
-          <div className="min-w-0">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.1em] text-[#8A97A8]">
-              Seed
-            </p>
-            <p className="truncate text-[12px] font-medium tracking-[-0.025em] text-[#1C2430]">
-              World A
-            </p>
-          </div>
-          <span className="shrink-0 rounded-full bg-[#1C2430] px-2 py-0.5 text-[8px] font-semibold tracking-[0.04em] text-white">
-            sim
-          </span>
-        </div>
-      </div>
-      <CardTitle>Simulations</CardTitle>
-      <CardBody>Controlled worlds for probing dynamics.</CardBody>
-    </CardShell>
-  );
-}
-
-function CardWorldModels() {
-  return (
-    <CardShell>
-      <div className="mb-3 flex min-h-[72px] shrink-0 flex-col justify-center gap-1.5">
-        <div className="self-start rounded-full bg-[#1C2430] px-2.5 py-1 text-[10px] font-medium tracking-[-0.01em] text-white shadow-[0_4px_12px_rgba(28,36,48,0.18)]">
-          Latent sketch
-        </div>
-        <div className="self-end rounded-full border border-[#E4EAF1] bg-white/90 px-2.5 py-1 text-[10px] font-medium tracking-[-0.01em] text-[#3A4656] shadow-[0_3px_10px_rgba(70,100,140,0.06)]">
-          Rollout in the loop
-        </div>
-        <div className="flex items-center gap-1.5 self-start pl-0.5 text-[#8A97A8]">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#EEF3F8] text-[9px] font-medium text-[#5A6B7E]">
-            ⌁
-          </span>
-          <span className="text-[10px] font-medium tracking-[-0.01em]">
-            State → next
-          </span>
-        </div>
-      </div>
-      <div className="mt-auto">
-        <CardTitle>World models</CardTitle>
-        <CardBody>Compact predictors for imagined steps.</CardBody>
-      </div>
-    </CardShell>
-  );
-}
-
-function CardExplore() {
-  return (
-    <CardShell>
-      <div className="relative mb-2.5 h-[62px] shrink-0 overflow-hidden rounded-[14px] border border-[#E8EEF5] bg-gradient-to-b from-[#FAFCFF] to-[#EEF3F8] px-3 pt-2">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#8A97A8]">
-              Holdout
-            </p>
-            <p className="mt-0.5 text-[18px] font-semibold leading-none tracking-[-0.045em] text-[#1C2430]">
-              0.82
-            </p>
-          </div>
-          <span className="rounded-full bg-[#1C2430] px-1.5 py-0.5 text-[9px] font-semibold tracking-[-0.01em] text-white">
-            Δ +0.4
-          </span>
-        </div>
-        <svg
-          className="absolute inset-x-0 bottom-0 h-[24px] w-full"
-          viewBox="0 0 220 40"
-          fill="none"
-          aria-hidden
-        >
-          <path
-            d="M0 30 C 28 26, 40 18, 58 20 C 78 22, 88 10, 110 12 C 132 14, 142 24, 162 18 C 182 12, 198 8, 220 10"
-            stroke="#7B93B0"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <circle cx="162" cy="18" r="3.2" fill="#1C2430" />
-        </svg>
-      </div>
-      <CardTitle>Exploration</CardTitle>
-      <CardBody>Sample metrics for a run sketch.</CardBody>
-    </CardShell>
-  );
-}
-
-function CardSafety() {
-  return (
-    <CardShell className="overflow-hidden pb-0">
-      <div className="mb-2.5 self-start rounded-full border border-[#E8EEF5] bg-[#F7FAFC] px-2.5 py-1 text-[10px] font-medium leading-snug tracking-[-0.01em] text-[#3A4656]">
-        Ready to probe failure modes
-      </div>
-      <CardTitle>Safety themes</CardTitle>
-      <CardBody>Boundaries and held-out checks as lab posture.</CardBody>
-      <div className="relative mx-auto mt-auto h-[52px] w-[118px] shrink-0">
-        <svg
-          viewBox="0 0 140 64"
-          className="h-full w-full"
-          fill="none"
-          aria-hidden
-        >
-          <path
-            d="M18 60 A 52 52 0 0 1 122 60"
-            stroke="#D5DEE8"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M18 60 A 52 52 0 0 1 96 18"
-            stroke="#1C2430"
-            strokeWidth="8"
-            strokeLinecap="round"
-          />
-          <circle cx="70" cy="60" r="3.5" fill="#1C2430" />
-        </svg>
-      </div>
-    </CardShell>
+    </motion.div>
   );
 }
 
 function DesktopMap() {
-  // Black hub (SVG y=HUB_Y) locks to the same CSS Y as DISC_CY (page.tsx).
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useLabScroll();
+  const lineProgress = useStaggeredLineProgress(scrollYProgress);
+  const stemProgress = useStemProgress(lineProgress);
+
+  // Same innermost ring lift so black hub stays locked on DISC_CY.
+  const hubLockY = useInnermostRingLift(scrollYProgress, reduceMotion);
+
+  const cardLift0 = useCardLift(scrollYProgress, 0, reduceMotion);
+  const cardLift1 = useCardLift(scrollYProgress, 1, reduceMotion);
+  const cardLift2 = useCardLift(scrollYProgress, 2, reduceMotion);
+  const cardLift3 = useCardLift(scrollYProgress, 3, reduceMotion);
+  const cardLifts = [cardLift0, cardLift1, cardLift2, cardLift3];
+
+  const chevronOp0 = useTransform(
+    stemProgress,
+    [CHEVRONS[0].revealAt, CHEVRONS[0].revealAt + 0.08],
+    [0, 1],
+    { clamp: true }
+  );
+  const chevronOp1 = useTransform(
+    stemProgress,
+    [CHEVRONS[1].revealAt, CHEVRONS[1].revealAt + 0.08],
+    [0, 1],
+    { clamp: true }
+  );
+  const chevronOp2 = useTransform(
+    stemProgress,
+    [CHEVRONS[2].revealAt, CHEVRONS[2].revealAt + 0.08],
+    [0, 1],
+    { clamp: true }
+  );
+  const chevronOpacities = [chevronOp0, chevronOp1, chevronOp2];
+
   const hubFrac = HUB_Y / VB.h;
-  // Geometry ~1.18× of original 48dvh/430px fit; text stays absolute px.
   const MAP_SCALE = 1.18;
   const mapH = `min(${48 * MAP_SCALE}dvh, calc((100vw - 32px) * ${VB.h} / ${VB.w} * ${MAP_SCALE}), ${430 * MAP_SCALE}px)`;
 
+  const cardKeys = ["tl", "tr", "bl", "br"] as const;
+
   return (
-    <div className="absolute inset-0 hidden md:block">
+    <motion.div
+      className="absolute inset-0 hidden md:block"
+      style={reduceMotion ? undefined : { y: hubLockY }}
+    >
       <div
         className="absolute left-1/2 -translate-x-1/2"
         style={
@@ -336,105 +430,169 @@ function DesktopMap() {
           } as CSSProperties
         }
       >
-        {/* Exact Anton SVG — paths/hub/frames; all four cards use filter9–12 shadows. */}
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox={`0 0 ${VB.w} ${VB.h}`}
+          fill="none"
+          aria-hidden="true"
+        >
+          {CONNECTORS.map((d, i) => (
+            <ConnectorStroke
+              key={i}
+              d={d}
+              progress={lineProgress[i]!}
+              reduced={!!reduceMotion}
+            />
+          ))}
+          {CHEVRONS.map((c, i) =>
+            reduceMotion ? (
+              <path
+                key={`c-${i}`}
+                d={c.d}
+                fill="none"
+                stroke={CHEVRON_STROKE}
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            ) : (
+              <motion.path
+                key={`c-${i}`}
+                d={c.d}
+                fill="none"
+                stroke={CHEVRON_STROKE}
+                strokeWidth={2}
+                strokeLinecap="round"
+                style={{ opacity: chevronOpacities[i] }}
+              />
+            )
+          )}
+        </svg>
+
+        {/* Black hub only — pill / junctions / cards live in HTML. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/lab-mind-map-exact.svg"
+          src="/lab-mind-map-base.svg"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full select-none"
           draggable={false}
         />
 
-        <Slot {...PILL.hub} z={1}>
-          <div className="pointer-events-auto flex h-full w-full items-center justify-center text-[11px] font-medium tracking-[-0.015em] text-[#2a3442]">
-            Lab core
-          </div>
+        {/* Junction nodes — fade after stroke passes. */}
+        <Slot {...JUNCTION.left} z={1}>
+          <FadeIn
+            progress={stemProgress}
+            revealAt={T_NODE_REVEAL_AT}
+            reduced={!!reduceMotion}
+          >
+            <JunctionNode />
+          </FadeIn>
         </Slot>
-        <Slot {...PILL.runs} z={1}>
-          <PillLabel icon={<IconLayers />} label="Runs" />
+        <Slot {...JUNCTION.right} z={1}>
+          <FadeIn
+            progress={stemProgress}
+            revealAt={T_NODE_REVEAL_AT}
+            reduced={!!reduceMotion}
+          >
+            <JunctionNode />
+          </FadeIn>
         </Slot>
-        <Slot {...PILL.purpose} z={1}>
-          <PillLabel icon={<IconOrbit />} label="Purpose" />
-        </Slot>
-        <Slot {...PILL.explore} z={1}>
-          <PillLabel icon={<IconSpark />} label="Explore" />
-        </Slot>
-        <Slot {...PILL.guards} z={1}>
-          <PillLabel icon={<IconShield />} label="Guards" />
+        <Slot {...JUNCTION.down} z={1}>
+          <FadeIn
+            progress={stemProgress}
+            revealAt={STEM_NODE_REVEAL_AT}
+            reduced={!!reduceMotion}
+          >
+            <JunctionNode />
+          </FadeIn>
         </Slot>
 
-        {/* rounded-[24px] ≈ 20×MAP_SCALE clip to match scaled SVG card rx */}
-        <Slot {...CARD.tl} z={2} className="overflow-hidden rounded-[24px]">
-          <CardSimulations />
+        {/* Lab core pill — after lines reach the hub; black hub stays. */}
+        <Slot {...PILL.hub} z={1}>
+          <FadeIn
+            progress={stemProgress}
+            revealAt={HUB_PILL_REVEAL_AT}
+            reduced={!!reduceMotion}
+          >
+            <div className="pointer-events-auto flex h-full w-full items-center justify-center rounded-[10px] border border-white/95 bg-gradient-to-b from-white to-[#f5f8fc] text-[11px] font-medium tracking-[-0.015em] text-[#2a3442] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_6px_16px_rgba(70,100,140,0.08)]">
+              Lab core
+            </div>
+          </FadeIn>
         </Slot>
-        <Slot {...CARD.bl} z={2} className="overflow-hidden rounded-[24px]">
-          <CardWorldModels />
-        </Slot>
-        <Slot {...CARD.tr} z={2} className="overflow-hidden rounded-[24px]">
-          <CardExplore />
-        </Slot>
-        <Slot {...CARD.br} z={2} className="overflow-hidden rounded-[24px]">
-          <CardSafety />
-        </Slot>
+
+        {SIDE_PILLS.map((pill) => (
+          <Slot key={pill.key} {...PILL[pill.key]} z={1}>
+            <FadeIn
+              progress={lineProgress[pill.line]!}
+              revealAt={PILL_REVEAL_AT}
+              reduced={!!reduceMotion}
+            >
+              <PillLabel icon={pillIcon(pill.icon)} label={pill.label} />
+            </FadeIn>
+          </Slot>
+        ))}
+
+        {/* Empty cards — no overflow clip; whole slot lifts on scroll. */}
+        {cardKeys.map((key, i) => (
+          <motion.div
+            key={key}
+            className="absolute"
+            style={{
+              left: `${(CARD[key].x / VB.w) * 100}%`,
+              top: `${(CARD[key].y / VB.h) * 100}%`,
+              width: `${(CARD[key].w / VB.w) * 100}%`,
+              height: `${(CARD[key].h / VB.h) * 100}%`,
+              zIndex: 2,
+              y: reduceMotion ? 0 : cardLifts[i],
+            }}
+          >
+            <motion.div
+              className="lab-map-card h-full w-full"
+              custom={i}
+              variants={CARD_ENTRANCE_NO_Y}
+              initial={reduceMotion ? false : "hidden"}
+              animate="show"
+            />
+          </motion.div>
+        ))}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function MobileCard({ children }: { children: ReactNode }) {
-  return <div className="lab-glass-card w-full">{children}</div>;
-}
-
 function MobileStack() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <div className="mx-auto flex w-full max-w-[320px] flex-col items-center gap-4 md:hidden">
       <HubMark />
       <div className="lab-mobile-stem" aria-hidden="true" />
-      <div className="w-[100px]">
-        <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5">
-          <span className="lab-pill-icon" aria-hidden="true">
-            <IconLayers />
-          </span>
-          <span>Runs</span>
+      {(
+        [
+          { icon: <IconLayers />, label: "Runs" },
+          { icon: <IconOrbit />, label: "Purpose" },
+          { icon: <IconSpark />, label: "Explore" },
+          { icon: <IconShield />, label: "Guards" },
+        ] as const
+      ).map((pill, i) => (
+        <div key={pill.label} className="flex w-full flex-col items-center gap-4">
+          <div className="w-[100px]">
+            <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5">
+              <span className="lab-pill-icon" aria-hidden="true">
+                {pill.icon}
+              </span>
+              <span>{pill.label}</span>
+            </div>
+          </div>
+          <motion.div
+            className="lab-map-card h-[140px] w-full"
+            custom={i}
+            variants={CARD_ENTRANCE_NO_Y}
+            initial={reduceMotion ? false : "hidden"}
+            animate="show"
+          />
         </div>
-      </div>
-      <MobileCard>
-        <CardSimulations />
-      </MobileCard>
-      <div className="w-[100px]">
-        <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5">
-          <span className="lab-pill-icon" aria-hidden="true">
-            <IconOrbit />
-          </span>
-          <span>Purpose</span>
-        </div>
-      </div>
-      <MobileCard>
-        <CardWorldModels />
-      </MobileCard>
-      <div className="w-[100px]">
-        <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5">
-          <span className="lab-pill-icon" aria-hidden="true">
-            <IconSpark />
-          </span>
-          <span>Explore</span>
-        </div>
-      </div>
-      <MobileCard>
-        <CardExplore />
-      </MobileCard>
-      <div className="w-[100px]">
-        <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5">
-          <span className="lab-pill-icon" aria-hidden="true">
-            <IconShield />
-          </span>
-          <span>Guards</span>
-        </div>
-      </div>
-      <MobileCard>
-        <CardSafety />
-      </MobileCard>
+      ))}
     </div>
   );
 }

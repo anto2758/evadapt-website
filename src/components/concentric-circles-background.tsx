@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+
 export const DISC_CX = 756;
 /**
  * Disc center in SVG space. Page positions the layer so this lands at
@@ -212,7 +216,15 @@ function centerFadeStops(
   );
 }
 
-function Disc({ ring, index }: { ring: Ring; index: number }) {
+function Disc({
+  ring,
+  index,
+  y,
+}: {
+  ring: Ring;
+  index: number;
+  y?: MotionValue<number>;
+}) {
   const farId = `sh-far-${index}`;
   const nearId = `sh-near-${index}`;
   const rimGradId = `rim-g-${index}`;
@@ -222,8 +234,8 @@ function Disc({ ring, index }: { ring: Ring; index: number }) {
   const rimStart = -174;
   const rimEnd = -6;
 
-  return (
-    <g>
+  const body = (
+    <>
       <defs>
         {shadowOnlyFilter(farId, ring.r, ring.farBlur, ring.farOp, 2.5)}
         {shadowOnlyFilter(nearId, ring.r, ring.nearBlur, ring.nearOp, 0.6)}
@@ -287,11 +299,58 @@ function Disc({ ring, index }: { ring: Ring; index: number }) {
         strokeWidth={ring.rimWidth}
         strokeLinecap="butt"
       />
-    </g>
+    </>
   );
+
+  if (!y) return <g>{body}</g>;
+  return <motion.g style={{ y }}>{body}</motion.g>;
 }
 
-export function ConcentricCirclesBackground() {
+/**
+ * Outer → inner staggered elastic lift (px). All rings move, including
+ * innermost — mind-map applies the same innermost y so hub stays locked.
+ * Overlapping windows + soft spring = slower, cascading motion.
+ */
+function useRingLift(
+  scrollYProgress: MotionValue<number>,
+  index: number,
+  reduceMotion: boolean | null
+) {
+  // Outer lifts most/first; innermost still rises (smaller, later).
+  const lift = reduceMotion ? 0 : -(22 - index * 4);
+  const start = 0.02 + index * 0.028;
+  const mid = start + 0.28;
+  const end = mid + 0.22;
+  const raw = useTransform(
+    scrollYProgress,
+    [start, mid, end],
+    lift === 0 ? [0, 0, 0] : [0, lift * 1.15, lift],
+    { clamp: true }
+  );
+  return useSpring(raw, { stiffness: 70, damping: 18, mass: 0.85 });
+}
+
+/** Innermost ring lift — mind-map uses this so hub stays on DISC_CY. */
+export function useInnermostRingLift(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useRingLift(scrollYProgress, 3, reduceMotion);
+}
+
+export function ConcentricCirclesBackground({
+  scrollYProgress,
+}: {
+  scrollYProgress: MotionValue<number>;
+}) {
+  const reduceMotion = useReducedMotion();
+  // Fixed 4 rings — hooks called unconditionally in order.
+  const y0 = useRingLift(scrollYProgress, 0, reduceMotion);
+  const y1 = useRingLift(scrollYProgress, 1, reduceMotion);
+  const y2 = useRingLift(scrollYProgress, 2, reduceMotion);
+  const y3 = useRingLift(scrollYProgress, 3, reduceMotion);
+  const lifts = [y0, y1, y2, y3];
+
   return (
     <>
       <svg
@@ -348,7 +407,12 @@ export function ConcentricCirclesBackground() {
         </g>
 
         {RINGS.map((ring, index) => (
-          <Disc key={ring.r} ring={ring} index={index} />
+          <Disc
+            key={ring.r}
+            ring={ring}
+            index={index}
+            y={reduceMotion ? undefined : lifts[index]}
+          />
         ))}
       </svg>
       <div
