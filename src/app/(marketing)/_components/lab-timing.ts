@@ -197,6 +197,32 @@ export function centerSlowYAt(p: number): string {
   return `${-CENTER_TRAVEL_VH * centerSlowProgressAt(p)}vh`;
 }
 
+/**
+ * Centre-slow progress where the innermost disc starts fading — ≈ when the
+ * hub has risen to mid-screen (SETTLE_HUB_FRAC − mid ≈ 28vh of CENTER_TRAVEL).
+ * Ease-out centre hits that visual mid near this progress.
+ */
+export const INNER_FADE_START = 0.55;
+
+/** Innermost disc opacity 1→0 after INNER_FADE_START (smoothstep). */
+export function innerFadeOpacityAt(p: number): number {
+  const c = centerSlowProgressAt(p);
+  if (c <= INNER_FADE_START) return 1;
+  if (c >= 1) return 0;
+  const t = (c - INNER_FADE_START) / (1 - INNER_FADE_START);
+  // Smoothstep out so the fade eases rather than linear-cuts.
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/**
+ * Stem stretch 0→1 from unstick progress. Ease-in (t^1.5) — slower than
+ * 1:1 fork leave, a notch faster than t² (Anton: t² felt slightly too slow).
+ */
+export function stemStretchAt(unstickEased: number): number {
+  const t = Math.min(1, Math.max(0, unstickEased));
+  return Math.pow(t, 1.5);
+}
+
 /** Single line window progress 0→1 for a scrollYProgress sample. */
 export function lineProgressAt(
   p: number,

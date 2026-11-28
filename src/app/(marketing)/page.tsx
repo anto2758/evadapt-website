@@ -27,6 +27,7 @@ import {
   useCenterSlowY,
   useCompositionSettle,
   useCompositionUnstick,
+  useInnerFadeOpacity,
   useLabScroll,
   useUnstickProgress,
 } from "./_components/lab-scroll";
@@ -61,6 +62,8 @@ function StickyLabStage() {
   const unstickY = useCompositionUnstick(unstickProgress);
   // Centre disc only — eases toward mid while the rest leaves at linear speed.
   const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
+  // Innermost disc fades once it reaches ~mid-screen.
+  const innerFadeOpacity = useInnerFadeOpacity(scrollYProgress, reduceMotion);
 
   const [raysOn, setRaysOn] = useState(true);
   useMotionValueEvent(unstickProgress, "change", (u) => {
@@ -181,13 +184,15 @@ function StickyLabStage() {
 
         {/*
           Innermost disc — after the gate, eases toward mid alone while the
-          rest of the stage scrolls away at normal speed.
+          rest of the stage scrolls away at normal speed. Opacity fades once
+          the disc reaches ~mid-screen (INNER_FADE_START).
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
           style={{
             ...circlesStyle,
             y: reduceMotion ? 0 : centerSlowY,
+            opacity: reduceMotion ? 1 : innerFadeOpacity,
             translateZ: 0,
           }}
         >

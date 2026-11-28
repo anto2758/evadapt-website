@@ -21,6 +21,7 @@ import {
   centerSlowYAt,
   COMPOSITION_DOWN_PX,
   compositionYAt,
+  innerFadeOpacityAt,
   LAB_SCROLL_VH,
   LINES_COMPLETE_AT,
   SETTLE_AT,
@@ -40,6 +41,8 @@ export {
   COMPOSITION_DOWN_PX,
   compositionYAt,
   easeCenterSlow,
+  INNER_FADE_START,
+  innerFadeOpacityAt,
   isCompositionPinned,
   LAB_SCROLL_VH,
   LINE_SCROLL,
@@ -53,6 +56,7 @@ export {
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
   settleProgressAt,
+  stemStretchAt,
   UNSTICK_BUFFER,
   UNSTICK_END,
   UNSTICK_SPAN,
@@ -152,6 +156,19 @@ export function useCenterSlowY(
   return useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return "0vh";
     return centerSlowYAt(p);
+  });
+}
+
+/**
+ * Innermost disc opacity — holds 1 until mid-screen, then fades out.
+ */
+export function useInnerFadeOpacity(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return 1;
+    return innerFadeOpacityAt(p);
   });
 }
 

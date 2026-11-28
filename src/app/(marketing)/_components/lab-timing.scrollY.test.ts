@@ -31,6 +31,9 @@ import {
   unstickProgressAt,
   centerSlowProgressAt,
   centerSlowYAt,
+  INNER_FADE_START,
+  innerFadeOpacityAt,
+  stemStretchAt,
 } from "./lab-timing.ts";
 
 function assert(cond: boolean, msg: string) {
@@ -250,6 +253,57 @@ assert(
   centerSlowYAt(UNSTICK_END) === centerSlowYAt(0.99),
   "centre Y must freeze after mid-phase through deep scroll"
 );
+
+// Stem stretch ease-in t^1.5 — lags linear, faster than t².
+assert(nearly(stemStretchAt(0), 0), "stem stretch starts at 0");
+assert(nearly(stemStretchAt(1), 1), "stem stretch reaches 1");
+assert(
+  stemStretchAt(0.5) < 0.5,
+  `stem stretch must lag linear at mid, got ${stemStretchAt(0.5)}`
+);
+assert(
+  stemStretchAt(0.5) > 0.25,
+  `stem stretch must be faster than t² at mid, got ${stemStretchAt(0.5)}`
+);
+assert(
+  stemStretchAt(0.5) < stemStretchAt(0.75),
+  "stem stretch must keep rising"
+);
+
+// Inner disc fade starts ~mid-screen (centre-slow progress).
+assert(
+  INNER_FADE_START >= 0.45 && INNER_FADE_START <= 0.7,
+  `INNER_FADE_START must be mid-ish, got ${INNER_FADE_START}`
+);
+assert(
+  nearly(innerFadeOpacityAt(UNSTICK_START), 1),
+  "inner fade stays 1 until centre moves"
+);
+// Before fade: centre progress just under INNER_FADE_START.
+{
+  let pFade = UNSTICK_START;
+  for (let i = 0; i <= 200; i++) {
+    const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
+    if (centerSlowProgressAt(p) >= INNER_FADE_START) {
+      pFade = p;
+      break;
+    }
+  }
+  assert(
+    nearly(innerFadeOpacityAt(pFade - 0.0005), 1) ||
+      innerFadeOpacityAt(pFade - 0.0005) > 0.99,
+    "opacity holds 1 until INNER_FADE_START"
+  );
+  assert(
+    innerFadeOpacityAt(UNSTICK_END) === 0,
+    "inner disc fully faded by end of mid-phase"
+  );
+  assert(
+    innerFadeOpacityAt((pFade + UNSTICK_END) / 2) < 1 &&
+      innerFadeOpacityAt((pFade + UNSTICK_END) / 2) > 0,
+    "mid-fade is partial"
+  );
+}
 
 // Pre-settle: composition still rising (not yet pinned).
 assert(compositionYAt(0) !== "0px", "pre-settle composition starts offset");
