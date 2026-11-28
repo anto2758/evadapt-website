@@ -29,23 +29,23 @@ type Ring = {
 };
 
 /**
- * Mid/lower page field — one soft step below outermost disc body #E2E8F0.
- * Crown wash lifts gently brighter toward the top (see field-wash).
+ * Mid/lower page field — near-white (old innermost body #FAFCFE).
+ * One soft step above outermost disc body #F2F4FA. Crown wash lifts
+ * gently brighter toward the top (see field-wash).
  */
-export const FIELD_COLOR = "#D8E0EA";
+export const FIELD_COLOR = "#FAFCFE";
 
 /**
- * Light-mode Neuronest: stacked paper discs on a cool blue-gray field
- * (FIELD_COLOR mid/lower — a subtle step darker than outermost body #E2E8F0)
- * with a gentle brighter crown wash. Each inner disc body steps brighter so
- * the layers read clearly. Soft shade under the rim and light dual shadows.
+ * Same Neuronest ladder as before, reversed: near-white field outside,
+ * cool blue stepping inward. Outer disc keeps old mid-ring tint (#F2F4FA)
+ * so it still reads against the field. Soft shadows/rims unchanged.
  */
 const RINGS: Ring[] = [
   {
     r: 720,
-    lit: "#E6EBF3",
-    body: "#E2E8F0",
-    deep: "#DCE3ED",
+    lit: "#F6F9FD",
+    body: "#F2F4FA",
+    deep: "#ECF0F6",
     farBlur: 42,
     farOp: 0.018,
     nearBlur: 9,
@@ -69,9 +69,9 @@ const RINGS: Ring[] = [
   },
   {
     r: 405,
-    lit: "#F6F9FD",
-    body: "#F2F4FA",
-    deep: "#ECF0F6",
+    lit: "#E6EBF3",
+    body: "#E2E8F0",
+    deep: "#DCE3ED",
     farBlur: 26,
     farOp: 0.022,
     nearBlur: 7,
@@ -82,9 +82,9 @@ const RINGS: Ring[] = [
   },
   {
     r: 250,
-    lit: "#FEFFFF",
-    body: "#FAFCFE",
-    deep: "#F4F7FB",
+    lit: "#DEE6F0",
+    body: "#D8E0EA",
+    deep: "#D2DAE5",
     farBlur: 18,
     farOp: 0.022,
     nearBlur: 5.5,
@@ -315,7 +315,7 @@ export function ConcentricCirclesBackground() {
         className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <defs>
-          {/* Mid/lower FIELD_COLOR; soft crown lift — not flat, not blown white. */}
+          {/* Near-white FIELD_COLOR; soft crown lift — same step sizes, flipped. */}
           <linearGradient
             id="field-wash"
             gradientUnits="userSpaceOnUse"
@@ -324,9 +324,9 @@ export function ConcentricCirclesBackground() {
             x2={0}
             y2={VIEW_H}
           >
-            <stop offset="0" stopColor="#F1F5F9" />
-            <stop offset="0.14" stopColor="#E8EEF5" />
-            <stop offset="0.32" stopColor="#DEE6EF" />
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.14" stopColor="#FEFFFF" />
+            <stop offset="0.32" stopColor="#FCFDFE" />
             <stop offset="0.5" stopColor={FIELD_COLOR} />
             <stop offset="1" stopColor={FIELD_COLOR} />
           </linearGradient>
