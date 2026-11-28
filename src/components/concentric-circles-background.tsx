@@ -94,7 +94,13 @@ const RINGS: Ring[] = [
     rimWidth: 1.35,
     shadePeak: 0.06,
   },
-]
+];
+
+/** Outer → inner radii. Innermost (last) is never scroll-covered. */
+export const RING_RADII = RINGS.map((ring) => ring.r);
+
+/** How many rings accept a scroll cover (all but the center disc). */
+export const COVERABLE_RING_COUNT = RINGS.length - 1;
 
 const DUST: Array<{ x: number; y: number; r: number; o: number }> = [
   { x: 155, y: 72, r: 1.25, o: 0.11 },
@@ -302,7 +308,94 @@ function Disc({ ring, index }: { ring: Ring; index: number }) {
   );
 }
 
-export function ConcentricCirclesBackground() {
+/** Even-odd annulus between two concentric radii. */
+function annulusPath(outerR: number, innerR: number): string {
+  return [
+    `M ${CX - outerR} ${CY}`,
+    `a ${outerR} ${outerR} 0 1 0 ${outerR * 2} 0`,
+    `a ${outerR} ${outerR} 0 1 0 ${-outerR * 2} 0`,
+    `M ${CX - innerR} ${CY}`,
+    `a ${innerR} ${innerR} 0 1 1 ${innerR * 2} 0`,
+    `a ${innerR} ${innerR} 0 1 1 ${-innerR * 2} 0`,
+  ].join(" ");
+}
+
+/**
+ * One field-colored fog per coverable ring. Amount 0→1 wipes upward from the
+ * planetary horizon so the bottom of the visible arc disappears first.
+ * Innermost disc is never passed here.
+ */
+function RingCoverOverlay({
+  index,
+  outerR,
+  innerR,
+  amount,
+}: {
+  index: number;
+  outerR: number;
+  innerR: number;
+  amount: number;
+}) {
+  if (amount <= 0.001) return null;
+
+  const fadeH = Math.max(36, outerR * 0.14);
+  // amount 0: wipe sits at the horizon (nothing visible above CY).
+  // amount 1: wipe reaches the top of this ring.
+  const wipeTop = CY - amount * (outerR + fadeH * 0.35);
+  const clipId = `ring-cover-clip-${index}`;
+  const fadeId = `ring-cover-fade-${index}`;
+  const pad = 24;
+
+  return (
+    <g aria-hidden="true" style={{ pointerEvents: "none" }}>
+      <defs>
+        <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
+          <path d={annulusPath(outerR, innerR)} clipRule="evenodd" />
+        </clipPath>
+        <linearGradient
+          id={fadeId}
+          gradientUnits="userSpaceOnUse"
+          x1={0}
+          y1={wipeTop}
+          x2={0}
+          y2={wipeTop + fadeH}
+        >
+          <stop offset="0" stopColor={FIELD_COLOR} stopOpacity="0" />
+          <stop offset="0.45" stopColor={FIELD_COLOR} stopOpacity="0.72" />
+          <stop offset="1" stopColor={FIELD_COLOR} stopOpacity="1" />
+        </linearGradient>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <rect
+          x={CX - outerR - pad}
+          y={wipeTop}
+          width={outerR * 2 + pad * 2}
+          height={fadeH}
+          fill={`url(#${fadeId})`}
+        />
+        <rect
+          x={CX - outerR - pad}
+          y={wipeTop + fadeH - 0.5}
+          width={outerR * 2 + pad * 2}
+          height={CY + outerR + pad - (wipeTop + fadeH) + 0.5}
+          fill={FIELD_COLOR}
+        />
+      </g>
+    </g>
+  );
+}
+
+type ConcentricCirclesBackgroundProps = {
+  /**
+   * Cover amounts for each ring except the innermost (length COVERABLE_RING_COUNT).
+   * 0 = fully visible, 1 = fully fogged from the horizon upward.
+   */
+  covers?: readonly number[];
+};
+
+export function ConcentricCirclesBackground({
+  covers,
+}: ConcentricCirclesBackgroundProps = {}) {
   return (
     <>
       <svg
@@ -360,6 +453,17 @@ export function ConcentricCirclesBackground() {
 
         {RINGS.map((ring, index) => (
           <Disc key={ring.r} ring={ring} index={index} />
+        ))}
+
+        {/* Per-ring field fog — outer first via staggered `covers`; center never listed. */}
+        {RINGS.slice(0, COVERABLE_RING_COUNT).map((ring, index) => (
+          <RingCoverOverlay
+            key={`cover-${ring.r}`}
+            index={index}
+            outerR={ring.r}
+            innerR={RINGS[index + 1].r}
+            amount={covers?.[index] ?? 0}
+          />
         ))}
       </svg>
       <div
