@@ -7,7 +7,8 @@
  *   1. [0, SETTLE_AT]                 — tiny micro-rise into sticky hold
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
- *   4. [UNSTICK_START, 1]             — ease out slowly into normal scroll
+ *   4. [UNSTICK_START, 1]             — release at normal scroll speed;
+ *                                      only the centre disc eases toward mid
  */
 
 /** Scroll runway in vh — long enough for slow post-gate exit. */
@@ -36,11 +37,18 @@ export const SETTLE_RISE_VH = 5;
 export const SETTLE_RISE_PX = 0;
 
 /**
- * Permanent downward shift of the whole cluster (title + hub + cards + rings).
- * Applied at rest AND at sticky hold so resting sits ~200px lower without
- * faking the hold by starting already high.
+ * Permanent downward shift of the shared sticky cluster (hub + rings + map
+ * frame). Applied at rest AND at sticky hold. Circles ride this alone
+ * (net −40px from the prior 135). Title + cards add TITLE_CARDS_EXTRA_UP_PX
+ * on top so they sit another 60px higher (net −100px from prior).
  */
-export const COMPOSITION_DOWN_PX = 200;
+export const COMPOSITION_DOWN_PX = 95;
+
+/**
+ * Extra upward shift for title + cards only (px). Circles / hub stay put
+ * relative to COMPOSITION_DOWN so the ring stack doesn't jump with the copy.
+ */
+export const TITLE_CARDS_EXTRA_UP_PX = 60;
 
 /**
  * Overlapping staggered windows — lines draw to hub while sticky/gated.
@@ -77,18 +85,58 @@ export function easeSettle(t: number) {
 }
 
 /**
- * Quintic ease-in — unstick starts almost still, then picks up pace slowly
- * into regular scroll speed (no snap to full speed).
+ * Linear unstick — rest of the stage leaves at normal scroll speed.
+ * No global accelerate-through after the gate.
  */
 export function easeUnstick(t: number) {
-  return t * t * t * t * t;
+  return t;
 }
+
+/**
+ * Ease-out for the centre disc only — starts with the composition, then
+ * slows as it approaches mid-screen while everything else keeps linear speed.
+ */
+export function easeCenterSlow(t: number) {
+  return 1 - Math.pow(1 - t, 4);
+}
+
+/**
+ * How far the centre disc travels toward mid (vh). Hub sticky-hold is ~0.78;
+ * ~0.5 mid needs ~28vh — a bit more clears COMPOSITION_DOWN visually.
+ */
+export const CENTER_TRAVEL_VH = 34;
 
 /** 0→1 settle progress for a raw scrollYProgress sample. */
 export function settleProgressAt(p: number): number {
   if (p <= 0) return 0;
   if (p >= SETTLE_AT) return 1;
   return easeSettle(p / SETTLE_AT);
+}
+
+/**
+ * Staggered ring-lift start inside the settle window. Must stay `< SETTLE_AT`
+ * for every ring — a start at/after SETTLE_AT snapped cards + centre discs.
+ */
+export function ringLiftStart(index: number): number {
+  return (SETTLE_AT * index) / 4;
+}
+
+/** Peak lift in px for ring `index` (outer lifts most). */
+export function ringLiftPx(index: number): number {
+  return -(22 - index * 4);
+}
+
+/**
+ * Continuous ring-lift Y (px). Smoothsteps to peak by SETTLE_AT, then holds.
+ * Same curve drives SVG rings and mind-map hubLockY.
+ */
+export function ringLiftAt(p: number, index: number): number {
+  const lift = ringLiftPx(index);
+  const start = ringLiftStart(index);
+  if (p <= start) return 0;
+  if (p >= SETTLE_AT) return lift;
+  const t = (p - start) / (SETTLE_AT - start);
+  return lift * easeSettle(t);
 }
 
 /**
@@ -112,11 +160,27 @@ export function compositionYAt(
 
 /**
  * Raw unstick 0→1 (pre-spring). HARD GATE: exactly 0 until UNSTICK_START.
+ * Linear with scroll after the gate (normal speed).
  */
 export function unstickProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;
   const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
   return easeUnstick(t);
+}
+
+/**
+ * Centre-disc progress 0→1 after UNSTICK_START — ease-out so it slows toward
+ * mid-screen while cards/rings/title keep linear unstick.
+ */
+export function centerSlowProgressAt(p: number): number {
+  if (p <= UNSTICK_START) return 0;
+  const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
+  return easeCenterSlow(t);
+}
+
+/** CSS vh Y for the centre disc (upward, capped travel). */
+export function centerSlowYAt(p: number): string {
+  return `${-CENTER_TRAVEL_VH * centerSlowProgressAt(p)}vh`;
 }
 
 /** Single line window progress 0→1 for a scrollYProgress sample. */

@@ -9,17 +9,21 @@
 import {
   COMPOSITION_DOWN_PX,
   compositionYAt,
+  easeCenterSlow,
   easeUnstick,
   isCompositionPinned,
   LAB_SCROLL_VH,
   LINE_SCROLL,
   LINES_COMPLETE_AT,
   minLineProgressAt,
+  ringLiftAt,
+  ringLiftStart,
   scrollPhaseAt,
   SETTLE_AT,
   SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
+  TITLE_CARDS_EXTRA_UP_PX,
   UNSTICK_BUFFER,
   UNSTICK_START,
   unstickProgressAt,
@@ -41,8 +45,12 @@ assert(
 );
 assert(SETTLE_RISE_PX === 0, `SETTLE_RISE_PX must be 0, got ${SETTLE_RISE_PX}`);
 assert(
-  COMPOSITION_DOWN_PX === 200,
-  `COMPOSITION_DOWN_PX must be ~200px lower, got ${COMPOSITION_DOWN_PX}`
+  COMPOSITION_DOWN_PX >= 80 && COMPOSITION_DOWN_PX <= 110,
+  `COMPOSITION_DOWN_PX must be ~95px (circles up 40 from 135), got ${COMPOSITION_DOWN_PX}`
+);
+assert(
+  TITLE_CARDS_EXTRA_UP_PX === 60,
+  `TITLE_CARDS_EXTRA_UP_PX must be 60 (cards/title net up 100), got ${TITLE_CARDS_EXTRA_UP_PX}`
 );
 // Sticky hold must stay LOW — mid-screen 0.5 was the "already scrolled up" bug.
 assert(
@@ -190,18 +198,59 @@ assert(unstickProgressAt(UNSTICK_START) === 0, "closed at UNSTICK_START");
 assert(unstickProgressAt(UNSTICK_START + 0.001) > 0, "opens after UNSTICK_START");
 assert(!isCompositionPinned(UNSTICK_START + 0.001), "pin releases after buffer");
 
-const earlyExit = easeUnstick(0.15);
-const midExit = easeUnstick(0.5);
-assert(
-  earlyExit < 0.01,
-  `unstick ease must start near-still (ease(0.15)=${earlyExit})`
-);
-assert(midExit < 0.1, `unstick ease must still be slow at mid (ease(0.5)=${midExit})`);
+// Linear unstick = normal scroll speed (no global accelerate).
+assert(nearly(easeUnstick(0.15), 0.15), "unstick must be linear");
+assert(nearly(easeUnstick(0.5), 0.5), "unstick must be linear at mid");
 assert(nearly(easeUnstick(1), 1), "unstick ease reaches 1");
+// Centre disc alone eases out (slows toward mid).
+assert(
+  easeCenterSlow(0.5) > 0.5,
+  "centre slow must lead linear at mid (ease-out)"
+);
+// Ease-out: late increments smaller than early ones.
+assert(
+  easeCenterSlow(0.9) - easeCenterSlow(0.8) <
+    easeCenterSlow(0.2) - easeCenterSlow(0.1),
+  "centre slow must decelerate toward the end"
+);
 
 // Pre-settle: composition still rising (not yet pinned).
 assert(compositionYAt(0) !== "0px", "pre-settle composition starts offset");
 assert(!isCompositionPinned(SETTLE_AT - 0.01), "not pinned before settle");
+
+// Ring lifts (cards + centre discs via hubLockY) must not snap across SETTLE_AT.
+// Old starts 0.01+index*0.02 put rings 2–3 AFTER SETTLE_AT → 0→full jump.
+for (let index = 0; index < 4; index++) {
+  assert(
+    ringLiftStart(index) < SETTLE_AT,
+    `ring ${index} start ${ringLiftStart(index)} must be < SETTLE_AT ${SETTLE_AT}`
+  );
+  const held = ringLiftAt(SETTLE_AT, index);
+  assert(
+    nearly(ringLiftAt(SETTLE_AT + 0.001, index), held),
+    `ring ${index} must hold across SETTLE_AT (got ${ringLiftAt(SETTLE_AT + 0.001, index)} vs ${held})`
+  );
+  // Dense settle-window scan — no single-step jump larger than continuous rise.
+  let prev = ringLiftAt(0, index);
+  for (let i = 1; i <= 200; i++) {
+    const p = (i / 200) * SETTLE_AT;
+    const y = ringLiftAt(p, index);
+    const dy = Math.abs(y - prev);
+    assert(
+      dy < 1.5,
+      `ring ${index} jump ${dy}px at p=${p} (prev=${prev}, y=${y})`
+    );
+    prev = y;
+  }
+  // Past SETTLE_AT through the pin window — flat.
+  for (let i = 0; i <= 100; i++) {
+    const p = SETTLE_AT + (i / 100) * (UNSTICK_START - SETTLE_AT);
+    assert(
+      nearly(ringLiftAt(p, index), held),
+      `ring ${index} drifted during pin at p=${p}`
+    );
+  }
+}
 
 console.log(
   [
@@ -213,5 +262,6 @@ console.log(
     `LAB_SCROLL_VH=${LAB_SCROLL_VH}`,
     `pin samples=${pinSamples.length}`,
     "dense scan=501",
+    "ring-lift continuous",
   ].join(" | ")
 );

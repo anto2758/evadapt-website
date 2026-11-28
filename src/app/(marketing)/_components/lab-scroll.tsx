@@ -18,6 +18,7 @@ import {
 } from "framer-motion";
 
 import {
+  centerSlowYAt,
   COMPOSITION_DOWN_PX,
   compositionYAt,
   LAB_SCROLL_VH,
@@ -33,8 +34,12 @@ import {
 import { useMarketingScrollSurface } from "./marketing-page-shell";
 
 export {
+  centerSlowProgressAt,
+  centerSlowYAt,
+  CENTER_TRAVEL_VH,
   COMPOSITION_DOWN_PX,
   compositionYAt,
+  easeCenterSlow,
   isCompositionPinned,
   LAB_SCROLL_VH,
   LINE_SCROLL,
@@ -68,11 +73,6 @@ export function useLabScroll() {
   return ctx;
 }
 
-/**
- * Soft spring on the exit only — high damping so the gate never overshoots,
- * and the first motion after release stays slow (pairs with quintic ease-in).
- */
-const UNSTICK_SPRING = { stiffness: 28, damping: 34, mass: 1.35 } as const;
 /** Settle spring — smooths the return to rest so reverse scroll doesn't snap. */
 const SETTLE_SPRING = { stiffness: 140, damping: 26, mass: 0.85 } as const;
 
@@ -91,26 +91,19 @@ export function useSettleProgress(
 }
 
 /**
- * 0→1 after UNSTICK_START (eased + sprung). Shared by composition y, ring
- * trails, stem stretch.
+ * 0→1 after UNSTICK_START — linear with scroll (normal speed). Shared by
+ * cards, title, outer rings, stem stretch.
  *
  * HARD GATE: stays exactly 0 until scroll passes lines-complete + buffer.
- * Spring only shapes the exit after the gate opens — never leaks early rise.
+ * No spring / quintic accelerate — Anton wants normal speed past the gate.
  */
 export function useUnstickProgress(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  const raw = useTransform(scrollYProgress, (p) => {
+  return useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return 0;
     return unstickProgressAt(p);
-  });
-  const sprung = useSpring(raw, UNSTICK_SPRING);
-  // Re-clamp against live scroll so a spring can never open the gate early.
-  return useTransform(() => {
-    if (reduceMotion) return 0;
-    if (scrollYProgress.get() <= UNSTICK_START) return 0;
-    return sprung.get();
   });
 }
 
@@ -140,11 +133,24 @@ export function useCompositionSettle(
 
 /**
  * Ease outer composition into normal scroll after hub + buffer.
- * Pass the shared sprung `useUnstickProgress` so every layer shares one spring.
- * Returns CSS `vh` strings for HTML `motion` layers.
+ * Linear −100vh with unstick progress (normal scroll speed).
  */
 export function useCompositionUnstick(unstickProgress: MotionValue<number>) {
   return useTransform(unstickProgress, (eased) => `${eased * -100}vh`);
+}
+
+/**
+ * Centre disc only — eases toward mid-screen while the rest of the stage
+ * leaves at linear unstick speed.
+ */
+export function useCenterSlowY(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return "0vh";
+    return centerSlowYAt(p);
+  });
 }
 
 /**

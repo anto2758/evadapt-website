@@ -13,7 +13,6 @@ import {
   ConcentricCirclesBackground,
   DISC_CY,
   FIELD_COLOR,
-  useSecondSmallestOverlayY,
   VIEW_H as CIRCLES_VIEW_H,
   VIEW_W as CIRCLES_VIEW_W,
 } from "@/components/concentric-circles-background";
@@ -26,6 +25,7 @@ import {
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
   UNSTICK_START,
+  useCenterSlowY,
   useCompositionSettle,
   useCompositionUnstick,
   useLabScroll,
@@ -64,11 +64,8 @@ function StickyLabStage() {
   );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(unstickProgress);
-  // Underbelly gradient locked to second-smallest ring trail (not full exit).
-  const overlayTrailY = useSecondSmallestOverlayY(
-    unstickProgress,
-    reduceMotion
-  );
+  // Centre disc only — eases toward mid while the rest leaves at linear speed.
+  const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
 
   const circlesStyle = {
     top: CIRCLES_LAYER_TOP,
@@ -115,21 +112,24 @@ function StickyLabStage() {
         </div>
 
         {/*
-          2nd+3rd smallest rings trail lightly via unstickProgress.
-          Light rays leave with full composition exit.
+          Outer rings leave with the stage at normal (linear) unstick speed —
+          same wrapper as cards/title. No per-ring trail lag.
         */}
-        <div
-          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
-          style={circlesStyle}
+        <motion.div
+          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
+          style={{
+            ...circlesStyle,
+            y: reduceMotion ? 0 : unstickY,
+            translateZ: 0,
+          }}
         >
           <div className="absolute inset-0">
             <ConcentricCirclesBackground
               scrollYProgress={scrollYProgress}
-              unstickProgress={unstickProgress}
               layer="outer"
             />
           </div>
-        </div>
+        </motion.div>
         <motion.div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
           style={{
@@ -163,25 +163,29 @@ function StickyLabStage() {
           </div>
         </motion.div>
 
-        {/*
-          Gradient overlay trails with the second-smallest circle — same
-          delay/factor as ring index 2, not the full −100vh exit.
-        */}
+        {/* Underbelly gradient leaves with the rest at linear unstick. */}
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
           style={{
             ...circlesStyle,
-            y: reduceMotion ? 0 : overlayTrailY,
+            y: reduceMotion ? 0 : unstickY,
             translateZ: 0,
             background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,
           }}
         />
 
-        {/* Innermost disc — stays sticky with black hub after settle. */}
-        <div
-          className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2"
-          style={circlesStyle}
+        {/*
+          Innermost disc — after the gate, eases toward mid alone while the
+          rest of the stage scrolls away at normal speed.
+        */}
+        <motion.div
+          className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
+          style={{
+            ...circlesStyle,
+            y: reduceMotion ? 0 : centerSlowY,
+            translateZ: 0,
+          }}
         >
           <div className="absolute inset-0">
             <ConcentricCirclesBackground
@@ -189,7 +193,7 @@ function StickyLabStage() {
               layer="inner"
             />
           </div>
-        </div>
+        </motion.div>
 
         {/*
           Hero rides settleY with the low composition: resting sits in the
@@ -198,7 +202,9 @@ function StickyLabStage() {
         */}
         <motion.h1
           data-marketing-hero
-          className="pointer-events-auto absolute inset-x-4 top-[14vh] z-[5] mx-auto max-w-[16ch] text-center text-[42px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[13vh] sm:max-w-[14ch] sm:text-[64px] lg:inset-x-10 lg:top-[12vh] lg:text-[80px] lab-gpu-layer"
+          // TITLE_CARDS_EXTRA_UP_PX (60): keep these calcs in sync — Tailwind
+          // needs static class strings.
+          className="pointer-events-auto absolute inset-x-4 top-[calc(14vh-60px)] z-[5] mx-auto max-w-[16ch] text-center text-[42px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[calc(13vh-60px)] sm:max-w-[14ch] sm:text-[64px] lg:inset-x-10 lg:top-[calc(12vh-60px)] lg:text-[80px] lab-gpu-layer"
           style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
         >
           <span
@@ -230,6 +236,7 @@ function StickyLabStage() {
             <LabMindMap
               unstickY={unstickY}
               unstickProgress={unstickProgress}
+              centerSlowY={centerSlowY}
             />
           </section>
         </main>

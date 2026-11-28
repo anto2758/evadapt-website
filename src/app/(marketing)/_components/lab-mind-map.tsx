@@ -11,7 +11,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { useInnermostRingLift } from "@/components/concentric-circles-background";
 
 import { useLabScroll } from "./lab-scroll";
-import { LINE_SCROLL, SETTLE_HUB_FRAC } from "./lab-timing";
+import {
+  LINE_SCROLL,
+  SETTLE_HUB_FRAC,
+  TITLE_CARDS_EXTRA_UP_PX,
+} from "./lab-timing";
 
 /**
  * Vertical stem only: merge (T crotch) → hub.
@@ -506,9 +510,11 @@ function FadeIn({
 function DesktopMap({
   unstickY,
   unstickProgress,
+  centerSlowY,
 }: {
   unstickY: MotionValue<string>;
   unstickProgress: MotionValue<number>;
+  centerSlowY: MotionValue<string>;
 }) {
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useLabScroll();
@@ -703,6 +709,9 @@ function DesktopMap({
                       width: `${(card.w / VB.w) * 100}%`,
                       height: `${(card.h / VB.h) * 100}%`,
                       zIndex: 2,
+                      // Cards rise with the title (net −100px); hub/circles
+                      // stay on COMPOSITION_DOWN only (−40px).
+                      transform: `translateY(-${TITLE_CARDS_EXTRA_UP_PX}px)`,
                     }}
                   >
                     <motion.div
@@ -720,11 +729,18 @@ function DesktopMap({
         </motion.div>
       </motion.div>
 
-      {/* Sticky: black hub + post-merge stem (stretches) + stem node. */}
+      {/*
+        Black hub + stem: settle lift (hubLockY) + centre-slow toward mid after
+        the gate. Cards leave with linear unstickY above; hub eases alone.
+      */}
       <motion.div
         className="pointer-events-none absolute inset-0 lab-gpu-layer"
-        style={reduceMotion ? undefined : { y: hubLockY }}
+        style={reduceMotion ? undefined : { y: centerSlowY }}
       >
+        <motion.div
+          className="absolute inset-0 lab-gpu-layer"
+          style={reduceMotion ? undefined : { y: hubLockY }}
+        >
         <div
           className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
           style={mapFrameStyle}
@@ -789,6 +805,7 @@ function DesktopMap({
             </FadeIn>
           </Slot>
         </div>
+        </motion.div>
       </motion.div>
     </div>
   );
@@ -834,9 +851,11 @@ function MobileStack() {
 export function LabMindMap({
   unstickY,
   unstickProgress,
+  centerSlowY,
 }: {
   unstickY: MotionValue<string>;
   unstickProgress: MotionValue<number>;
+  centerSlowY: MotionValue<string>;
 }) {
   return (
     <section
@@ -844,7 +863,11 @@ export function LabMindMap({
       aria-label="Lab themes"
       className="absolute inset-0 z-[2]"
     >
-      <DesktopMap unstickY={unstickY} unstickProgress={unstickProgress} />
+      <DesktopMap
+        unstickY={unstickY}
+        unstickProgress={unstickProgress}
+        centerSlowY={centerSlowY}
+      />
       <div className="absolute inset-x-0 top-[120px] bottom-4 overflow-y-auto md:hidden">
         <MobileStack />
       </div>

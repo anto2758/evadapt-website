@@ -1,8 +1,11 @@
 "use client";
 
-import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 
-import { SETTLE_AT } from "@/app/(marketing)/_components/lab-timing";
+import {
+  ringLiftAt,
+  SETTLE_AT,
+} from "@/app/(marketing)/_components/lab-timing";
 
 export const DISC_CX = 756;
 /**
@@ -309,51 +312,35 @@ function Disc({
 }
 
 /**
- * Outer → inner staggered elastic lift (px). All rings move, including
- * innermost — mind-map applies the same innermost y so hub stays locked.
+ * Outer → inner staggered lift (px). All rings move, including innermost —
+ * mind-map applies the same innermost y so hub stays locked.
  *
- * HARD PIN: lift finishes by SETTLE_AT and then holds. No ring rise during
- * connector stroke draw or the post-line buffer (that looked like early scroll).
+ * Continuous: eases to peak by SETTLE_AT and holds. Starts stay strictly
+ * before SETTLE_AT (see ringLiftStart) — older 0.01+index*0.02 starts put
+ * rings 2–3 after SETTLE_AT and snapped cards + centre discs.
  */
 function useRingLift(
   scrollYProgress: MotionValue<number>,
   index: number,
   reduceMotion: boolean | null
 ) {
-  // Outer lifts most/first; innermost still rises (smaller, later).
-  const lift = reduceMotion ? 0 : -(22 - index * 4);
-  const start = 0.01 + index * 0.02;
-  const mid = Math.min(SETTLE_AT * 0.65, (start + SETTLE_AT) / 2);
-  const end = SETTLE_AT;
-  const raw = useTransform(
-    scrollYProgress,
-    [start, mid, end],
-    lift === 0 ? [0, 0, 0] : [0, lift * 1.08, lift],
-    { clamp: true }
+  return useTransform(scrollYProgress, (p) =>
+    reduceMotion ? 0 : ringLiftAt(p, index)
   );
-  const sprung = useSpring(raw, { stiffness: 32, damping: 28, mass: 1.25 });
-  // Half-pixel quantize — same as card lift; reduces scroll flicker on discs.
-  // After settle, freeze at the settled lift so spring lag can't keep rising.
-  return useTransform(() => {
-    const v = sprung.get();
-    if (scrollYProgress.get() >= SETTLE_AT) {
-      return Math.round(lift * 2) / 2;
-    }
-    return Math.round(v * 2) / 2;
-  });
 }
 
 /**
  * Full-viewport exit in SVG units (−100vh ≈ −COVER/SCALE).
- * 2nd+3rd smallest (indices 2, 1) trail lightly; outermost leaves fully;
- * innermost (3) stays sticky with the hub.
+ * Per-ring SVG trails are OFF — outer rings leave with the HTML unstickY
+ * wrapper at normal scroll speed (same as cards/title). Innermost uses a
+ * separate centre-slow Y on its wrapper toward mid-screen.
  */
 const EXIT_FULL_SVG = CIRCLES_COVER_H / CIRCLES_DISPLAY_SCALE;
-/** End travel as fraction of full exit — ring 2 ≈ center of screen. */
-export const EXIT_FACTOR = [1, 0.72, 0.38, 0] as const;
-/** Extra delay so 2nd+3rd smallest lag behind the outer exit. */
-export const EXIT_DELAY = [0, 0.1, 0.22, 1] as const;
-/** Second-smallest ring (index 2) — gradient overlay trails with this. */
+/** No per-ring SVG exit — wrappers own post-gate motion. */
+export const EXIT_FACTOR = [0, 0, 0, 0] as const;
+/** Unused while EXIT_FACTOR is 0; kept for overlay helper compatibility. */
+export const EXIT_DELAY = [0, 0, 0, 1] as const;
+/** Second-smallest ring (index 2) — overlay helper still keys off this. */
 export const SECOND_SMALLEST_RING_INDEX = 2;
 
 /** Smoothstep for ring/overlay exit after each ring's delay. */
