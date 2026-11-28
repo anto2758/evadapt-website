@@ -13,8 +13,6 @@ import {
   ConcentricCirclesBackground,
   DISC_CY,
   FIELD_COLOR,
-  HUB_DOWN_PX,
-  HUB_VIEWPORT_FRAC,
   useSecondSmallestOverlayY,
   VIEW_H as CIRCLES_VIEW_H,
   VIEW_W as CIRCLES_VIEW_W,
@@ -24,6 +22,8 @@ import LightRays from "@/components/light-rays";
 import { LabMindMap } from "./_components/lab-mind-map";
 import {
   LabScrollProvider,
+  SETTLE_RISE_PX,
+  SETTLE_RISE_VH,
   UNSTICK_START,
   useCompositionSettle,
   useCompositionUnstick,
@@ -33,12 +33,10 @@ import {
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
- * Settled sticky hub — mid-screen. Composition starts lower and rises here.
- * Layer top pins DISC_CY to the same hub Y as the mind-map.
+ * Settled sticky hub — mid-screen. Tiny micro-rise only (SETTLE_RISE_VH),
+ * then hard-pin while lines draw. Layer top pins DISC_CY to the mind-map hub.
  */
 const SETTLE_HUB_FRAC = 0.5;
-/** Start hub near lower first viewport (matches normal-scroll ref). */
-const START_OFFSET_VH = (HUB_VIEWPORT_FRAC - SETTLE_HUB_FRAC) * 100;
 const HUB_Y = `${SETTLE_HUB_FRAC * 100}dvh`;
 const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
@@ -54,14 +52,14 @@ function StickyLabStage() {
     [0, UNSTICK_START, 1],
     [1, 1, 1.05]
   );
-  const scale = useSpring(rawScale, { stiffness: 42, damping: 28, mass: 1.05 });
+  const scale = useSpring(rawScale, { stiffness: 36, damping: 30, mass: 1.1 });
 
-  // Normal scroll rise → mid sticky, then outer release after lines.
+  // Tiny micro-rise → mid sticky pin → outer release only after lines+buffer.
   const settleY = useCompositionSettle(
     scrollYProgress,
     reduceMotion,
-    START_OFFSET_VH,
-    HUB_DOWN_PX
+    SETTLE_RISE_VH,
+    SETTLE_RISE_PX
   );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(unstickProgress);

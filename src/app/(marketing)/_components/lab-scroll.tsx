@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from "react";
 import {
-  useScroll,
+  useMotionValue,
   useSpring,
   useTransform,
   type MotionValue,
@@ -22,6 +22,8 @@ import {
   LAB_SCROLL_VH,
   LINES_COMPLETE_AT,
   SETTLE_AT,
+  SETTLE_RISE_PX,
+  SETTLE_RISE_VH,
   settleProgressAt,
   UNSTICK_BUFFER,
   UNSTICK_START,
@@ -38,7 +40,10 @@ export {
   LINES_COMPLETE_AT,
   maxLineProgressAt,
   minLineProgressAt,
+  scrollPhaseAt,
   SETTLE_AT,
+  SETTLE_RISE_PX,
+  SETTLE_RISE_VH,
   settleProgressAt,
   UNSTICK_BUFFER,
   UNSTICK_START,
@@ -60,11 +65,14 @@ export function useLabScroll() {
   return ctx;
 }
 
-/** High-damping spring so scroll-linked exit never overshoots. */
-const UNSTICK_SPRING = { stiffness: 48, damping: 36, mass: 1.15 } as const;
+/**
+ * Soft spring on the exit only — high damping so the gate never overshoots,
+ * and the first motion after release stays slow (pairs with quintic ease-in).
+ */
+const UNSTICK_SPRING = { stiffness: 28, damping: 34, mass: 1.35 } as const;
 
 /**
- * 0→1 over [0, SETTLE_AT] (eased). Drives the normal-scroll rise into mid sticky.
+ * 0→1 over [0, SETTLE_AT] (eased). Drives the micro-rise into mid sticky.
  * After SETTLE_AT this stays 1 (pinned) until unstick opens.
  */
 export function useSettleProgress(
@@ -102,15 +110,14 @@ export function useUnstickProgress(
 }
 
 /**
- * Normal-scroll rise into mid-screen sticky, then hard-pin at 0px.
- * Positive offset starts lower; settles to literal `0px` at SETTLE_AT so
- * nothing translates with scroll while lines draw.
+ * Tiny micro-rise into mid-screen sticky, then hard-pin at 0px.
+ * Defaults to SETTLE_RISE_VH — not the old 22vh+150px page-scroll feel.
  */
 export function useCompositionSettle(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null,
-  startOffsetVh: number,
-  startOffsetPx = 0
+  startOffsetVh: number = SETTLE_RISE_VH,
+  startOffsetPx: number = SETTLE_RISE_PX
 ) {
   return useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return "0px";
@@ -127,22 +134,75 @@ export function useCompositionUnstick(unstickProgress: MotionValue<number>) {
   return useTransform(unstickProgress, (eased) => `${eased * -100}vh`);
 }
 
+/**
+ * Progress of the lab stage inside the marketing overflow surface.
+ * Driven by a direct scroll listener (not Framer useScroll) so a null/late
+ * container ref can never leave progress stuck at 0 while the page scrolls.
+ *
+ * Maps scrollTop of the surface across the stage's sticky runway:
+ *   0 when stage top is at the surface top, 1 when stage bottom reaches the
+ *   surface bottom — same contract as useScroll offset ["start start","end end"].
+ */
+function useSurfaceStageProgress(
+  containerRef: RefObject<HTMLDivElement | null>,
+  stageRef: RefObject<HTMLDivElement | null>,
+  ready: number
+) {
+  const progress = useMotionValue(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const stage = stageRef.current;
+    if (!container || !stage) return;
+
+    const measure = () => {
+      const max =
+        stage.offsetHeight - container.clientHeight ||
+        container.scrollHeight - container.clientHeight;
+      const raw = max <= 0 ? 0 : container.scrollTop / max;
+      const next = Math.min(1, Math.max(0, raw));
+      if (Math.abs(next - progress.get()) > 0.00005) {
+        progress.set(next);
+      }
+      stage.dataset.labScrollProgress = next.toFixed(4);
+      stage.dataset.labScrollPhase =
+        next < SETTLE_AT
+          ? "settle"
+          : next < LINES_COMPLETE_AT
+            ? "lines"
+            : next <= UNSTICK_START
+              ? "buffer"
+              : "unstick";
+    };
+
+    measure();
+    container.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      container.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [containerRef, stageRef, progress, ready]);
+
+  return progress;
+}
+
 /** Owns the scroll runway progress for mind-map + rings. */
 export function LabScrollProvider({ children }: { children: ReactNode }) {
   const scrollSurface = useMarketingScrollSurface();
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [, bump] = useState(0);
+  const [ready, setReady] = useState(0);
 
-  // Re-subscribe once the stage node is mounted.
+  // Re-bind once the stage node is mounted (and again if the surface remounts).
   useEffect(() => {
-    bump((n) => n + 1);
+    setReady((n) => n + 1);
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    container: scrollSurface,
-    target: stageRef,
-    offset: ["start start", "end end"],
-  });
+  const scrollYProgress = useSurfaceStageProgress(
+    scrollSurface,
+    stageRef,
+    ready
+  );
 
   const value = useMemo(
     () => ({ scrollYProgress, stageRef }),

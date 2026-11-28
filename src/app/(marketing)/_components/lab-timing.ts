@@ -3,34 +3,43 @@
  * Kept dep-free so rings + scroll hooks + the scrollY gate test can import
  * without cycles.
  *
- * Phases (hard-ordered, no overlap):
- *   1. [0, SETTLE_AT]              — rise into mid sticky
- *   2. (SETTLE_AT, LINES_COMPLETE] — connector strokes draw; composition PINNED
- *   3. (LINES_COMPLETE, UNSTICK]   — quiet buffer; still PINNED
- *   4. [UNSTICK_START, 1]          — only then unstick / leave
+ * Exact sequence (hard-ordered):
+ *   1. [0, SETTLE_AT]                 — tiny micro-rise into sticky hold
+ *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
+ *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
+ *   4. [UNSTICK_START, 1]             — ease out slowly into normal scroll
  */
 
-/** Scroll runway in vh. */
-export const LAB_SCROLL_VH = 1100;
+/** Scroll runway in vh — long enough for slow post-gate exit. */
+export const LAB_SCROLL_VH = 900;
 
 /**
- * Progress where the center disc finishes settling mid-screen.
- * Must end BEFORE any LINE_SCROLL start so rise never overlaps strokes.
+ * Progress where the micro-rise finishes. Must end BEFORE any LINE_SCROLL
+ * start so rise never overlaps strokes. Kept tiny so early scroll is lines,
+ * not a big composition lift that feels like the page scrolling away.
  */
-export const SETTLE_AT = 0.12;
+export const SETTLE_AT = 0.04;
 
 /**
- * Overlapping staggered windows — lines draw to hub at slightly different speeds.
+ * Visual micro-rise only (vh). Page uses this instead of the old
+ * ~22vh + 150px settle that looked like free page scroll.
+ */
+export const SETTLE_RISE_VH = 4;
+export const SETTLE_RISE_PX = 0;
+
+/**
+ * Overlapping staggered windows — lines draw to hub while sticky/gated.
  * Every window starts AFTER SETTLE_AT so strokes only run while mid-pinned.
+ * Compressed into the early runway so a normal wheel flick starts drawing.
  */
 export const LINE_SCROLL = [
-  { start: 0.14, end: 0.54 },
-  { start: 0.16, end: 0.58 },
-  { start: 0.15, end: 0.56 },
-  { start: 0.18, end: 0.62 },
+  { start: 0.05, end: 0.34 },
+  { start: 0.055, end: 0.37 },
+  { start: 0.05, end: 0.36 },
+  { start: 0.06, end: 0.4 },
 ] as const;
 
-/** Latest LINE_SCROLL end — max line progress reaches 1 here. */
+/** Latest LINE_SCROLL end — every stroke has reached the hub. */
 export const LINES_COMPLETE_AT = Math.max(
   ...LINE_SCROLL.map((w) => w.end)
 ) as number;
@@ -39,9 +48,9 @@ export const LINES_COMPLETE_AT = Math.max(
  * Quiet beat after lines hit the hub before outer composition releases.
  * HARD GATE: unstick is forbidden until lines are fully drawn + this buffer.
  */
-export const UNSTICK_BUFFER = 0.1;
+export const UNSTICK_BUFFER = 0.06;
 
-/** Outer rings / cards start easing out of sticky here — never earlier. */
+/** Outer rings / cards / title start easing out of sticky here — never earlier. */
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
 
 /** Soft easeOutCubic — slows into the mid-screen sticky catch. */
@@ -49,9 +58,12 @@ export function easeSettle(t: number) {
   return 1 - (1 - t) * (1 - t) * (1 - t);
 }
 
-/** Smoothstep — gentle acceleration into the exit, no snap. */
+/**
+ * Quintic ease-in — unstick starts almost still, then picks up pace slowly
+ * into regular scroll speed (no snap to full speed).
+ */
 export function easeUnstick(t: number) {
-  return t * t * (3 - 2 * t);
+  return t * t * t * t * t;
 }
 
 /** 0→1 settle progress for a raw scrollYProgress sample. */
@@ -67,12 +79,13 @@ export function settleProgressAt(p: number): number {
  */
 export function compositionYAt(
   p: number,
-  startOffsetVh: number,
-  startOffsetPx = 0
+  startOffsetVh: number = SETTLE_RISE_VH,
+  startOffsetPx: number = SETTLE_RISE_PX
 ): string {
   const eased = settleProgressAt(p);
   if (eased >= 1) return "0px";
   const t = 1 - eased;
+  if (startOffsetPx === 0) return `${t * startOffsetVh}vh`;
   return `calc(${t * startOffsetVh}vh + ${t * startOffsetPx}px)`;
 }
 
@@ -111,8 +124,7 @@ export function maxLineProgressAt(p: number): number {
 
 /**
  * Furthest-behind arm progress (Math.min). Equals 1 only when EVERY stroke
- * has reached the hub — this is the "max line progress = 1" unstick gate
- * (full draw complete at LINES_COMPLETE_AT).
+ * has reached the hub — full draw complete at LINES_COMPLETE_AT.
  */
 export function minLineProgressAt(p: number): number {
   let min = 1;
@@ -129,4 +141,14 @@ export function minLineProgressAt(p: number): number {
  */
 export function isCompositionPinned(p: number): boolean {
   return p >= SETTLE_AT && p <= UNSTICK_START;
+}
+
+/** Phase label for tests / debug. */
+export function scrollPhaseAt(
+  p: number
+): "settle" | "lines" | "buffer" | "unstick" {
+  if (p < SETTLE_AT) return "settle";
+  if (p < LINES_COMPLETE_AT) return "lines";
+  if (p <= UNSTICK_START) return "buffer";
+  return "unstick";
 }

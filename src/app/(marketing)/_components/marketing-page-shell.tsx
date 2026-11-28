@@ -100,6 +100,9 @@ export function MarketingPageShell({ children }: { children: ReactNode }) {
             data-scrolled={scrolled ? "true" : "false"}
             data-marketing-background={background}
             className="relative z-10 h-full min-h-0 w-full overflow-x-hidden overflow-y-auto overscroll-none bg-transparent text-[#1c1b18]"
+            // Instant scroll mapping — global `scroll-behavior: smooth` desyncs
+            // sticky gate progress from wheel input on this surface.
+            style={{ scrollBehavior: "auto" }}
           >
             <div className="relative z-10">{children}</div>
           </div>
