@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -34,19 +35,22 @@ export function useLabScroll() {
 }
 
 /**
- * Scroll runway in vh. Early fraction is normal rise-to-mid; rest holds sticky
- * for line draw, then a short release.
+ * Scroll runway in vh. Rise-to-mid → line draw → quiet buffer → long smooth
+ * release (≈28% of runway) so everything but the center eases away.
  */
-export const LAB_SCROLL_VH = 900;
+export const LAB_SCROLL_VH = 1100;
 
 /**
  * Latest LINE_SCROLL end in lab-mind-map — lines have reached the hub.
  * Keep in sync with that file's LINE_SCROLL max end.
  */
-export const LINES_COMPLETE_AT = 0.82;
+export const LINES_COMPLETE_AT = 0.6;
 
-/** Quiet beat after lines hit the hub before outer composition releases. */
-export const UNSTICK_BUFFER = 0.1;
+/**
+ * Quiet beat after lines hit the hub before outer composition releases.
+ * Page content must not unstick until lines are fully drawn + this buffer.
+ */
+export const UNSTICK_BUFFER = 0.12;
 
 /** Outer rings / cards / hero start easing out of sticky here. */
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
@@ -63,10 +67,13 @@ export function easeSettle(t: number) {
   return 1 - (1 - t) * (1 - t) * (1 - t);
 }
 
-/** Soft easeInQuad — light trail release, not a snap. */
+/** Smoothstep — gentle acceleration into the exit, no snap. */
 export function easeUnstick(t: number) {
-  return t * t;
+  return t * t * (3 - 2 * t);
 }
+
+/** High-damping spring so scroll-linked exit never overshoots. */
+const UNSTICK_SPRING = { stiffness: 48, damping: 36, mass: 1.15 } as const;
 
 /**
  * 0→1 over [0, SETTLE_AT] (eased). Drives the normal-scroll rise into mid sticky.
@@ -84,17 +91,19 @@ export function useSettleProgress(
 }
 
 /**
- * 0→1 after UNSTICK_START (eased). Shared by composition y, ring trails, stem stretch.
+ * 0→1 after UNSTICK_START (eased + sprung). Shared by composition y, ring
+ * trails, stem stretch. Hard-gated: stays 0 until lines complete + buffer.
  */
 export function useUnstickProgress(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  return useTransform(scrollYProgress, (p) => {
+  const raw = useTransform(scrollYProgress, (p) => {
     if (reduceMotion || p <= UNSTICK_START) return 0;
     const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
     return easeUnstick(t);
   });
+  return useSpring(raw, UNSTICK_SPRING);
 }
 
 /**
@@ -116,14 +125,11 @@ export function useCompositionSettle(
 
 /**
  * Ease outer composition into normal scroll after hub + buffer.
+ * Pass the shared sprung `useUnstickProgress` so every layer shares one spring.
  * Returns CSS `vh` strings for HTML `motion` layers.
  */
-export function useCompositionUnstick(
-  scrollYProgress: MotionValue<number>,
-  reduceMotion: boolean | null
-) {
-  const progress = useUnstickProgress(scrollYProgress, reduceMotion);
-  return useTransform(progress, (eased) => `${eased * -100}vh`);
+export function useCompositionUnstick(unstickProgress: MotionValue<number>) {
+  return useTransform(unstickProgress, (eased) => `${eased * -100}vh`);
 }
 
 /** Owns the scroll runway progress for mind-map + rings. */

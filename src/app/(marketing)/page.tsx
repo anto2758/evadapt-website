@@ -15,6 +15,7 @@ import {
   FIELD_COLOR,
   HUB_DOWN_PX,
   HUB_VIEWPORT_FRAC,
+  useSecondSmallestOverlayY,
   VIEW_H as CIRCLES_VIEW_H,
   VIEW_W as CIRCLES_VIEW_W,
 } from "@/components/concentric-circles-background";
@@ -48,7 +49,7 @@ function StickyLabStage() {
 
   // Slight zoom of the whole composition (rings + map + hub), hub-anchored.
   const rawScale = useTransform(scrollYProgress, [0, 0.55, 1], [1, 1.035, 1.05]);
-  const scale = useSpring(rawScale, { stiffness: 60, damping: 20, mass: 0.9 });
+  const scale = useSpring(rawScale, { stiffness: 42, damping: 28, mass: 1.05 });
 
   // Normal scroll rise → mid sticky, then outer release after lines.
   const settleY = useCompositionSettle(
@@ -58,7 +59,12 @@ function StickyLabStage() {
     HUB_DOWN_PX
   );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
-  const unstickY = useCompositionUnstick(scrollYProgress, reduceMotion);
+  const unstickY = useCompositionUnstick(unstickProgress);
+  // Underbelly gradient locked to second-smallest ring trail (not full exit).
+  const overlayTrailY = useSecondSmallestOverlayY(
+    unstickProgress,
+    reduceMotion
+  );
 
   const circlesStyle = {
     top: CIRCLES_LAYER_TOP,
@@ -100,7 +106,7 @@ function StickyLabStage() {
 
         {/*
           2nd+3rd smallest rings trail lightly via unstickProgress.
-          Light + underbelly fade leave with the outer composition.
+          Light rays leave with full composition exit.
         */}
         <div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
@@ -145,18 +151,22 @@ function StickyLabStage() {
               pulsating={false}
             />
           </div>
-          {/*
-            One overlay only: starts just below disc center so the first viewport
-            (hub + upper rings) stays clear; solid lower to hide underbelly arcs.
-          */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[2]"
-            style={{
-              background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,
-            }}
-          />
         </motion.div>
+
+        {/*
+          Gradient overlay trails with the second-smallest circle — same
+          delay/factor as ring index 2, not the full −100vh exit.
+        */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
+          style={{
+            ...circlesStyle,
+            y: reduceMotion ? 0 : overlayTrailY,
+            translateZ: 0,
+            background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,
+          }}
+        />
 
         {/* Innermost disc — stays sticky with black hub after settle. */}
         <div
@@ -171,38 +181,9 @@ function StickyLabStage() {
           </div>
         </div>
 
-        {/* Hero + mind-map: black hub on innermost disc center. */}
+        {/* Mind-map: black hub on innermost disc center. */}
         <main className="pointer-events-none relative z-[2] h-full">
           <section className="relative h-full px-3 text-center sm:px-6 lg:px-8">
-            <motion.h1
-              className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px] lab-gpu-layer"
-              style={
-                reduceMotion ? undefined : { y: unstickY, translateZ: 0 }
-              }
-            >
-              <span
-                className="italic tracking-normal"
-                style={{
-                  fontFamily: "var(--font-lora)",
-                  fontStyle: "italic",
-                  color: "#1a4f8c",
-                }}
-              >
-                Evadapt
-              </span>{" "}
-              <span
-                style={{
-                  backgroundImage:
-                    "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                }}
-              >
-                ML Lab exploration.
-              </span>
-            </motion.h1>
-
             <LabMindMap
               unstickY={unstickY}
               unstickProgress={unstickProgress}
@@ -210,6 +191,37 @@ function StickyLabStage() {
           </section>
         </main>
       </motion.div>
+
+      {/*
+        Hero title lives outside settle rise so it stays under the nav and
+        never rides down onto the hub. Leaves only with post-line unstick.
+      */}
+      <motion.h1
+        className="pointer-events-auto absolute inset-x-3 top-[88px] z-[3] mx-auto max-w-[22ch] text-center text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[96px] sm:text-[44px] lg:inset-x-8 lg:top-[104px] lg:text-[54px] lab-gpu-layer"
+        style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
+      >
+        <span
+          className="italic tracking-normal"
+          style={{
+            fontFamily: "var(--font-lora)",
+            fontStyle: "italic",
+            color: "#1a4f8c",
+          }}
+        >
+          Evadapt
+        </span>{" "}
+        <span
+          style={{
+            backgroundImage:
+              "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+          }}
+        >
+          ML Lab exploration.
+        </span>
+      </motion.h1>
     </div>
   );
 }

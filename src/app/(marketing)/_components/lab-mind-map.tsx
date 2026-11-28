@@ -102,14 +102,14 @@ const CHEVRON_STROKE = "#7A8494";
 
 /**
  * Overlapping staggered windows — lines draw to hub at slightly different speeds.
- * Absolute pace tracks LAB_SCROLL_VH (900): same fractions ⇒ ~half again vs 600.
+ * Compressed into the first 60% so UNSTICK_START→1 has runway for a smooth exit.
  * Max end must stay in sync with LINES_COMPLETE_AT in lab-scroll.tsx.
  */
 const LINE_SCROLL = [
-  { start: 0.02, end: 0.72 },
-  { start: 0.05, end: 0.78 },
-  { start: 0.04, end: 0.74 },
-  { start: 0.07, end: 0.82 },
+  { start: 0.02, end: 0.52 },
+  { start: 0.04, end: 0.56 },
+  { start: 0.03, end: 0.54 },
+  { start: 0.05, end: 0.6 },
 ] as const;
 
 /**
@@ -330,6 +330,36 @@ function useStemProgress(lines: readonly MotionValue<number>[]) {
   return useTransform(() => Math.max(...lines.map((p) => p.get())));
 }
 
+/**
+ * Hide round-cap stubs until the stroke actually starts drawing.
+ * pathLength≈0 still paints a dot with strokeLinecap="round".
+ */
+function useStrokeReveal(
+  progress: MotionValue<number>,
+  startAt: number
+) {
+  const pathLength = useTransform(
+    progress,
+    [startAt, 1],
+    [0, 1],
+    { clamp: true }
+  );
+  const pathOffset = useTransform(
+    progress,
+    [startAt, 1],
+    [1, 0],
+    { clamp: true }
+  );
+  // Stay fully hidden until draw begins — kills the round-cap stub dots.
+  const opacity = useTransform(
+    progress,
+    [startAt, startAt + 0.012],
+    [0, 1],
+    { clamp: true }
+  );
+  return { pathLength, pathOffset, opacity };
+}
+
 /** Static arm stroke; draws card → T on the first ARM_DRAW_UNTIL of progress. */
 function ArmStroke({
   d,
@@ -352,6 +382,12 @@ function ArmStroke({
     [1, 0],
     { clamp: true }
   );
+  const opacity = useTransform(
+    progress,
+    [0, 0.012],
+    [0, 1],
+    { clamp: true }
+  );
 
   if (reduced) {
     return (
@@ -374,7 +410,7 @@ function ArmStroke({
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ pathLength, pathOffset }}
+      style={{ pathLength, pathOffset, opacity }}
     />
   );
 }
@@ -389,17 +425,9 @@ function ConnectorStroke({
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
-  const pathLength = useTransform(
+  const { pathLength, pathOffset, opacity } = useStrokeReveal(
     progress,
-    [ARM_DRAW_UNTIL, 1],
-    [0, 1],
-    { clamp: true }
-  );
-  const pathOffset = useTransform(
-    progress,
-    [ARM_DRAW_UNTIL, 1],
-    [1, 0],
-    { clamp: true }
+    ARM_DRAW_UNTIL
   );
 
   if (reduced) {
@@ -423,7 +451,7 @@ function ConnectorStroke({
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ pathLength, pathOffset }}
+      style={{ pathLength, pathOffset, opacity }}
     />
   );
 }
@@ -436,17 +464,9 @@ function StemStroke({
   d: MotionValue<string>;
   progress: MotionValue<number>;
 }) {
-  const pathLength = useTransform(
+  const { pathLength, pathOffset, opacity } = useStrokeReveal(
     progress,
-    [ARM_DRAW_UNTIL, 1],
-    [0, 1],
-    { clamp: true }
-  );
-  const pathOffset = useTransform(
-    progress,
-    [ARM_DRAW_UNTIL, 1],
-    [1, 0],
-    { clamp: true }
+    ARM_DRAW_UNTIL
   );
 
   return (
@@ -456,7 +476,7 @@ function StemStroke({
       stroke={LINE_STROKE}
       strokeWidth={2}
       strokeLinecap="round"
-      style={{ pathLength, pathOffset }}
+      style={{ pathLength, pathOffset, opacity }}
     />
   );
 }

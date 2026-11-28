@@ -327,7 +327,7 @@ function useRingLift(
     lift === 0 ? [0, 0, 0] : [0, lift * 1.08, lift],
     { clamp: true }
   );
-  const sprung = useSpring(raw, { stiffness: 38, damping: 24, mass: 1.15 });
+  const sprung = useSpring(raw, { stiffness: 32, damping: 28, mass: 1.25 });
   // Half-pixel quantize — same as card lift; reduces scroll flicker on discs.
   return useTransform(sprung, (v) => Math.round(v * 2) / 2);
 }
@@ -339,9 +339,50 @@ function useRingLift(
  */
 const EXIT_FULL_SVG = CIRCLES_COVER_H / CIRCLES_DISPLAY_SCALE;
 /** End travel as fraction of full exit — ring 2 ≈ center of screen. */
-const EXIT_FACTOR = [1, 0.72, 0.38, 0] as const;
+export const EXIT_FACTOR = [1, 0.72, 0.38, 0] as const;
 /** Extra delay so 2nd+3rd smallest lag behind the outer exit. */
-const EXIT_DELAY = [0, 0.1, 0.22, 1] as const;
+export const EXIT_DELAY = [0, 0.1, 0.22, 1] as const;
+/** Second-smallest ring (index 2) — gradient overlay trails with this. */
+export const SECOND_SMALLEST_RING_INDEX = 2;
+
+/** Smoothstep for ring/overlay exit after each ring's delay. */
+function easeTrail(t: number) {
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * 0→1 trail progress for a ring after its EXIT_DELAY, from sprung unstick.
+ * Used by SVG ring exit and the HTML gradient overlay (same motion).
+ */
+export function useRingTrailProgress(
+  unstickProgress: MotionValue<number> | undefined,
+  index: number,
+  reduceMotion: boolean | null
+) {
+  return useTransform(() => {
+    if (reduceMotion || !unstickProgress) return 0;
+    const u = unstickProgress.get();
+    const delay = EXIT_DELAY[index] ?? 1;
+    if (delay >= 1 || u <= delay) return 0;
+    return easeTrail(Math.min(1, (u - delay) / (1 - delay)));
+  });
+}
+
+/**
+ * CSS `vh` y for the underbelly gradient — locked to second-smallest ring.
+ */
+export function useSecondSmallestOverlayY(
+  unstickProgress: MotionValue<number> | undefined,
+  reduceMotion: boolean | null
+) {
+  const trail = useRingTrailProgress(
+    unstickProgress,
+    SECOND_SMALLEST_RING_INDEX,
+    reduceMotion
+  );
+  const factor = EXIT_FACTOR[SECOND_SMALLEST_RING_INDEX] ?? 0;
+  return useTransform(trail, (t) => `${-100 * factor * t}vh`);
+}
 
 function useRingExit(
   unstickProgress: MotionValue<number> | undefined,
@@ -349,17 +390,12 @@ function useRingExit(
   liftY: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
+  const trail = useRingTrailProgress(unstickProgress, index, reduceMotion);
+  const factor = EXIT_FACTOR[index] ?? 0;
   return useTransform(() => {
     const lift = liftY.get();
-    if (reduceMotion || !unstickProgress) return lift;
-    const u = unstickProgress.get();
-    const delay = EXIT_DELAY[index] ?? 1;
-    if (delay >= 1 || u <= delay) return lift;
-    const t = Math.min(1, (u - delay) / (1 - delay));
-    // Extra ease so the trail feels soft, not a catch-up snap.
-    const soft = t * t;
-    const factor = EXIT_FACTOR[index] ?? 0;
-    return lift - EXIT_FULL_SVG * factor * soft;
+    if (reduceMotion || !unstickProgress || factor === 0) return lift;
+    return lift - EXIT_FULL_SVG * factor * trail.get();
   });
 }
 
