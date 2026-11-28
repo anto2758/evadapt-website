@@ -1,12 +1,13 @@
 const CX = 756;
-/** Low planetary horizon. */
+/** Low planetary horizon — sits near the Lab core hub in the first viewport. */
 const CY = 1100;
 export const VIEW_W = 1512;
 /**
  * Tall enough for the full outermost disc (CY + r) plus far-shadow pad.
- * First-viewport scale still uses the historical 982 cover height.
+ * Cover height ≈ CY so the disc center (hub) lands on-screen near the
+ * bottom of the first viewport; rings read a bit smaller than the old 982 cover.
  */
-export const CIRCLES_COVER_H = 982;
+export const CIRCLES_COVER_H = 1120;
 const MAX_RING_R = 720;
 const FAR_SHADOW_PAD = Math.ceil(42 * 3.2 + 3 + 16);
 export const VIEW_H = CY + MAX_RING_R + FAR_SHADOW_PAD;

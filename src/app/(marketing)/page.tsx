@@ -57,10 +57,10 @@ export default function MarketingPage() {
           </div>
         </div>
 
-        {/* Hero + mind-map share the first viewport — cards visible without scroll. */}
+        {/* Hero + mind-map share the first viewport — hub + cards visible without scroll. */}
         <main className="pointer-events-none relative z-[2]">
-          <section className="flex h-dvh flex-col items-center px-3 pb-2 pt-[64px] text-center sm:px-6 sm:pb-3 sm:pt-[72px] lg:px-8">
-            <h1 className="pointer-events-auto mx-auto mb-0.5 max-w-[16ch] shrink-0 text-[28px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:mb-1 sm:text-[40px] lg:text-[48px]">
+          <section className="flex h-dvh flex-col items-center px-3 pb-5 pt-[76px] text-center sm:px-6 sm:pb-6 sm:pt-[88px] lg:px-8 lg:pt-[96px]">
+            <h1 className="pointer-events-auto mx-auto mb-2 max-w-[22ch] shrink-0 text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:mb-3 sm:text-[44px] lg:text-[54px]">
               <span
                 className="italic tracking-normal"
                 style={{

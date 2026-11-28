@@ -49,21 +49,23 @@ function filletPath(
 
 const STROKE = "#A8B8C9";
 const STROKE_WIDTH = 1.5;
-const FILLET = 26;
+const FILLET = 28;
 
 /**
- * Banking-ref topology (wide landscape), one shared coordinate box for SVG + HTML:
- * hub bottom → vertical → T (^) → L/R chevrons → up+down → pills → short stubs into cards.
+ * Junctions-ref topology (authoritative line-ref-junctions.png):
+ * hub → vertical into ^ (on stem) → short rise to T → L/R through < and >
+ * → AFTER each side box, fork up+down → through pills → short stubs into cards.
  *
- * Cards are inset so left/right edges stay inside the box (never clipped).
+ * One shared coordinate box for SVG + HTML. Cards inset so edges never clip.
  */
 const VB = { w: 1120, h: 520 };
 
-const HUB = { x: 560, y: 492 };
-const J0 = { x: 560, y: 236 };
-/** L/R chevrons immediately beside the T (banking ref), then fork up/down. */
-const JL = { x: 478, y: 236 };
-const JR = { x: 642, y: 236 };
+/** Hub pulled up so the dot center stays above the fold. */
+const HUB = { x: 560, y: 478 };
+/** Center ^ sits on the stem, below the T (banking / junctions ref). */
+const J_UP = { x: 560, y: 268 };
+/** T junction — no chevron box; arms leave here. */
+const T = { x: 560, y: 220 };
 
 const CARD_W = 220;
 const CARD_HW = CARD_W / 2;
@@ -77,10 +79,10 @@ const ANCHOR_R = 4;
 /** Card centers — inset so full cards stay inside the frame. */
 const CARD_INSET = 48;
 const CARD = {
-  tl: { x: CARD_INSET + CARD_HW, y: 100 },
-  bl: { x: CARD_INSET + CARD_HW, y: 372 },
-  tr: { x: VB.w - CARD_INSET - CARD_HW, y: 100 },
-  br: { x: VB.w - CARD_INSET - CARD_HW, y: 372 },
+  tl: { x: CARD_INSET + CARD_HW, y: 96 },
+  bl: { x: CARD_INSET + CARD_HW, y: 360 },
+  tr: { x: VB.w - CARD_INSET - CARD_HW, y: 96 },
+  br: { x: VB.w - CARD_INSET - CARD_HW, y: 360 },
 };
 
 /** Pills sit just inboard of cards, same Y, short stub between. */
@@ -104,6 +106,16 @@ const PILL = {
 };
 
 /**
+ * Outer forks align with pill columns so the verticals pass through the pills.
+ * Side chevrons sit on the horizontal spine, inboard of the forks ("pass
+ * through the box, then branch").
+ */
+const FL = { x: PILL.runs.x, y: T.y };
+const FR = { x: PILL.explore.x, y: T.y };
+const JL = { x: FL.x + 56, y: T.y };
+const JR = { x: FR.x - 56, y: T.y };
+
+/**
  * Open circles sit just outside the card face (not under the card),
  * so the full ring is visible and appears to touch the edge.
  */
@@ -115,59 +127,62 @@ const ANCHOR = {
 };
 
 const PATHS = {
+  // Continuous vertical: hub → through ^ → into T.
   stem: filletPath(
     [
-      [HUB.x, HUB.y - 44],
-      [J0.x, J0.y],
+      [HUB.x, HUB.y - 40],
+      [T.x, T.y],
     ],
     FILLET
   ),
+  // T → through < → left fork.
   leftSpine: filletPath(
     [
-      [J0.x, J0.y],
-      [JL.x, JL.y],
+      [T.x, T.y],
+      [FL.x, FL.y],
     ],
     FILLET
   ),
+  // T → through > → right fork.
   rightSpine: filletPath(
     [
-      [J0.x, J0.y],
-      [JR.x, JR.y],
+      [T.x, T.y],
+      [FR.x, FR.y],
     ],
     FILLET
   ),
-  // Continuous: left fork → up → through Runs pill → short stub into TL card.
+  // After < : fork up → through Runs → stub into TL card.
   toTl: filletPath(
     [
-      [JL.x, JL.y],
-      [JL.x, PILL.runs.y],
+      [FL.x, FL.y],
+      [FL.x, PILL.runs.y],
       [ANCHOR.tl.x, ANCHOR.tl.y],
     ],
     FILLET
   ),
-  // Left fork → down → through Purpose → into BL card.
+  // After < : fork down → through Purpose → BL card.
   toBl: filletPath(
     [
-      [JL.x, JL.y],
-      [JL.x, PILL.purpose.y],
+      [FL.x, FL.y],
+      [FL.x, PILL.purpose.y],
       [ANCHOR.bl.x, ANCHOR.bl.y],
     ],
     FILLET
   ),
-  // Right fork → up → through Explore → into TR card.
+  // After > : fork up → through Explore → TR card.
   toTr: filletPath(
     [
-      [JR.x, JR.y],
-      [JR.x, PILL.explore.y],
+      [FR.x, FR.y],
+      [FR.x, PILL.explore.y],
       [ANCHOR.tr.x, ANCHOR.tr.y],
     ],
     FILLET
   ),
-  // Right fork → down → through Guards → into BR card.
+  // After > : fork down → through Guards → BR card.
   toBr: filletPath(
     [
-      [JR.x, JR.y],
-      [JR.x, PILL.guards.y],
+      [FR.x, FR.y],
+      [FR.x, PILL.guards.y],
       [ANCHOR.br.x, ANCHOR.br.y],
     ],
     FILLET
@@ -253,7 +268,7 @@ function ConnectorSvg() {
         <path d={PATHS.toBr} />
       </g>
 
-      <Junction x={J0.x} y={J0.y} dir="up" />
+      <Junction x={J_UP.x} y={J_UP.y} dir="up" />
       <Junction x={JL.x} y={JL.y} dir="left" />
       <Junction x={JR.x} y={JR.y} dir="right" />
 
@@ -639,9 +654,6 @@ export function LabMindMap() {
       aria-label="Lab themes"
       className="relative z-[2] mx-auto flex min-h-0 w-full flex-1 flex-col items-center"
     >
-      <p className="pointer-events-auto mb-1.5 max-w-[38ch] shrink-0 text-center text-[12px] leading-relaxed text-[#5C6B7E] sm:mb-2 sm:text-[13px]">
-        Themes we explore in the lab — sketches, not product promises.
-      </p>
       <div className="min-h-0 w-full flex-1">
         <DesktopMap />
         <MobileStack />
