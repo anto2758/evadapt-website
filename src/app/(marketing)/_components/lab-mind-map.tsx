@@ -18,18 +18,27 @@ import {
 } from "./lab-timing";
 
 /**
- * Vertical stem only: merge (T crotch) → hub.
+ * Vertical stem: merge (T crotch) → hub, with a gap through the Lab core pill.
  * Stretch extends the TOP past the merge — fork curves never morph.
  */
 const STEM_HUB_Y = 402;
 const STEM_MERGE_Y = 215.5;
-const STEM_D = `M645 ${STEM_HUB_Y}V${STEM_MERGE_Y}`;
+/** Pad around Lab core so the stroke never paints through the label. */
+const LAB_CORE_GAP_PAD = 10;
 /**
  * Map frame height as dvh (see mapH below). Full unstick is −100vh; convert
  * that screen travel into SVG units so the stem tip stays glued to the fork.
  */
 const MAP_H_DVH = 48 * 1.18;
 const STEM_UNSTICK_SVG = (100 / MAP_H_DVH) * 490;
+/**
+ * Chrome (cards/lines/nodes/tags) lifts TITLE_CARDS_EXTRA_UP_PX in CSS.
+ * Stem bottom must over-extend in SVG so it still meets the fixed black hub
+ * after that lift. Conservative min map height → max SVG compensation.
+ */
+const STEM_LIFT_SVG = Math.ceil(
+  (TITLE_CARDS_EXTRA_UP_PX * 490) / 280
+);
 
 /**
  * Base SVG keeps only the black hub. Cards, side pills, hub pill, junction
@@ -94,29 +103,37 @@ const BRANCHES = [
   { arm: 3 as const, card: 1, pill: "explore" as const },
 ] as const;
 
-const CHEVRONS = [
-  { d: "M649 293L645.781 297.024C645.381 297.524 644.619 297.524 644.219 297.024L641 293", revealAt: 0.72 },
-  { d: "M710 190L705.976 186.781C705.476 186.381 705.476 185.619 705.976 185.219L710 182", revealAt: 0.48 },
-  { d: "M572 182L576.024 185.219C576.524 185.619 576.524 186.381 576.024 186.781L572 190", revealAt: 0.48 },
-] as const;
+/**
+ * Chevron glyphs in junction-local coords (22×22 viewBox), from exact SVG
+ * offsets relative to JUNCTION boxes — drawn INSIDE the white nodes so the
+ * boxes can never cover them.
+ */
+const CHEVRON_LOCAL = {
+  down: "M15 10L11.781 14.024C11.381 14.524 10.619 14.524 10.219 14.024L7 10",
+  right: "M13 15L8.976 11.781C8.476 11.381 8.476 10.619 8.976 10.219L13 7",
+  left: "M9 7L13.024 10.219C13.524 10.619 13.524 11.381 13.024 11.781L9 15",
+} as const;
 
 const LINE_STROKE = "#8B95A3";
 const CHEVRON_STROKE = "#7A8494";
 
 /**
- * Arm finishes (reaches T) at this fraction of line progress; trunk then
- * draws T → hub on the remainder so reverse stroke still reads card → hub.
+ * Draw phases of line progress (card → hub):
+ *   0 → ARM_DRAW_UNTIL     arm (card → T-end)
+ *   ARM → FORK_DRAW_UNTIL  fork (T-end → merge)
+ *   FORK → 1               centre stem (merge → hub) — only AFTER sidelines meet
  */
 const ARM_DRAW_UNTIL = 0.55;
+const FORK_DRAW_UNTIL = 0.82;
 
 /** Side tags near card end of reverse-drawn stroke. */
 const PILL_REVEAL_AT = 0.12;
-/** Lab core pill sits just above the hub — late on reverse draw. */
-const HUB_PILL_REVEAL_AT = 0.86;
+/** Lab core pill — late, once the stem is underway. */
+const HUB_PILL_REVEAL_AT = 0.9;
 /** T-junction nodes (left/right) — as arms arrive at the T. */
 const T_NODE_REVEAL_AT = 0.52;
-/** Stem node above Lab core. */
-const STEM_NODE_REVEAL_AT = 0.72;
+/** Stem node above Lab core — when the centre stem starts. */
+const STEM_NODE_REVEAL_AT = FORK_DRAW_UNTIL;
 
 const CARD_ENTRANCE_NO_Y = {
   hidden: { opacity: 0, scale: 0.96 },
@@ -194,12 +211,29 @@ function PillLabel({
   );
 }
 
-function JunctionNode() {
+function JunctionNode({
+  chevron,
+}: {
+  chevron: keyof typeof CHEVRON_LOCAL;
+}) {
   return (
     <div
-      className="h-full w-full rounded-[10px] border border-white/95 bg-[#FDFDFD] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_10px_rgba(70,100,140,0.08)]"
+      className="relative flex h-full w-full items-center justify-center rounded-[10px] border border-white/95 bg-[#FDFDFD] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_10px_rgba(70,100,140,0.08)]"
       aria-hidden="true"
-    />
+    >
+      <svg
+        className="absolute inset-0 h-full w-full"
+        viewBox="0 0 22 22"
+        fill="none"
+      >
+        <path
+          d={CHEVRON_LOCAL[chevron]}
+          stroke={CHEVRON_STROKE}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
   );
 }
 
@@ -324,20 +358,22 @@ function useStemProgress(lines: readonly MotionValue<number>[]) {
 /**
  * Hide round-cap stubs until the stroke actually starts drawing.
  * pathLength≈0 still paints a dot with strokeLinecap="round".
+ * Optional endAt lets fork finish before the stem starts.
  */
 function useStrokeReveal(
   progress: MotionValue<number>,
-  startAt: number
+  startAt: number,
+  endAt: number = 1
 ) {
   const pathLength = useTransform(
     progress,
-    [startAt, 1],
+    [startAt, endAt],
     [0, 1],
     { clamp: true }
   );
   const pathOffset = useTransform(
     progress,
-    [startAt, 1],
+    [startAt, endAt],
     [1, 0],
     { clamp: true }
   );
@@ -406,7 +442,7 @@ function ArmStroke({
   );
 }
 
-/** Fork stroke; draws after arms arrive (merge → side). */
+/** Fork stroke; draws after arms arrive (T-end → merge), finishes before stem. */
 function ConnectorStroke({
   d,
   progress,
@@ -418,7 +454,8 @@ function ConnectorStroke({
 }) {
   const { pathLength, pathOffset, opacity } = useStrokeReveal(
     progress,
-    ARM_DRAW_UNTIL
+    ARM_DRAW_UNTIL,
+    FORK_DRAW_UNTIL
   );
 
   if (reduced) {
@@ -447,17 +484,18 @@ function ConnectorStroke({
   );
 }
 
-/** Post-merge vertical only; path `d` may stretch — fork never shared here. */
+/** Post-merge vertical; starts only after forks have met at the junction. */
 function StemStroke({
   d,
   progress,
 }: {
-  d: MotionValue<string>;
+  d: MotionValue<string> | string;
   progress: MotionValue<number>;
 }) {
   const { pathLength, pathOffset, opacity } = useStrokeReveal(
     progress,
-    ARM_DRAW_UNTIL
+    FORK_DRAW_UNTIL,
+    1
   );
 
   return (
@@ -524,34 +562,19 @@ function DesktopMap({
   // Same innermost ring lift so black hub stays locked on DISC_CY.
   const hubLockY = useInnermostRingLift(scrollYProgress, reduceMotion);
 
-  const chevronOp0 = useTransform(
-    stemProgress,
-    [CHEVRONS[0].revealAt, CHEVRONS[0].revealAt + 0.08],
-    [0, 1],
-    { clamp: true }
-  );
-  const chevronOp1 = useTransform(
-    stemProgress,
-    [CHEVRONS[1].revealAt, CHEVRONS[1].revealAt + 0.08],
-    [0, 1],
-    { clamp: true }
-  );
-  const chevronOp2 = useTransform(
-    stemProgress,
-    [CHEVRONS[2].revealAt, CHEVRONS[2].revealAt + 0.08],
-    [0, 1],
-    { clamp: true }
-  );
-  const chevronOpacities = [chevronOp0, chevronOp1, chevronOp2];
+  const gapTop = PILL.hub.y - LAB_CORE_GAP_PAD;
+  const gapBot = PILL.hub.y + PILL.hub.h + LAB_CORE_GAP_PAD;
+  // Over-extend past STEM_HUB_Y so the fixed hub still meets the stroke
+  // after the shared chrome CSS lift.
+  const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
+  const stemLowerD = `M645 ${stemHubY}V${gapBot}`;
+  const stemUpperBase = `M645 ${gapTop}V${STEM_MERGE_Y}`;
 
-  const stemChevron = CHEVRONS[0]!;
-  const sideChevrons = CHEVRONS.slice(1);
-
-  // Stretch ONLY the post-merge vertical — top tracks fork unstick; fork stays fixed.
-  const stemD = useTransform(unstickProgress, (eased) => {
-    if (reduceMotion || eased <= 0) return STEM_D;
+  // Stretch ONLY the upper stem (above Lab core) — top tracks fork unstick.
+  const stemUpperD = useTransform(unstickProgress, (eased) => {
+    if (reduceMotion || eased <= 0) return stemUpperBase;
     const top = STEM_MERGE_Y - STEM_UNSTICK_SVG * eased;
-    return `M645 ${STEM_HUB_Y}V${top}`;
+    return `M645 ${gapTop}V${top}`;
   });
 
   const hubFrac = HUB_Y / VB.h;
@@ -563,11 +586,16 @@ function DesktopMap({
     top: `calc(${SETTLE_HUB_FRAC * 100}dvh - ${hubFrac} * ${mapH})`,
   } as CSSProperties;
 
+  // Title + cards + lines + nodes + tags share one CSS lift (hub disc stays).
+  const chromeLiftStyle = {
+    transform: `translateY(-${TITLE_CARDS_EXTRA_UP_PX}px)`,
+  } as CSSProperties;
+
   const cardKeys = ["tl", "tr", "bl", "br"] as const;
 
   return (
     <div className="absolute inset-0 hidden md:block">
-      {/* Branches + trunks + junctions — ease out of sticky after hub buffer. */}
+      {/* Branches + forks + tags + cards — one chrome lift, leave with unstick. */}
       <motion.div
         className="absolute inset-0 lab-gpu-layer"
         style={reduceMotion ? undefined : { y: unstickY }}
@@ -580,158 +608,123 @@ function DesktopMap({
             className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
             style={mapFrameStyle}
           >
-            {/* Fork curves only — never stretched. Stem is sticky below. */}
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
-              viewBox={`0 0 ${VB.w} ${VB.h}`}
-              fill="none"
-              aria-hidden="true"
-            >
-              <ConnectorStroke
-                d={FORK.left}
-                progress={stemProgress}
-                reduced={!!reduceMotion}
-              />
-              <ConnectorStroke
-                d={FORK.right}
-                progress={stemProgress}
-                reduced={!!reduceMotion}
-              />
-              {sideChevrons.map((c, i) =>
-                reduceMotion ? (
-                  <path
-                    key={`c-${i + 1}`}
-                    d={c.d}
-                    fill="none"
-                    stroke={CHEVRON_STROKE}
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                  />
-                ) : (
-                  <motion.path
-                    key={`c-${i + 1}`}
-                    d={c.d}
-                    fill="none"
-                    stroke={CHEVRON_STROKE}
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    style={{ opacity: chevronOpacities[i + 1] }}
-                  />
-                )
-              )}
-            </svg>
-
-            <Slot {...JUNCTION.left} z={1}>
-              <FadeIn
-                progress={stemProgress}
-                revealAt={T_NODE_REVEAL_AT}
-                reduced={!!reduceMotion}
+            <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
+              {/* Fork curves only — never stretched. Stem is sticky below. */}
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
+                viewBox={`0 0 ${VB.w} ${VB.h}`}
+                fill="none"
+                aria-hidden="true"
               >
-                <JunctionNode />
-              </FadeIn>
-            </Slot>
-            <Slot {...JUNCTION.right} z={1}>
-              <FadeIn
-                progress={stemProgress}
-                revealAt={T_NODE_REVEAL_AT}
-                reduced={!!reduceMotion}
-              >
-                <JunctionNode />
-              </FadeIn>
-            </Slot>
+                <ConnectorStroke
+                  d={FORK.left}
+                  progress={stemProgress}
+                  reduced={!!reduceMotion}
+                />
+                <ConnectorStroke
+                  d={FORK.right}
+                  progress={stemProgress}
+                  reduced={!!reduceMotion}
+                />
+              </svg>
 
-            <Slot {...PILL.hub} z={1}>
-              <FadeIn
-                progress={stemProgress}
-                revealAt={HUB_PILL_REVEAL_AT}
-                reduced={!!reduceMotion}
-              >
-                <div className="pointer-events-auto flex h-full w-full items-center justify-center rounded-[10px] border border-white/95 bg-gradient-to-b from-white to-[#f5f8fc] text-[11px] font-medium tracking-[-0.015em] text-[#2a3442] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_6px_16px_rgba(70,100,140,0.08)]">
-                  Lab core
-                </div>
-              </FadeIn>
-            </Slot>
-
-            {/*
-              One group per branch: arm + side tag + card.
-              No per-branch lift — cards leave only with composition unstick.
-            */}
-            {BRANCHES.map((branch) => {
-              const cardKey = cardKeys[branch.card]!;
-              const card = CARD[cardKey];
-              const pill = PILL[branch.pill];
-              const meta = SIDE_PILL_META[branch.pill];
-              return (
-                <div
-                  key={branch.pill}
-                  className="absolute inset-0 lab-gpu-layer"
+              <Slot {...JUNCTION.left} z={2}>
+                <FadeIn
+                  progress={stemProgress}
+                  revealAt={T_NODE_REVEAL_AT}
+                  reduced={!!reduceMotion}
                 >
-                  <svg
-                    className="pointer-events-none absolute inset-0 h-full w-full"
-                    viewBox={`0 0 ${VB.w} ${VB.h}`}
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <ArmStroke
-                      d={ARM[branch.arm]}
-                      progress={lineProgress[branch.arm]!}
-                      reduced={!!reduceMotion}
-                    />
-                  </svg>
+                  <JunctionNode chevron="left" />
+                </FadeIn>
+              </Slot>
+              <Slot {...JUNCTION.right} z={2}>
+                <FadeIn
+                  progress={stemProgress}
+                  revealAt={T_NODE_REVEAL_AT}
+                  reduced={!!reduceMotion}
+                >
+                  <JunctionNode chevron="right" />
+                </FadeIn>
+              </Slot>
 
+              {/*
+                One group per branch: arm + side tag + card.
+                Shared chromeLiftStyle keeps paths glued to cards.
+              */}
+              {BRANCHES.map((branch) => {
+                const cardKey = cardKeys[branch.card]!;
+                const card = CARD[cardKey];
+                const pill = PILL[branch.pill];
+                const meta = SIDE_PILL_META[branch.pill];
+                return (
                   <div
-                    className="absolute"
-                    style={{
-                      left: `${(pill.x / VB.w) * 100}%`,
-                      top: `${(pill.y / VB.h) * 100}%`,
-                      width: `${(pill.w / VB.w) * 100}%`,
-                      height: `${(pill.h / VB.h) * 100}%`,
-                      zIndex: 1,
-                    }}
+                    key={branch.pill}
+                    className="absolute inset-0 lab-gpu-layer"
                   >
-                    <FadeIn
-                      progress={lineProgress[branch.arm]!}
-                      revealAt={PILL_REVEAL_AT}
-                      reduced={!!reduceMotion}
+                    <svg
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      viewBox={`0 0 ${VB.w} ${VB.h}`}
+                      fill="none"
+                      aria-hidden="true"
                     >
-                      <PillLabel
-                        icon={pillIcon(meta.icon)}
-                        label={meta.label}
+                      <ArmStroke
+                        d={ARM[branch.arm]}
+                        progress={lineProgress[branch.arm]!}
+                        reduced={!!reduceMotion}
                       />
-                    </FadeIn>
-                  </div>
+                    </svg>
 
-                  <div
-                    className="absolute"
-                    style={{
-                      left: `${(card.x / VB.w) * 100}%`,
-                      top: `${(card.y / VB.h) * 100}%`,
-                      width: `${(card.w / VB.w) * 100}%`,
-                      height: `${(card.h / VB.h) * 100}%`,
-                      zIndex: 2,
-                      // Cards rise with the title (net −100px); hub/circles
-                      // stay on COMPOSITION_DOWN only (−40px).
-                      transform: `translateY(-${TITLE_CARDS_EXTRA_UP_PX}px)`,
-                    }}
-                  >
-                    <motion.div
-                      className="lab-map-card h-full w-full"
-                      custom={branch.card}
-                      variants={CARD_ENTRANCE_NO_Y}
-                      initial={reduceMotion ? false : "hidden"}
-                      animate="show"
-                    />
+                    <div
+                      className="absolute"
+                      style={{
+                        left: `${(pill.x / VB.w) * 100}%`,
+                        top: `${(pill.y / VB.h) * 100}%`,
+                        width: `${(pill.w / VB.w) * 100}%`,
+                        height: `${(pill.h / VB.h) * 100}%`,
+                        zIndex: 1,
+                      }}
+                    >
+                      <FadeIn
+                        progress={lineProgress[branch.arm]!}
+                        revealAt={PILL_REVEAL_AT}
+                        reduced={!!reduceMotion}
+                      >
+                        <PillLabel
+                          icon={pillIcon(meta.icon)}
+                          label={meta.label}
+                        />
+                      </FadeIn>
+                    </div>
+
+                    <div
+                      className="absolute"
+                      style={{
+                        left: `${(card.x / VB.w) * 100}%`,
+                        top: `${(card.y / VB.h) * 100}%`,
+                        width: `${(card.w / VB.w) * 100}%`,
+                        height: `${(card.h / VB.h) * 100}%`,
+                        zIndex: 2,
+                      }}
+                    >
+                      <motion.div
+                        className="lab-map-card h-full w-full"
+                        custom={branch.card}
+                        variants={CARD_ENTRANCE_NO_Y}
+                        initial={reduceMotion ? false : "hidden"}
+                        animate="show"
+                      />
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </motion.div>
       </motion.div>
 
       {/*
-        Black hub + stem: settle lift (hubLockY) + centre-slow toward mid after
-        the gate. Cards leave with linear unstickY above; hub eases alone.
+        Black hub stays on the disc. Stem + stem junction share the chrome
+        lift so they stay glued to forks; stem path over-extends to the hub.
       */}
       <motion.div
         className="pointer-events-none absolute inset-0 lab-gpu-layer"
@@ -741,70 +734,81 @@ function DesktopMap({
           className="absolute inset-0 lab-gpu-layer"
           style={reduceMotion ? undefined : { y: hubLockY }}
         >
-        <div
-          className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
-          style={mapFrameStyle}
-        >
-          <svg
-            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-            viewBox={`0 0 ${VB.w} ${VB.h}`}
-            fill="none"
-            aria-hidden="true"
-            style={{ overflow: "visible" }}
+          <div
+            className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
+            style={mapFrameStyle}
           >
-            {reduceMotion ? (
-              <path
-                d={STEM_D}
+            <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                viewBox={`0 0 ${VB.w} ${VB.h}`}
                 fill="none"
-                stroke={LINE_STROKE}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            ) : (
-              <StemStroke
-                d={stemD}
-                progress={stemProgress}
-              />
-            )}
-            {reduceMotion ? (
-              <path
-                d={stemChevron.d}
-                fill="none"
-                stroke={CHEVRON_STROKE}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            ) : (
-              <motion.path
-                d={stemChevron.d}
-                fill="none"
-                stroke={CHEVRON_STROKE}
-                strokeWidth={2}
-                strokeLinecap="round"
-                style={{ opacity: chevronOpacities[0] }}
-              />
-            )}
-          </svg>
+                aria-hidden="true"
+                style={{ overflow: "visible" }}
+              >
+                {reduceMotion ? (
+                  <>
+                    <path
+                      d={stemLowerD}
+                      fill="none"
+                      stroke={LINE_STROKE}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={stemUpperBase}
+                      fill="none"
+                      stroke={LINE_STROKE}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <StemStroke d={stemLowerD} progress={stemProgress} />
+                    <StemStroke d={stemUpperD} progress={stemProgress} />
+                  </>
+                )}
+              </svg>
 
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/lab-mind-map-base.svg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full select-none"
-            draggable={false}
-          />
+              <Slot {...JUNCTION.down} z={2}>
+                <FadeIn
+                  progress={stemProgress}
+                  revealAt={STEM_NODE_REVEAL_AT}
+                  reduced={!!reduceMotion}
+                >
+                  <JunctionNode chevron="down" />
+                </FadeIn>
+              </Slot>
 
-          <Slot {...JUNCTION.down} z={1}>
-            <FadeIn
-              progress={stemProgress}
-              revealAt={STEM_NODE_REVEAL_AT}
-              reduced={!!reduceMotion}
-            >
-              <JunctionNode />
-            </FadeIn>
-          </Slot>
-        </div>
+              {/*
+                Lab core rides the hub layer (above the gapped stem) so the
+                stroke never paints through the label; same chrome lift as
+                forks so it stays aligned with the composition.
+              */}
+              <Slot {...PILL.hub} z={5}>
+                <FadeIn
+                  progress={stemProgress}
+                  revealAt={HUB_PILL_REVEAL_AT}
+                  reduced={!!reduceMotion}
+                >
+                  <div className="lab-pill pointer-events-auto flex h-full w-full items-center justify-center rounded-[10px] tracking-[-0.015em]">
+                    Lab core
+                  </div>
+                </FadeIn>
+              </Slot>
+            </div>
+
+            {/* Hub disc — no chrome lift; stays locked on DISC_CY. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/lab-mind-map-base.svg"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[3] h-full w-full select-none"
+              draggable={false}
+            />
+          </div>
         </motion.div>
       </motion.div>
     </div>

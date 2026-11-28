@@ -39,14 +39,14 @@ export const SETTLE_RISE_PX = 0;
 /**
  * Permanent downward shift of the shared sticky cluster (hub + rings + map
  * frame). Applied at rest AND at sticky hold. Circles ride this alone
- * (net −40px from the prior 135). Title + cards add TITLE_CARDS_EXTRA_UP_PX
- * on top so they sit another 60px higher (net −100px from prior).
+ * (net −40px from the prior 135). Title + mind-map chrome add
+ * TITLE_CARDS_EXTRA_UP_PX on top so they sit another 60px higher (net −100px).
  */
 export const COMPOSITION_DOWN_PX = 95;
 
 /**
- * Extra upward shift for title + cards only (px). Circles / hub stay put
- * relative to COMPOSITION_DOWN so the ring stack doesn't jump with the copy.
+ * Extra upward shift for title + mind-map chrome (cards, lines, nodes, tags,
+ * hub stubs) in px. Circles / black hub disc stay on COMPOSITION_DOWN only.
  */
 export const TITLE_CARDS_EXTRA_UP_PX = 60;
 

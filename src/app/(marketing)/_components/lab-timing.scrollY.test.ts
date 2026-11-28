@@ -54,7 +54,7 @@ assert(
 );
 assert(
   TITLE_CARDS_EXTRA_UP_PX === 60,
-  `TITLE_CARDS_EXTRA_UP_PX must be 60 (cards/title net up 100), got ${TITLE_CARDS_EXTRA_UP_PX}`
+  `TITLE_CARDS_EXTRA_UP_PX must be 60 (title + mind-map chrome net up 100), got ${TITLE_CARDS_EXTRA_UP_PX}`
 );
 // Sticky hold must stay LOW — mid-screen 0.5 was the "already scrolled up" bug.
 assert(
