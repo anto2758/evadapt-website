@@ -406,11 +406,11 @@ export function useInnermostRingLift(
 }
 
 /**
- * Soft discs + field. `layer` splits outer rings (release with composition)
- * from the innermost disc (stays sticky with the hub).
+ * Soft discs + field. `layer` splits rings by exit behaviour:
  * - `field`: wash + dust + grain only (pinned under everything)
- * - `outer`: rings 0–2
- * - `inner`: ring 3
+ * - `outer`: ring 0 only — leaves with chrome unstick
+ * - `mid`: rings 1–2 (2nd+3rd smallest) — trail centre + fade (HTML wrapper)
+ * - `inner`: ring 3 — centre-slow + fade
  * - `all`: everything (tests / reduced-motion fallback)
  */
 export function ConcentricCirclesBackground({
@@ -419,9 +419,9 @@ export function ConcentricCirclesBackground({
   layer = "all",
 }: {
   scrollYProgress: MotionValue<number>;
-  /** 0→1 eased unstick; outer rings trail at different rates. */
+  /** 0→1 eased unstick; kept for overlay helper compatibility. */
   unstickProgress?: MotionValue<number>;
-  layer?: "all" | "field" | "outer" | "inner";
+  layer?: "all" | "field" | "outer" | "mid" | "inner";
 }) {
   const reduceMotion = useReducedMotion();
   // Fixed 4 rings — hooks called unconditionally in order.
@@ -429,15 +429,16 @@ export function ConcentricCirclesBackground({
   const lift1 = useRingLift(scrollYProgress, 1, reduceMotion);
   const lift2 = useRingLift(scrollYProgress, 2, reduceMotion);
   const lift3 = useRingLift(scrollYProgress, 3, reduceMotion);
+  // SVG exit trails off — HTML wrappers own post-gate motion.
   const y0 = useRingExit(unstickProgress, 0, lift0, reduceMotion);
   const y1 = useRingExit(unstickProgress, 1, lift1, reduceMotion);
   const y2 = useRingExit(unstickProgress, 2, lift2, reduceMotion);
-  // Innermost stays sticky — lift only, no exit trail.
   const y3 = lift3;
   const lifts = [y0, y1, y2, y3];
 
   const showField = layer === "all" || layer === "field";
   const showOuter = layer === "all" || layer === "outer";
+  const showMid = layer === "all" || layer === "mid";
   const showInner = layer === "all" || layer === "inner";
 
   return (
@@ -500,15 +501,26 @@ export function ConcentricCirclesBackground({
           </>
         ) : null}
 
-        {showOuter
-          ? RINGS.slice(0, 3).map((ring, index) => (
-              <Disc
-                key={ring.r}
-                ring={ring}
-                index={index}
-                y={reduceMotion ? undefined : lifts[index]}
-              />
-            ))
+        {showOuter ? (
+          <Disc
+            ring={RINGS[0]!}
+            index={0}
+            y={reduceMotion ? undefined : lifts[0]}
+          />
+        ) : null}
+
+        {showMid
+          ? RINGS.slice(1, 3).map((ring, i) => {
+              const index = i + 1;
+              return (
+                <Disc
+                  key={ring.r}
+                  ring={ring}
+                  index={index}
+                  y={reduceMotion ? undefined : lifts[index]}
+                />
+              );
+            })
           : null}
 
         {showInner ? (

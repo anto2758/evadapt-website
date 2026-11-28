@@ -95,11 +95,12 @@ export function easeSettle(t: number) {
 }
 
 /**
- * Linear unstick — rest of the stage leaves at normal scroll speed.
- * No global accelerate-through after the gate.
+ * Smoothstep unstick — eases into leave (weight at the gate) and softens
+ * the end. Not linear: the abrupt 0→scroll snap at UNSTICK_START is gone.
+ * Mid is still 0.5; deep scroll still freezes at UNSTICK_END.
  */
 export function easeUnstick(t: number) {
-  return t;
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -170,8 +171,8 @@ export function compositionYAt(
 
 /**
  * Raw unstick 0→1. HARD GATE: exactly 0 until UNSTICK_START.
- * Linear ≈1:1 with scroll over UNSTICK_SPAN, then frozen at 1 so deep
- * scroll does not keep remapping transforms (lag + fake accelerate).
+ * Smoothstep over UNSTICK_SPAN (weighted release), then frozen at 1 so
+ * deep scroll does not keep remapping transforms (lag + fake accelerate).
  */
 export function unstickProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;
@@ -182,8 +183,8 @@ export function unstickProgressAt(p: number): number {
 
 /**
  * Centre-disc progress 0→1 after UNSTICK_START — ease-out so it slows toward
- * mid-screen while cards/rings/title keep linear unstick. Same span as
- * unstick so the intentional mid-phase ends when chrome has left, then holds.
+ * mid-screen while cards/title keep weighted unstick. Same span as unstick
+ * so the intentional mid-phase ends when chrome has left, then holds.
  */
 export function centerSlowProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;
@@ -215,12 +216,51 @@ export function innerFadeOpacityAt(p: number): number {
 }
 
 /**
- * Stem stretch 0→1 from unstick progress. Ease-in (t^1.5) — slower than
- * 1:1 fork leave, a notch faster than t² (Anton: t² felt slightly too slow).
+ * 2nd + 3rd smallest rings (indices 2, 1) trail the centre disc.
+ * Delay so they lag centre-slow; travel a bit less; fade while trailing.
+ */
+export const MID_RING_TRAIL_DELAY = 0.1;
+/** Mid-ring travel as a fraction of CENTER_TRAVEL_VH. */
+export const MID_RING_TRAVEL_FRAC = 0.82;
+/** Trail progress where mid-ring fade begins / completes. */
+export const MID_RING_FADE_START = 0.18;
+export const MID_RING_FADE_END = 0.9;
+
+/**
+ * 0→1 trail progress for rings 1–2 — delayed + ease-in so they stay behind
+ * centre-slow (which ease-outs ahead). Frozen with centre after UNSTICK_END.
+ */
+export function midRingTrailProgressAt(p: number): number {
+  const c = centerSlowProgressAt(p);
+  if (c <= MID_RING_TRAIL_DELAY) return 0;
+  if (c >= 1) return 1;
+  const t = (c - MID_RING_TRAIL_DELAY) / (1 - MID_RING_TRAIL_DELAY);
+  // Quadratic ease-in — trails the ease-out centre without catching early.
+  return t * t;
+}
+
+/** CSS vh Y for mid rings (upward, behind centre). */
+export function midRingTrailYAt(p: number): string {
+  return `${-CENTER_TRAVEL_VH * MID_RING_TRAVEL_FRAC * midRingTrailProgressAt(p)}vh`;
+}
+
+/** Mid-ring opacity — holds, then fades out while trailing. */
+export function midRingFadeOpacityAt(p: number): number {
+  const t = midRingTrailProgressAt(p);
+  if (t <= MID_RING_FADE_START) return 1;
+  if (t >= MID_RING_FADE_END) return 0;
+  const u = (t - MID_RING_FADE_START) / (MID_RING_FADE_END - MID_RING_FADE_START);
+  return 1 - u * u * (3 - 2 * u);
+}
+
+/**
+ * Stem stretch 0→1 from (already weighted) unstick progress. Ease-in t^1.6 —
+ * lags fork leave a touch more so the spring-smoothed gate doesn't yank the
+ * stem tip; still faster than pure t².
  */
 export function stemStretchAt(unstickEased: number): number {
   const t = Math.min(1, Math.max(0, unstickEased));
-  return Math.pow(t, 1.5);
+  return Math.pow(t, 1.6);
 }
 
 /** Single line window progress 0→1 for a scrollYProgress sample. */

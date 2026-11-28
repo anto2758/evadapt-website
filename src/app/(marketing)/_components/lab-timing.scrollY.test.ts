@@ -33,6 +33,13 @@ import {
   centerSlowYAt,
   INNER_FADE_START,
   innerFadeOpacityAt,
+  MID_RING_FADE_END,
+  MID_RING_FADE_START,
+  MID_RING_TRAIL_DELAY,
+  MID_RING_TRAVEL_FRAC,
+  midRingFadeOpacityAt,
+  midRingTrailProgressAt,
+  midRingTrailYAt,
   stemStretchAt,
 } from "./lab-timing.ts";
 
@@ -205,11 +212,15 @@ assert(unstickProgressAt(UNSTICK_START) === 0, "closed at UNSTICK_START");
 assert(unstickProgressAt(UNSTICK_START + 0.001) > 0, "opens after UNSTICK_START");
 assert(!isCompositionPinned(UNSTICK_START + 0.001), "pin releases after buffer");
 
-// Linear unstick = normal scroll speed (no global accelerate).
-assert(nearly(easeUnstick(0.15), 0.15), "unstick must be linear");
-assert(nearly(easeUnstick(0.5), 0.5), "unstick must be linear at mid");
+// Smoothstep unstick — weight at gate (slower than linear early), soft end.
+assert(easeUnstick(0.15) < 0.15, "unstick must ease-in (weight at release)");
+assert(nearly(easeUnstick(0.5), 0.5), "unstick smoothstep mid is 0.5");
 assert(nearly(easeUnstick(1), 1), "unstick ease reaches 1");
-// ≈1:1 exit span (one viewport of the runway), then freeze.
+assert(
+  easeUnstick(0.2) - easeUnstick(0.1) < easeUnstick(0.6) - easeUnstick(0.5),
+  "unstick must accelerate through the middle (not snap at gate)"
+);
+// ≈1 viewport exit span, then freeze (springs settle to frozen target).
 assert(
   nearly(UNSTICK_SPAN, 100 / LAB_SCROLL_VH),
   `UNSTICK_SPAN must be ~1 viewport of runway, got ${UNSTICK_SPAN}`
@@ -227,11 +238,17 @@ assert(
   nearly(unstickProgressAt(0.99), 1),
   "far deep scroll still frozen at 1"
 );
-// Mid-span exit is linear with the short window (≈1:1), not the old long remap.
+// Mid-span smoothstep is still 0.5 (symmetric).
 const midExit = UNSTICK_START + UNSTICK_SPAN * 0.5;
 assert(
   nearly(unstickProgressAt(midExit), 0.5),
   `mid-span unstick must be 0.5, got ${unstickProgressAt(midExit)}`
+);
+// Early unstick is behind linear (weighted release).
+const earlyExit = UNSTICK_START + UNSTICK_SPAN * 0.15;
+assert(
+  unstickProgressAt(earlyExit) < 0.15,
+  `early unstick must lag linear, got ${unstickProgressAt(earlyExit)}`
 );
 // Centre disc alone eases out (slows toward mid).
 assert(
@@ -254,7 +271,7 @@ assert(
   "centre Y must freeze after mid-phase through deep scroll"
 );
 
-// Stem stretch ease-in t^1.5 — lags linear, faster than t².
+// Stem stretch ease-in t^1.6 — lags linear, faster than t².
 assert(nearly(stemStretchAt(0), 0), "stem stretch starts at 0");
 assert(nearly(stemStretchAt(1), 1), "stem stretch reaches 1");
 assert(
@@ -266,9 +283,64 @@ assert(
   `stem stretch must be faster than t² at mid, got ${stemStretchAt(0.5)}`
 );
 assert(
+  stemStretchAt(0.5) < Math.pow(0.5, 1.5),
+  "stem stretch t^1.6 must lag prior t^1.5 at mid"
+);
+assert(
   stemStretchAt(0.5) < stemStretchAt(0.75),
   "stem stretch must keep rising"
 );
+
+// Mid rings (indices 1–2) trail centre + fade.
+assert(
+  MID_RING_TRAIL_DELAY > 0 && MID_RING_TRAIL_DELAY < 0.25,
+  `MID_RING_TRAIL_DELAY must lag centre a bit, got ${MID_RING_TRAIL_DELAY}`
+);
+assert(
+  MID_RING_TRAVEL_FRAC > 0.7 && MID_RING_TRAVEL_FRAC < 1,
+  `MID_RING_TRAVEL_FRAC must be behind centre travel, got ${MID_RING_TRAVEL_FRAC}`
+);
+assert(
+  nearly(midRingTrailProgressAt(UNSTICK_START), 0),
+  "mid rings stay put until centre moves"
+);
+assert(
+  midRingTrailProgressAt(midExit) < centerSlowProgressAt(midExit),
+  "mid rings must lag centre-slow at mid exit"
+);
+assert(
+  nearly(midRingTrailProgressAt(UNSTICK_END), 1),
+  "mid rings catch up by UNSTICK_END"
+);
+assert(
+  midRingTrailYAt(UNSTICK_END) === midRingTrailYAt(0.99),
+  "mid-ring Y freezes after mid-phase"
+);
+assert(
+  nearly(midRingFadeOpacityAt(UNSTICK_START), 1),
+  "mid rings fully visible at gate"
+);
+assert(
+  midRingFadeOpacityAt(UNSTICK_END) === 0,
+  "mid rings fully faded by end of mid-phase"
+);
+{
+  // Partial fade while trailing.
+  let pTrail = UNSTICK_START;
+  for (let i = 0; i <= 200; i++) {
+    const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
+    const t = midRingTrailProgressAt(p);
+    if (t > MID_RING_FADE_START && t < MID_RING_FADE_END) {
+      pTrail = p;
+      break;
+    }
+  }
+  const op = midRingFadeOpacityAt(pTrail);
+  assert(
+    op < 1 && op > 0,
+    `mid-ring fade must be partial while trailing, got ${op} at p=${pTrail}`
+  );
+}
 
 // Inner disc fade starts ~mid-screen (centre-slow progress).
 assert(

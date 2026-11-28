@@ -29,6 +29,8 @@ import {
   useCompositionUnstick,
   useInnerFadeOpacity,
   useLabScroll,
+  useMidRingFadeOpacity,
+  useMidRingTrailY,
   useUnstickProgress,
 } from "./_components/lab-scroll";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
@@ -50,8 +52,8 @@ function StickyLabStage() {
   const { scrollYProgress } = useLabScroll();
   const reduceMotion = useReducedMotion();
 
-  // Resting lower → tiny rise → low sticky pin → release after lines+buffer.
-  // No post-gate scale spring — that lagged then snapped (fake accelerate).
+  // Resting lower → tiny rise → low sticky pin → weighted release after buffer.
+  // Unstick is smoothstep + high-damping spring (no scale spring — that lagged).
   const settleY = useCompositionSettle(
     scrollYProgress,
     reduceMotion,
@@ -60,10 +62,13 @@ function StickyLabStage() {
   );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(unstickProgress);
-  // Centre disc only — eases toward mid while the rest leaves at linear speed.
+  // Centre disc — sprung ease toward mid while chrome leaves.
   const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
   // Innermost disc fades once it reaches ~mid-screen.
   const innerFadeOpacity = useInnerFadeOpacity(scrollYProgress, reduceMotion);
+  // 2nd+3rd smallest rings trail centre with heavier spring + fade.
+  const midRingY = useMidRingTrailY(scrollYProgress, reduceMotion);
+  const midRingOpacity = useMidRingFadeOpacity(scrollYProgress, reduceMotion);
 
   const [raysOn, setRaysOn] = useState(true);
   useMotionValueEvent(unstickProgress, "change", (u) => {
@@ -117,8 +122,8 @@ function StickyLabStage() {
         </div>
 
         {/*
-          Outer rings leave with the stage at normal (linear) unstick speed —
-          same wrapper as cards/title. No per-ring trail lag.
+          Outermost ring leaves with chrome (sprung unstick). Mid rings
+          (indices 1–2) trail the centre on their own wrapper below.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
@@ -170,22 +175,43 @@ function StickyLabStage() {
           </motion.div>
         ) : null}
 
-        {/* Underbelly gradient leaves with the rest at linear unstick. */}
+        {/*
+          2nd+3rd smallest rings — trail behind centre a bit, fade while
+          trailing. Heavier spring than centre so they lag.
+        */}
+        <motion.div
+          className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
+          style={{
+            ...circlesStyle,
+            y: reduceMotion ? 0 : midRingY,
+            opacity: reduceMotion ? 1 : midRingOpacity,
+            translateZ: 0,
+          }}
+        >
+          <div className="absolute inset-0">
+            <ConcentricCirclesBackground
+              scrollYProgress={scrollYProgress}
+              layer="mid"
+            />
+          </div>
+        </motion.div>
+
+        {/* Underbelly gradient trails with mid rings (not full chrome exit). */}
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
           style={{
             ...circlesStyle,
-            y: reduceMotion ? 0 : unstickY,
+            y: reduceMotion ? 0 : midRingY,
+            opacity: reduceMotion ? 1 : midRingOpacity,
             translateZ: 0,
             background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,
           }}
         />
 
         {/*
-          Innermost disc — after the gate, eases toward mid alone while the
-          rest of the stage scrolls away at normal speed. Opacity fades once
-          the disc reaches ~mid-screen (INNER_FADE_START).
+          Innermost disc — after the gate, eases toward mid alone while chrome
+          leaves. Opacity fades once the disc reaches ~mid-screen.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"

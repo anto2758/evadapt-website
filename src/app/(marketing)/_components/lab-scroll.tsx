@@ -18,17 +18,20 @@ import {
 } from "framer-motion";
 
 import {
-  centerSlowYAt,
+  CENTER_TRAVEL_VH,
+  centerSlowProgressAt,
   COMPOSITION_DOWN_PX,
-  compositionYAt,
-  innerFadeOpacityAt,
+  INNER_FADE_START,
   LAB_SCROLL_VH,
   LINES_COMPLETE_AT,
+  MID_RING_FADE_END,
+  MID_RING_FADE_START,
+  MID_RING_TRAVEL_FRAC,
+  midRingTrailProgressAt,
   SETTLE_AT,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
   settleProgressAt,
-  UNSTICK_BUFFER,
   UNSTICK_START,
   unstickProgressAt,
 } from "./lab-timing";
@@ -49,6 +52,13 @@ export {
   lineProgressAt,
   LINES_COMPLETE_AT,
   maxLineProgressAt,
+  MID_RING_FADE_END,
+  MID_RING_FADE_START,
+  MID_RING_TRAIL_DELAY,
+  MID_RING_TRAVEL_FRAC,
+  midRingFadeOpacityAt,
+  midRingTrailProgressAt,
+  midRingTrailYAt,
   minLineProgressAt,
   scrollPhaseAt,
   SETTLE_AT,
@@ -83,6 +93,16 @@ export function useLabScroll() {
 const SETTLE_SPRING = { stiffness: 140, damping: 26, mass: 0.85 } as const;
 
 /**
+ * High-damping unstick spring — weight/momentum into leave, no overshoot.
+ * Target freezes at 1 after UNSTICK_END so deep scroll does not keep ticking.
+ */
+const UNSTICK_SPRING = { stiffness: 52, damping: 34, mass: 1.2 } as const;
+
+/** Centre / mid-ring springs — slightly heavier trail lags the centre. */
+const CENTER_SPRING = { stiffness: 64, damping: 30, mass: 1.05 } as const;
+const MID_RING_SPRING = { stiffness: 42, damping: 28, mass: 1.35 } as const;
+
+/**
  * 0→1 over [0, SETTLE_AT] (eased). Drives the micro-rise into mid sticky.
  * After SETTLE_AT this stays 1 (pinned) until unstick opens.
  */
@@ -97,20 +117,21 @@ export function useSettleProgress(
 }
 
 /**
- * 0→1 after UNSTICK_START — linear ≈1:1 over UNSTICK_SPAN, then frozen.
- * Shared by cards, title, outer rings, stem stretch.
+ * 0→1 after UNSTICK_START — smoothstep + sprung over UNSTICK_SPAN, then frozen.
+ * Shared by cards, title, outermost ring, stem stretch.
  *
  * HARD GATE: stays exactly 0 until scroll passes lines-complete + buffer.
- * No spring / scale catch-up — deep scroll must not remap velocity.
+ * Spring adds weight at release; target holds at 1 so deep scroll settles.
  */
 export function useUnstickProgress(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  return useTransform(scrollYProgress, (p) => {
+  const raw = useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return 0;
     return unstickProgressAt(p);
   });
+  return useSpring(raw, UNSTICK_SPRING);
 }
 
 /**
@@ -138,37 +159,97 @@ export function useCompositionSettle(
 }
 
 /**
- * Ease outer composition into normal scroll after hub + buffer.
- * Linear −100vh with unstick progress (normal scroll speed).
+ * Ease outer composition into scroll after hub + buffer.
+ * −100vh with sprung unstick progress (weighted leave, not a hard snap).
  */
 export function useCompositionUnstick(unstickProgress: MotionValue<number>) {
   return useTransform(unstickProgress, (eased) => `${eased * -100}vh`);
 }
 
 /**
- * Centre disc only — eases toward mid-screen while the rest of the stage
- * leaves at linear unstick speed.
+ * Centre-disc progress — eased + sprung so mid-phase motion isn't janky.
+ */
+export function useCenterSlowProgress(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  const raw = useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return 0;
+    return centerSlowProgressAt(p);
+  });
+  return useSpring(raw, CENTER_SPRING);
+}
+
+/**
+ * Centre disc only — eases toward mid-screen while chrome leaves.
  */
 export function useCenterSlowY(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  return useTransform(scrollYProgress, (p) => {
+  const progress = useCenterSlowProgress(scrollYProgress, reduceMotion);
+  return useTransform(progress, (c) => {
     if (reduceMotion) return "0vh";
-    return centerSlowYAt(p);
+    return `${-CENTER_TRAVEL_VH * c}vh`;
   });
 }
 
 /**
  * Innermost disc opacity — holds 1 until mid-screen, then fades out.
+ * Driven from the same sprung centre progress as Y.
  */
 export function useInnerFadeOpacity(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  return useTransform(scrollYProgress, (p) => {
+  const progress = useCenterSlowProgress(scrollYProgress, reduceMotion);
+  return useTransform(progress, (c) => {
     if (reduceMotion) return 1;
-    return innerFadeOpacityAt(p);
+    if (c <= INNER_FADE_START) return 1;
+    if (c >= 1) return 0;
+    const t = (c - INNER_FADE_START) / (1 - INNER_FADE_START);
+    return 1 - t * t * (3 - 2 * t);
+  });
+}
+
+/**
+ * Mid-ring (indices 1–2) trail progress — heavier spring so they lag centre.
+ */
+export function useMidRingTrailProgress(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  const raw = useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return 0;
+    return midRingTrailProgressAt(p);
+  });
+  return useSpring(raw, MID_RING_SPRING);
+}
+
+/** Mid-ring Y — trails centre upward, then settles. */
+export function useMidRingTrailY(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  const progress = useMidRingTrailProgress(scrollYProgress, reduceMotion);
+  return useTransform(progress, (t) => {
+    if (reduceMotion) return "0vh";
+    return `${-CENTER_TRAVEL_VH * MID_RING_TRAVEL_FRAC * t}vh`;
+  });
+}
+
+/** Mid-ring opacity — fades out while trailing behind centre. */
+export function useMidRingFadeOpacity(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  const progress = useMidRingTrailProgress(scrollYProgress, reduceMotion);
+  return useTransform(progress, (t) => {
+    if (reduceMotion) return 1;
+    if (t <= MID_RING_FADE_START) return 1;
+    if (t >= MID_RING_FADE_END) return 0;
+    const u = (t - MID_RING_FADE_START) / (MID_RING_FADE_END - MID_RING_FADE_START);
+    return 1 - u * u * (3 - 2 * u);
   });
 }
 
