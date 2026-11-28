@@ -34,10 +34,19 @@ function nearly(a: number, b: number, eps = 1e-9) {
 // --- Sequence wiring ---
 assert(SETTLE_AT < 0.08, `SETTLE_AT must be tiny, got ${SETTLE_AT}`);
 assert(
-  SETTLE_RISE_VH <= 6,
-  `SETTLE_RISE_VH must be a micro-rise (≤6vh), got ${SETTLE_RISE_VH}`
+  SETTLE_RISE_VH >= 8 && SETTLE_RISE_VH <= 16,
+  `SETTLE_RISE_VH must leave a calm lower rest (8–16vh), got ${SETTLE_RISE_VH}`
 );
 assert(SETTLE_RISE_PX === 0, `SETTLE_RISE_PX must be 0, got ${SETTLE_RISE_PX}`);
+// progress=0 must NOT look like end-of-settle (the regression Anton hit).
+assert(
+  compositionYAt(0) === `${SETTLE_RISE_VH}vh`,
+  `mount/resting Y must be the full rise offset, got ${compositionYAt(0)}`
+);
+assert(
+  compositionYAt(0) !== compositionYAt(SETTLE_AT),
+  "resting layout must differ from settled sticky hold"
+);
 assert(
   LINES_COMPLETE_AT === Math.max(...LINE_SCROLL.map((w) => w.end)),
   `LINES_COMPLETE_AT must equal max LINE_SCROLL end (got ${LINES_COMPLETE_AT})`

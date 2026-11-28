@@ -21,10 +21,12 @@ export const LAB_SCROLL_VH = 900;
 export const SETTLE_AT = 0.04;
 
 /**
- * Visual micro-rise only (vh). Page uses this instead of the old
- * ~22vh + 150px settle that looked like free page scroll.
+ * Resting → sticky hold offset (vh). Large enough that progress=0 reads as a
+ * calm lower hero (title + hub clear of the nav — NOT already scrolled up),
+ * small enough that the first-scroll rise still feels like a micro-settle
+ * (not the old 22vh+150px page-scroll).
  */
-export const SETTLE_RISE_VH = 4;
+export const SETTLE_RISE_VH = 12;
 export const SETTLE_RISE_PX = 0;
 
 /**

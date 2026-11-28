@@ -33,8 +33,9 @@ import {
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
- * Settled sticky hub — mid-screen. Tiny micro-rise only (SETTLE_RISE_VH),
- * then hard-pin while lines draw. Layer top pins DISC_CY to the mind-map hub.
+ * Settled sticky hub — mid-screen. Composition + title start LOWER by
+ * SETTLE_RISE_VH (calm resting hero, clear of the nav), then micro-rise into
+ * the sticky hold and hard-pin while lines draw.
  */
 const SETTLE_HUB_FRAC = 0.5;
 const HUB_Y = `${SETTLE_HUB_FRAC * 100}dvh`;
@@ -54,7 +55,7 @@ function StickyLabStage() {
   );
   const scale = useSpring(rawScale, { stiffness: 36, damping: 30, mass: 1.1 });
 
-  // Tiny micro-rise → mid sticky pin → outer release only after lines+buffer.
+  // Resting lower → micro-rise → mid sticky pin → release after lines+buffer.
   const settleY = useCompositionSettle(
     scrollYProgress,
     reduceMotion,
@@ -81,7 +82,11 @@ function StickyLabStage() {
       style={{ backgroundColor: FIELD_COLOR }}
       data-lab-sticky-hold
     >
-      {/* Whole composition rises with scroll, then hard-pins (0px) mid-screen. */}
+      {/*
+        Title + hub share settleY: progress=0 is the calm lower resting layout
+        (NOT end-of-settle under the nav). First scroll rises SETTLE_RISE_VH,
+        then this layer hard-pins at 0px while lines draw.
+      */}
       <motion.div
         className="absolute inset-0 lab-gpu-layer"
         data-lab-composition
@@ -186,6 +191,39 @@ function StickyLabStage() {
           </div>
         </div>
 
+        {/*
+          Hero rides settleY (starts lower, rises on first scroll) and only
+          leaves with unstickY after lines + buffer. Settled top keeps clear
+          air under the nav; resting is SETTLE_RISE_VH further down.
+        */}
+        <motion.h1
+          data-marketing-hero
+          className="pointer-events-auto absolute inset-x-4 top-[18vh] z-[5] mx-auto max-w-[16ch] text-center text-[42px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[17vh] sm:max-w-[14ch] sm:text-[64px] lg:inset-x-10 lg:top-[16vh] lg:text-[80px] lab-gpu-layer"
+          style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
+        >
+          <span
+            className="italic tracking-normal"
+            style={{
+              fontFamily: "var(--font-lora)",
+              fontStyle: "italic",
+              color: "#1a4f8c",
+            }}
+          >
+            Evadapt
+          </span>{" "}
+          <span
+            style={{
+              backgroundImage:
+                "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              color: "transparent",
+            }}
+          >
+            Adaptive control for living processes.
+          </span>
+        </motion.h1>
+
         {/* Mind-map: black hub on innermost disc center. */}
         <main className="pointer-events-none relative z-[2] h-full">
           <section className="relative h-full px-3 text-center sm:px-6 lg:px-8">
@@ -196,39 +234,6 @@ function StickyLabStage() {
           </section>
         </main>
       </motion.div>
-
-      {/*
-        Hero stays sticky with the viewport while lines draw — outside the
-        settle-rise layer so it never rides onto the hub. Scroll only advances
-        stroke progress until lines + buffer; then unstickY releases it.
-      */}
-      <motion.h1
-        data-marketing-hero
-        className="pointer-events-auto absolute inset-x-4 top-[92px] z-[5] mx-auto max-w-[16ch] text-center text-[48px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[104px] sm:max-w-[14ch] sm:text-[72px] lg:inset-x-10 lg:top-[112px] lg:text-[92px] lab-gpu-layer"
-        style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
-      >
-        <span
-          className="italic tracking-normal"
-          style={{
-            fontFamily: "var(--font-lora)",
-            fontStyle: "italic",
-            color: "#1a4f8c",
-          }}
-        >
-          Evadapt
-        </span>{" "}
-        <span
-          style={{
-            backgroundImage:
-              "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-          }}
-        >
-          Adaptive control for living processes.
-        </span>
-      </motion.h1>
     </div>
   );
 }
