@@ -14,6 +14,13 @@ export const VIEW_W = 1512;
 export const CIRCLES_COVER_H = 1120;
 /** Mid-lower first viewport — hub on innermost disc center. */
 export const HUB_VIEWPORT_FRAC = 0.72;
+/**
+ * Extra downward shift for disc center + mind-map hub (same value in both
+ * page.tsx and lab-mind-map so the black hub stays locked on DISC_CY).
+ */
+export const HUB_DOWN_PX = 150;
+/** Circles display size vs CIRCLES_COVER_H baseline (~80% of prior). */
+export const CIRCLES_DISPLAY_SCALE = 0.8;
 const MAX_RING_R = 720;
 const FAR_SHADOW_PAD = Math.ceil(48 * 3.2 + 3 + 16);
 export const VIEW_H = CY + MAX_RING_R + FAR_SHADOW_PAD;

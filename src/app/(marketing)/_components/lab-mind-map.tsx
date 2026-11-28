@@ -2,7 +2,10 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
-import { HUB_VIEWPORT_FRAC } from "@/components/concentric-circles-background";
+import {
+  HUB_DOWN_PX,
+  HUB_VIEWPORT_FRAC,
+} from "@/components/concentric-circles-background";
 
 /**
  * Anton's exact mind-map SVG (public/lab-mind-map-exact.svg) is the
@@ -158,77 +161,109 @@ function IconShield() {
   );
 }
 
-/** Content only — SVG supplies the card chrome. */
+/** Shared card chrome — SVG supplies the outer frame; HTML fills content. */
+function CardShell({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`pointer-events-auto flex h-full flex-col px-3.5 py-3 text-left ${className ?? ""}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function CardTitle({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-[13px] font-semibold tracking-[-0.03em] text-[#1C2430]">
+      {children}
+    </p>
+  );
+}
+
+function CardBody({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-1 text-[11px] leading-[1.35] text-[#6B7C90]">{children}</p>
+  );
+}
+
 function CardSimulations() {
   return (
-    <div className="pointer-events-auto flex h-full flex-col p-3 text-left">
-      <div className="relative mb-1.5 h-[52px] shrink-0">
-        <div className="absolute inset-x-2 top-0.5 h-[40px] rounded-[12px] bg-[#EEF3F8]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]" />
-        <div className="absolute inset-x-3.5 top-2 h-[40px] rounded-[12px] bg-[#F4F7FB]/88 shadow-[0_8px_18px_rgba(70,100,140,0.05)]" />
-        <div className="absolute inset-x-5 top-[14px] flex h-[40px] items-end justify-between rounded-[12px] bg-gradient-to-b from-white to-[#F2F6FA] px-2.5 pb-1.5 pt-1 shadow-[0_10px_22px_rgba(70,100,140,0.08)]">
-          <div>
-            <p className="text-[9px] font-medium uppercase tracking-[0.08em] text-[#8A97A8]">
+    <CardShell>
+      <div className="relative mb-2.5 h-[54px] shrink-0">
+        <div className="absolute inset-x-1 top-0 h-[38px] rounded-[11px] bg-[#E8EEF5]/70" />
+        <div className="absolute inset-x-2.5 top-1.5 h-[38px] rounded-[11px] bg-[#F2F6FA] shadow-[0_4px_10px_rgba(70,100,140,0.04)]" />
+        <div className="absolute inset-x-4 top-3 flex h-[40px] items-center justify-between rounded-[11px] border border-white/90 bg-gradient-to-b from-white to-[#F4F7FB] px-2.5 shadow-[0_8px_18px_rgba(70,100,140,0.08)]">
+          <div className="min-w-0">
+            <p className="text-[8px] font-semibold uppercase tracking-[0.1em] text-[#8A97A8]">
               Seed
             </p>
-            <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
+            <p className="truncate text-[12px] font-medium tracking-[-0.025em] text-[#1C2430]">
               World A
             </p>
           </div>
-          <div className="rounded-full bg-[#1C2430] px-2 py-0.5 text-[9px] font-medium text-white">
+          <span className="shrink-0 rounded-full bg-[#1C2430] px-2 py-0.5 text-[8px] font-semibold tracking-[0.04em] text-white">
             sim
-          </div>
+          </span>
         </div>
       </div>
-      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
-        Simulations
-      </p>
-      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
-        Controlled worlds for probing dynamics — placeholder theme.
-      </p>
-    </div>
+      <CardTitle>Simulations</CardTitle>
+      <CardBody>Controlled worlds for probing dynamics.</CardBody>
+    </CardShell>
   );
 }
 
 function CardWorldModels() {
   return (
-    <div className="pointer-events-auto flex h-full flex-col p-3 text-left">
-      <div className="mb-1.5 flex h-[64px] shrink-0 flex-col justify-center gap-1 px-0.5">
-        <div className="self-start rounded-2xl bg-[#1C2430] px-2.5 py-1 text-[10px] font-medium text-white">
+    <CardShell>
+      <div className="mb-3 flex min-h-[72px] shrink-0 flex-col justify-center gap-1.5">
+        <div className="self-start rounded-full bg-[#1C2430] px-2.5 py-1 text-[10px] font-medium tracking-[-0.01em] text-white shadow-[0_4px_12px_rgba(28,36,48,0.18)]">
           Latent sketch
         </div>
-        <div className="self-end rounded-2xl border border-white/80 bg-white/75 px-2.5 py-1 text-[10px] text-[#3A4656] shadow-[0_4px_12px_rgba(70,100,140,0.06)]">
+        <div className="self-end rounded-full border border-[#E4EAF1] bg-white/90 px-2.5 py-1 text-[10px] font-medium tracking-[-0.01em] text-[#3A4656] shadow-[0_3px_10px_rgba(70,100,140,0.06)]">
           Rollout in the loop
         </div>
-        <div className="flex items-center gap-1.5 self-start text-[#8A97A8]">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#E8EEF5] text-[10px]">
+        <div className="flex items-center gap-1.5 self-start pl-0.5 text-[#8A97A8]">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#EEF3F8] text-[9px] font-medium text-[#5A6B7E]">
             ⌁
           </span>
-          <span className="text-[10px]">State → next</span>
+          <span className="text-[10px] font-medium tracking-[-0.01em]">
+            State → next
+          </span>
         </div>
       </div>
-      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
-        World models
-      </p>
-      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
-        Compact predictors for imagined steps — lab direction, not a claim.
-      </p>
-    </div>
+      <div className="mt-auto">
+        <CardTitle>World models</CardTitle>
+        <CardBody>Compact predictors for imagined steps.</CardBody>
+      </div>
+    </CardShell>
   );
 }
 
 function CardExplore() {
   return (
-    <div className="pointer-events-auto flex h-full flex-col p-3 text-left">
-      <div className="relative mb-1.5 h-[56px] shrink-0 overflow-hidden rounded-[14px] bg-gradient-to-b from-[#F8FBFE] to-[#EEF3F8] px-2.5 pt-1.5">
-        <div className="absolute right-2 top-1.5 rounded-full bg-[#1C2430] px-1.5 py-0.5 text-[9px] font-medium text-white">
-          Δ +0.4
+    <CardShell>
+      <div className="relative mb-2.5 h-[62px] shrink-0 overflow-hidden rounded-[14px] border border-[#E8EEF5] bg-gradient-to-b from-[#FAFCFF] to-[#EEF3F8] px-3 pt-2">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#8A97A8]">
+              Holdout
+            </p>
+            <p className="mt-0.5 text-[18px] font-semibold leading-none tracking-[-0.045em] text-[#1C2430]">
+              0.82
+            </p>
+          </div>
+          <span className="rounded-full bg-[#1C2430] px-1.5 py-0.5 text-[9px] font-semibold tracking-[-0.01em] text-white">
+            Δ +0.4
+          </span>
         </div>
-        <p className="text-[10px] text-[#8A97A8]">Holdout sketch</p>
-        <p className="text-[16px] font-medium tracking-[-0.04em] text-[#1C2430]">
-          0.82
-        </p>
         <svg
-          className="absolute inset-x-0 bottom-0 h-[22px] w-full"
+          className="absolute inset-x-0 bottom-0 h-[24px] w-full"
           viewBox="0 0 220 40"
           fill="none"
           aria-hidden
@@ -242,29 +277,21 @@ function CardExplore() {
           <circle cx="162" cy="18" r="3.2" fill="#1C2430" />
         </svg>
       </div>
-      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
-        Exploration
-      </p>
-      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
-        Sample metrics for a run sketch — illustrative only.
-      </p>
-    </div>
+      <CardTitle>Exploration</CardTitle>
+      <CardBody>Sample metrics for a run sketch.</CardBody>
+    </CardShell>
   );
 }
 
 function CardSafety() {
   return (
-    <div className="pointer-events-auto flex h-full flex-col overflow-hidden p-3 pb-0 text-left">
-      <div className="mb-1 rounded-2xl bg-white/60 px-2.5 py-1.5 text-[10px] leading-snug text-[#3A4656] shadow-[0_4px_14px_rgba(70,100,140,0.05)]">
-        Ready to probe failure modes in
+    <CardShell className="overflow-hidden pb-0">
+      <div className="mb-2.5 self-start rounded-full border border-[#E8EEF5] bg-[#F7FAFC] px-2.5 py-1 text-[10px] font-medium leading-snug tracking-[-0.01em] text-[#3A4656]">
+        Ready to probe failure modes
       </div>
-      <p className="text-[12px] font-medium tracking-[-0.02em] text-[#1C2430]">
-        Safety themes
-      </p>
-      <p className="mt-0.5 text-[11px] leading-snug text-[#6B7C90]">
-        Boundaries and held-out checks as a lab posture.
-      </p>
-      <div className="relative mx-auto mt-auto h-[48px] w-[110px] shrink-0">
+      <CardTitle>Safety themes</CardTitle>
+      <CardBody>Boundaries and held-out checks as lab posture.</CardBody>
+      <div className="relative mx-auto mt-auto h-[52px] w-[118px] shrink-0">
         <svg
           viewBox="0 0 140 64"
           className="h-full w-full"
@@ -286,15 +313,16 @@ function CardSafety() {
           <circle cx="70" cy="60" r="3.5" fill="#1C2430" />
         </svg>
       </div>
-    </div>
+    </CardShell>
   );
 }
 
 function DesktopMap() {
-  // Cards sit above the hub; hub pins to innermost disc center (HUB_VIEWPORT_FRAC).
+  // Black hub (SVG y=HUB_Y) locks to the same CSS Y as DISC_CY (page.tsx).
   const hubFrac = HUB_Y / VB.h;
-  // A bit larger than the 42dvh/380px fit; keep hub pin + proportions.
-  const mapH = `min(48dvh, calc((100vw - 32px) * ${VB.h} / ${VB.w}), 430px)`;
+  // Geometry ~1.18× of original 48dvh/430px fit; text stays absolute px.
+  const MAP_SCALE = 1.18;
+  const mapH = `min(${48 * MAP_SCALE}dvh, calc((100vw - 32px) * ${VB.h} / ${VB.w} * ${MAP_SCALE}), ${430 * MAP_SCALE}px)`;
 
   return (
     <div className="absolute inset-0 hidden md:block">
@@ -304,7 +332,7 @@ function DesktopMap() {
           {
             height: mapH,
             width: `calc(${mapH} * ${VB.w} / ${VB.h})`,
-            top: `calc(${HUB_VIEWPORT_FRAC * 100}dvh - ${hubFrac} * ${mapH})`,
+            top: `calc(${HUB_VIEWPORT_FRAC * 100}dvh + ${HUB_DOWN_PX}px - ${hubFrac} * ${mapH})`,
           } as CSSProperties
         }
       >
@@ -336,16 +364,17 @@ function DesktopMap() {
           <PillLabel icon={<IconShield />} label="Guards" />
         </Slot>
 
-        <Slot {...CARD.tl} z={2} className="overflow-hidden rounded-[20px]">
+        {/* rounded-[24px] ≈ 20×MAP_SCALE clip to match scaled SVG card rx */}
+        <Slot {...CARD.tl} z={2} className="overflow-hidden rounded-[24px]">
           <CardSimulations />
         </Slot>
-        <Slot {...CARD.bl} z={2} className="overflow-hidden rounded-[20px]">
+        <Slot {...CARD.bl} z={2} className="overflow-hidden rounded-[24px]">
           <CardWorldModels />
         </Slot>
-        <Slot {...CARD.tr} z={2} className="overflow-hidden rounded-[20px]">
+        <Slot {...CARD.tr} z={2} className="overflow-hidden rounded-[24px]">
           <CardExplore />
         </Slot>
-        <Slot {...CARD.br} z={2} className="overflow-hidden rounded-[20px]">
+        <Slot {...CARD.br} z={2} className="overflow-hidden rounded-[24px]">
           <CardSafety />
         </Slot>
       </div>

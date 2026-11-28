@@ -2,9 +2,11 @@
 
 import {
   CIRCLES_COVER_H,
+  CIRCLES_DISPLAY_SCALE,
   ConcentricCirclesBackground,
   DISC_CY,
   FIELD_COLOR,
+  HUB_DOWN_PX,
   HUB_VIEWPORT_FRAC,
   VIEW_H as CIRCLES_VIEW_H,
   VIEW_W as CIRCLES_VIEW_W,
@@ -15,12 +17,13 @@ import { LabMindMap } from "./_components/lab-mind-map";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
- * Pre-blow-up cover scale (CIRCLES_COVER_H = 1120): CSS px / SVG unit = dvh / COVER.
- * Layer is centered; top pins DISC_CY to HUB_VIEWPORT_FRAC (same as mind-map hub).
+ * Cover baseline (CIRCLES_COVER_H) × CIRCLES_DISPLAY_SCALE (~0.8).
+ * Layer top pins DISC_CY to the same hub Y as the mind-map (frac + HUB_DOWN_PX).
  */
-const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H})`;
-const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H})`;
-const CIRCLES_LAYER_TOP = `calc(${HUB_VIEWPORT_FRAC * 100}dvh - ${DISC_CY} * 100dvh / ${CIRCLES_COVER_H})`;
+const HUB_Y = `calc(${HUB_VIEWPORT_FRAC * 100}dvh + ${HUB_DOWN_PX}px)`;
+const CIRCLES_LAYER_WIDTH = `calc(100dvh * ${CIRCLES_VIEW_W} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
+const CIRCLES_LAYER_HEIGHT = `calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
+const CIRCLES_LAYER_TOP = `calc(${HUB_Y} - ${DISC_CY} * 100dvh / ${CIRCLES_COVER_H} * ${CIRCLES_DISPLAY_SCALE})`;
 
 export default function MarketingPage() {
   return (
@@ -70,7 +73,7 @@ export default function MarketingPage() {
         {/* Hero + mind-map: black hub on innermost disc center. */}
         <main className="pointer-events-none relative z-[2]">
           <section className="relative h-dvh px-3 text-center sm:px-6 lg:px-8">
-            <h1 className="pointer-events-auto absolute inset-x-3 top-[76px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[88px] sm:text-[44px] lg:inset-x-8 lg:top-[96px] lg:text-[54px]">
+            <h1 className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px]">
               <span
                 className="italic tracking-normal"
                 style={{
