@@ -102,14 +102,14 @@ const CHEVRON_STROKE = "#7A8494";
 
 /**
  * Overlapping staggered windows — lines draw to hub at slightly different speeds.
- * Compressed into the first 60% so UNSTICK_START→1 has runway for a smooth exit.
- * Max end must stay in sync with LINES_COMPLETE_AT in lab-scroll.tsx.
+ * HARD GATE: every window starts AFTER SETTLE_AT (0.12) so strokes only run
+ * while the composition is mid-pinned. Max end = LINES_COMPLETE_AT in lab-scroll.
  */
 const LINE_SCROLL = [
-  { start: 0.02, end: 0.52 },
-  { start: 0.04, end: 0.56 },
-  { start: 0.03, end: 0.54 },
-  { start: 0.05, end: 0.6 },
+  { start: 0.14, end: 0.54 },
+  { start: 0.16, end: 0.58 },
+  { start: 0.15, end: 0.56 },
+  { start: 0.18, end: 0.62 },
 ] as const;
 
 /**

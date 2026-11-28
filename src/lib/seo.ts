@@ -22,7 +22,7 @@ export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "Evadapt";
 export const SITE_TITLE = "Evadapt";
 export const SITE_DESCRIPTION =
-  "BatchWise ML Lab exploration shell — co-founder workbench for synthetic fed-batch control research.";
+  "Evadapt — adaptive control for living processes. Synthetic worlds, world models, and safer runs.";
 
 export function absoluteSiteUrl(path = "/") {
   return new URL(path, SITE_URL).toString();

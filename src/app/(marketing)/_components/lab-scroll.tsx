@@ -17,7 +17,22 @@ import {
   type MotionValue,
 } from "framer-motion";
 
+import {
+  LAB_SCROLL_VH,
+  LINES_COMPLETE_AT,
+  SETTLE_AT,
+  UNSTICK_BUFFER,
+  UNSTICK_START,
+} from "./lab-timing";
 import { useMarketingScrollSurface } from "./marketing-page-shell";
+
+export {
+  LAB_SCROLL_VH,
+  LINES_COMPLETE_AT,
+  SETTLE_AT,
+  UNSTICK_BUFFER,
+  UNSTICK_START,
+} from "./lab-timing";
 
 type LabScrollValue = {
   scrollYProgress: MotionValue<number>;
@@ -34,34 +49,6 @@ export function useLabScroll() {
   return ctx;
 }
 
-/**
- * Scroll runway in vh. Rise-to-mid → line draw → quiet buffer → long smooth
- * release (≈28% of runway) so everything but the center eases away.
- */
-export const LAB_SCROLL_VH = 1100;
-
-/**
- * Latest LINE_SCROLL end in lab-mind-map — lines have reached the hub.
- * Keep in sync with that file's LINE_SCROLL max end.
- */
-export const LINES_COMPLETE_AT = 0.6;
-
-/**
- * Quiet beat after lines hit the hub before outer composition releases.
- * Page content must not unstick until lines are fully drawn + this buffer.
- */
-export const UNSTICK_BUFFER = 0.12;
-
-/** Outer rings / cards / hero start easing out of sticky here. */
-export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
-
-/**
- * Progress where the center disc finishes settling mid-screen.
- * Before this: whole composition rises with scroll (normal feel).
- * After: innermost holds sticky; lines draw.
- */
-export const SETTLE_AT = 0.14;
-
 /** Soft easeOutCubic — slows into the mid-screen sticky catch. */
 export function easeSettle(t: number) {
   return 1 - (1 - t) * (1 - t) * (1 - t);
@@ -77,6 +64,7 @@ const UNSTICK_SPRING = { stiffness: 48, damping: 36, mass: 1.15 } as const;
 
 /**
  * 0→1 over [0, SETTLE_AT] (eased). Drives the normal-scroll rise into mid sticky.
+ * After SETTLE_AT this stays 1 (pinned) until unstick opens.
  */
 export function useSettleProgress(
   scrollYProgress: MotionValue<number>,
@@ -92,7 +80,10 @@ export function useSettleProgress(
 
 /**
  * 0→1 after UNSTICK_START (eased + sprung). Shared by composition y, ring
- * trails, stem stretch. Hard-gated: stays 0 until lines complete + buffer.
+ * trails, stem stretch.
+ *
+ * HARD GATE: stays exactly 0 until scroll passes lines-complete + buffer.
+ * Spring only shapes the exit after the gate opens — never leaks early rise.
  */
 export function useUnstickProgress(
   scrollYProgress: MotionValue<number>,
@@ -103,7 +94,13 @@ export function useUnstickProgress(
     const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
     return easeUnstick(t);
   });
-  return useSpring(raw, UNSTICK_SPRING);
+  const sprung = useSpring(raw, UNSTICK_SPRING);
+  // Re-clamp against live scroll so a spring can never open the gate early.
+  return useTransform(() => {
+    if (reduceMotion) return 0;
+    if (scrollYProgress.get() <= UNSTICK_START) return 0;
+    return sprung.get();
+  });
 }
 
 /**

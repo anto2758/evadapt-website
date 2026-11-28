@@ -24,6 +24,7 @@ import LightRays from "@/components/light-rays";
 import { LabMindMap } from "./_components/lab-mind-map";
 import {
   LabScrollProvider,
+  UNSTICK_START,
   useCompositionSettle,
   useCompositionUnstick,
   useLabScroll,
@@ -47,8 +48,12 @@ function StickyLabStage() {
   const { scrollYProgress } = useLabScroll();
   const reduceMotion = useReducedMotion();
 
-  // Slight zoom of the whole composition (rings + map + hub), hub-anchored.
-  const rawScale = useTransform(scrollYProgress, [0, 0.55, 1], [1, 1.035, 1.05]);
+  // Zoom only after the hard unstick gate — no scale drift while lines draw.
+  const rawScale = useTransform(
+    scrollYProgress,
+    [0, UNSTICK_START, 1],
+    [1, 1, 1.05]
+  );
   const scale = useSpring(rawScale, { stiffness: 42, damping: 28, mass: 1.05 });
 
   // Normal scroll rise → mid sticky, then outer release after lines.
@@ -191,38 +196,40 @@ function StickyLabStage() {
           </section>
         </main>
       </motion.div>
-
-      {/*
-        Hero title lives outside settle rise so it stays under the nav and
-        never rides down onto the hub. Leaves only with post-line unstick.
-      */}
-      <motion.h1
-        className="pointer-events-auto absolute inset-x-3 top-[88px] z-[3] mx-auto max-w-[22ch] text-center text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[96px] sm:text-[44px] lg:inset-x-8 lg:top-[104px] lg:text-[54px] lab-gpu-layer"
-        style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
-      >
-        <span
-          className="italic tracking-normal"
-          style={{
-            fontFamily: "var(--font-lora)",
-            fontStyle: "italic",
-            color: "#1a4f8c",
-          }}
-        >
-          Evadapt
-        </span>{" "}
-        <span
-          style={{
-            backgroundImage:
-              "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-          }}
-        >
-          ML Lab exploration.
-        </span>
-      </motion.h1>
     </div>
+  );
+}
+
+/**
+ * Hero lives outside the sticky hub stage — normal scroll, not pinned to the
+ * center circle. Sits lower in the runway with larger type; scrolls away while
+ * the composition stays gated until lines + buffer.
+ */
+function MarketingHero() {
+  return (
+    <h1 className="pointer-events-auto absolute inset-x-4 top-[62dvh] z-[5] mx-auto max-w-[18ch] text-center text-[42px] font-medium leading-[0.96] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[64dvh] sm:max-w-[16ch] sm:text-[64px] lg:inset-x-10 lg:top-[66dvh] lg:text-[80px]">
+      <span
+        className="italic tracking-normal"
+        style={{
+          fontFamily: "var(--font-lora)",
+          fontStyle: "italic",
+          color: "#1a4f8c",
+        }}
+      >
+        Evadapt
+      </span>{" "}
+      <span
+        style={{
+          backgroundImage:
+            "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          color: "transparent",
+        }}
+      >
+        Adaptive control for living processes.
+      </span>
+    </h1>
   );
 }
 
@@ -231,6 +238,7 @@ export default function MarketingPage() {
     <MarketingPageShell>
       <LabScrollProvider>
         <StickyLabStage />
+        <MarketingHero />
       </LabScrollProvider>
     </MarketingPageShell>
   );

@@ -2,6 +2,8 @@
 
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
 
+import { SETTLE_AT } from "@/app/(marketing)/_components/lab-timing";
+
 export const DISC_CX = 756;
 /**
  * Disc center in SVG space. Page positions the layer so this lands at
@@ -309,7 +311,9 @@ function Disc({
 /**
  * Outer → inner staggered elastic lift (px). All rings move, including
  * innermost — mind-map applies the same innermost y so hub stays locked.
- * Wider windows + softer spring = much slower, cascading motion.
+ *
+ * HARD PIN: lift finishes by SETTLE_AT and then holds. No ring rise during
+ * connector stroke draw or the post-line buffer (that looked like early scroll).
  */
 function useRingLift(
   scrollYProgress: MotionValue<number>,
@@ -318,9 +322,9 @@ function useRingLift(
 ) {
   // Outer lifts most/first; innermost still rises (smaller, later).
   const lift = reduceMotion ? 0 : -(22 - index * 4);
-  const start = 0.02 + index * 0.04;
-  const mid = start + 0.42;
-  const end = mid + 0.36;
+  const start = 0.01 + index * 0.02;
+  const mid = Math.min(SETTLE_AT * 0.65, (start + SETTLE_AT) / 2);
+  const end = SETTLE_AT;
   const raw = useTransform(
     scrollYProgress,
     [start, mid, end],
@@ -329,7 +333,14 @@ function useRingLift(
   );
   const sprung = useSpring(raw, { stiffness: 32, damping: 28, mass: 1.25 });
   // Half-pixel quantize — same as card lift; reduces scroll flicker on discs.
-  return useTransform(sprung, (v) => Math.round(v * 2) / 2);
+  // After settle, freeze at the settled lift so spring lag can't keep rising.
+  return useTransform(() => {
+    const v = sprung.get();
+    if (scrollYProgress.get() >= SETTLE_AT) {
+      return Math.round(lift * 2) / 2;
+    }
+    return Math.round(v * 2) / 2;
+  });
 }
 
 /**

@@ -47,7 +47,13 @@ export const Navbar = ({ scrolled }: NavbarProps) => {
                 "flex items-center gap-2 font-semibold leading-none select-none transition-all duration-300",
               ].join(" ")}
             >
-              <img alt="Evadapt" height={32} width={32} src={"/blackLogo.png"} />
+              <img
+                alt="Evadapt"
+                height={32}
+                width={32}
+                src={"/evadapt-logo.png"}
+                className="h-8 w-8 object-contain"
+              />
               <span className="text-[14px] tracking-[-0.02em] text-[#242421]">
                 Evadapt
               </span>
