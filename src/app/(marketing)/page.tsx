@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import {
-  CIRCLES_COVER_H,
   ConcentricCirclesBackground,
-  COVERABLE_RING_COUNT,
+  DISC_CY,
   FIELD_COLOR,
+  HUB_VIEWPORT_FRAC,
   VIEW_H as CIRCLES_VIEW_H,
   VIEW_W as CIRCLES_VIEW_W,
 } from "@/components/concentric-circles-background";
@@ -15,108 +13,33 @@ import LightRays from "@/components/light-rays";
 import { LabMindMap } from "./_components/lab-mind-map";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
-/** Match prior cover scale: max(vw/W, dvh/coverH); taller than dvh so full discs fit. */
-const CIRCLES_LAYER_HEIGHT = `max(calc(100vw * ${CIRCLES_VIEW_H} / ${CIRCLES_VIEW_W}), calc(100dvh * ${CIRCLES_VIEW_H} / ${CIRCLES_COVER_H}))`;
-
 /**
- * Staggered scroll windows (progress 0→1 over ~1.35vh of scroll).
- * Outer ring first; innermost never covered.
+ * Full-bleed width scale (large rings). Top is chosen so DISC_CY lands at
+ * HUB_VIEWPORT_FRAC — same anchor as the mind-map black hub.
  */
-const COVER_WINDOWS: readonly [number, number][] = [
-  [0.03, 0.3],
-  [0.2, 0.5],
-  [0.4, 0.7],
-];
-
-function smoothstep(t: number): number {
-  const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
-}
-
-function useStaggeredRingCovers(): number[] {
-  const [covers, setCovers] = useState(() =>
-    Array.from({ length: COVERABLE_RING_COUNT }, () => 0)
-  );
-
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-
-    const readScrollTop = (surface: HTMLElement | null) =>
-      Math.max(
-        surface?.scrollTop ?? 0,
-        window.scrollY,
-        document.documentElement.scrollTop,
-        document.body.scrollTop
-      );
-
-    const sync = () => {
-      const surface = document.querySelector<HTMLElement>(
-        "[data-marketing-page-scroll-surface]"
-      );
-      const vh = surface?.clientHeight || window.innerHeight || 1;
-      const progress = Math.min(1, Math.max(0, readScrollTop(surface) / (vh * 1.35)));
-
-      const next = COVER_WINDOWS.slice(0, COVERABLE_RING_COUNT).map(([start, end]) => {
-        if (reduced) {
-          return progress >= (start + end) / 2 ? 1 : 0;
-        }
-        return smoothstep((progress - start) / (end - start));
-      });
-
-      setCovers((prev) => {
-        if (
-          prev.length === next.length &&
-          prev.every((value, i) => Math.abs(value - next[i]) < 0.001)
-        ) {
-          return prev;
-        }
-        return next;
-      });
-    };
-
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(sync);
-    };
-
-    sync();
-    const surface = document.querySelector<HTMLElement>(
-      "[data-marketing-page-scroll-surface]"
-    );
-    surface?.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(raf);
-      surface?.removeEventListener("scroll", onScroll);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  return covers;
-}
+const CIRCLES_LAYER_WIDTH = "100vw";
+const CIRCLES_LAYER_HEIGHT = `calc(100vw * ${CIRCLES_VIEW_H} / ${CIRCLES_VIEW_W})`;
+const CIRCLES_LAYER_TOP = `calc(${HUB_VIEWPORT_FRAC * 100}dvh - ${DISC_CY} * 100vw / ${CIRCLES_VIEW_W})`;
 
 export default function MarketingPage() {
-  const ringCovers = useStaggeredRingCovers();
-
   return (
     <MarketingPageShell>
-      {/* Tall scroll page; mid/lower field continues under the full 300vh (no hard cut). */}
+      {/* Tall scroll page; mid/lower field continues under the full 300vh. */}
       <div
         className="relative h-[300vh]"
         style={{ backgroundColor: FIELD_COLOR }}
       >
-        {/* Full discs flush to the top so the crown wash sits under the navbar
-            (no solid FIELD_COLOR strip from a downward translate). */}
+        {/* Soft neumorphic discs — large, nudged down; no scroll wipe. */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full"
-          style={{ height: CIRCLES_LAYER_HEIGHT }}
+          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
+          style={{
+            top: CIRCLES_LAYER_TOP,
+            width: CIRCLES_LAYER_WIDTH,
+            height: CIRCLES_LAYER_HEIGHT,
+          }}
         >
           <div className="absolute inset-0">
-            <ConcentricCirclesBackground covers={ringCovers} />
+            <ConcentricCirclesBackground />
           </div>
           <div
             aria-hidden="true"
@@ -143,10 +66,10 @@ export default function MarketingPage() {
           </div>
         </div>
 
-        {/* Hero + mind-map share the first viewport — hub + cards visible without scroll. */}
+        {/* Hero + mind-map: black hub on innermost disc center. */}
         <main className="pointer-events-none relative z-[2]">
-          <section className="flex h-dvh flex-col items-center px-3 pb-5 pt-[76px] text-center sm:px-6 sm:pb-6 sm:pt-[88px] lg:px-8 lg:pt-[96px]">
-            <h1 className="pointer-events-auto mx-auto mb-2 max-w-[22ch] shrink-0 text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:mb-3 sm:text-[44px] lg:text-[54px]">
+          <section className="relative h-dvh px-3 text-center sm:px-6 lg:px-8">
+            <h1 className="pointer-events-auto absolute inset-x-3 top-[76px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[88px] sm:text-[44px] lg:inset-x-8 lg:top-[96px] lg:text-[54px]">
               <span
                 className="italic tracking-normal"
                 style={{

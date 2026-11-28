@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+import { HUB_VIEWPORT_FRAC } from "@/components/concentric-circles-background";
 
 /**
  * Anton's exact mind-map SVG (public/lab-mind-map-exact.svg) is the
@@ -8,6 +10,8 @@ import type { ReactNode } from "react";
  * HTML only fills Evadapt content into the four card rects + pill labels.
  */
 const VB = { w: 1290, h: 490 };
+/** Black hub center in the exact SVG — pinned to DISC_CY via HUB_VIEWPORT_FRAC. */
+const HUB_Y = 416;
 
 /** Exact card rects from lab-mind-map-exact.svg */
 const CARD = {
@@ -19,6 +23,7 @@ const CARD = {
 
 /** Exact pill rects (empty shells in the SVG — labels overlaid here). */
 const PILL = {
+  hub: { x: 570, y: 356, w: 149, h: 30 },
   runs: { x: 342, y: 67, w: 101, h: 30 },
   purpose: { x: 342, y: 275, w: 101, h: 30 },
   explore: { x: 835, y: 67, w: 101, h: 30 },
@@ -286,20 +291,23 @@ function CardSafety() {
 }
 
 function DesktopMap() {
+  // Cards sit above the hub; hub pins to innermost disc center (HUB_VIEWPORT_FRAC).
+  const hubFrac = HUB_Y / VB.h;
+  const mapH = `min(42dvh, calc((100vw - 48px) * ${VB.h} / ${VB.w}), 380px)`;
+
   return (
-    <div
-      className="hidden h-full w-full md:grid md:place-items-center"
-      style={{ containerType: "size" }}
-    >
+    <div className="absolute inset-0 hidden md:block">
       <div
-        className="relative"
-        style={{
-          aspectRatio: `${VB.w} / ${VB.h}`,
-          width: `min(100cqw, calc(100cqh * ${VB.w} / ${VB.h}))`,
-          height: `min(100cqh, calc(100cqw * ${VB.h} / ${VB.w}))`,
-        }}
+        className="absolute left-1/2 -translate-x-1/2"
+        style={
+          {
+            height: mapH,
+            width: `calc(${mapH} * ${VB.w} / ${VB.h})`,
+            top: `calc(${HUB_VIEWPORT_FRAC * 100}dvh - ${hubFrac} * ${mapH})`,
+          } as CSSProperties
+        }
       >
-        {/* Exact Anton SVG — paths/filters/hub/frames untouched. */}
+        {/* Exact Anton SVG — paths/hub/frames; all four cards use filter9–12 shadows. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/lab-mind-map-exact.svg"
@@ -309,6 +317,11 @@ function DesktopMap() {
           draggable={false}
         />
 
+        <Slot {...PILL.hub} z={1}>
+          <div className="pointer-events-auto flex h-full w-full items-center justify-center text-[11px] font-medium tracking-[-0.015em] text-[#2a3442]">
+            Lab core
+          </div>
+        </Slot>
         <Slot {...PILL.runs} z={1}>
           <PillLabel icon={<IconLayers />} label="Runs" />
         </Slot>
@@ -401,10 +414,10 @@ export function LabMindMap() {
     <section
       id="lab-map"
       aria-label="Lab themes"
-      className="relative z-[2] mx-auto flex min-h-0 w-full flex-1 flex-col items-center"
+      className="absolute inset-0 z-[2]"
     >
-      <div className="min-h-0 w-full flex-1">
-        <DesktopMap />
+      <DesktopMap />
+      <div className="absolute inset-x-0 top-[120px] bottom-4 overflow-y-auto md:hidden">
         <MobileStack />
       </div>
     </section>
