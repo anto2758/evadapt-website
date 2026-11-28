@@ -9,6 +9,7 @@ import {
 } from "@/components/concentric-circles-background";
 import LightRays from "@/components/light-rays";
 
+import { LabMindMap } from "./_components/lab-mind-map";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /** Match prior cover scale: max(vw/W, dvh/coverH); taller than dvh so full discs fit. */
@@ -56,9 +57,10 @@ export default function MarketingPage() {
           </div>
         </div>
 
-        {/* Hero copy in the first viewport; scrolls with the page. */}
-        <main className="pointer-events-none absolute inset-x-0 top-0 z-[2]">
-          <section className="flex min-h-dvh items-start justify-center px-6 pb-20 pt-[200px] text-center sm:px-12 sm:pb-28 sm:pt-[220px] lg:px-20">
+        {/* Hero + mind-map sit in normal flow over the circle field.
+            pointer-events-none keeps the field clickable-through except CTAs. */}
+        <main className="pointer-events-none relative z-[2]">
+          <section className="flex min-h-dvh items-start justify-center px-6 pb-16 pt-[200px] text-center sm:px-12 sm:pb-20 sm:pt-[220px] lg:px-20">
             <h1 className="pointer-events-auto mx-auto max-w-[14ch] text-[48px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:text-[70px] lg:text-[88px]">
               <span
                 className="italic tracking-normal"
@@ -83,6 +85,9 @@ export default function MarketingPage() {
               </span>
             </h1>
           </section>
+
+          {/* Card + connector map in the mid scroll over the discs. */}
+          <LabMindMap />
         </main>
       </div>
     </MarketingPageShell>
