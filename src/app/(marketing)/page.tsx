@@ -52,8 +52,8 @@ function StickyLabStage() {
   const { scrollYProgress } = useLabScroll();
   const reduceMotion = useReducedMotion();
 
-  // Resting lower → tiny rise → low sticky pin → weighted release after buffer.
-  // Unstick is smoothstep + high-damping spring (no scale spring — that lagged).
+  // Resting lower → tiny rise → low sticky pin → release after buffer.
+  // All leave motion is f(scroll); Framer only light-smooths (no heavy springs).
   const settleY = useCompositionSettle(
     scrollYProgress,
     reduceMotion,
@@ -62,11 +62,11 @@ function StickyLabStage() {
   );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(unstickProgress);
-  // Centre disc — sprung ease toward mid while chrome leaves.
+  // Centre disc — scroll ease-out toward mid while chrome leaves.
   const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
   // Innermost disc fades once it reaches ~mid-screen.
   const innerFadeOpacity = useInnerFadeOpacity(scrollYProgress, reduceMotion);
-  // 2nd+3rd smallest rings trail centre with heavier spring + fade.
+  // 2nd+3rd smallest rings: f(centre) trail + fade (lag, never lead).
   const midRingY = useMidRingTrailY(scrollYProgress, reduceMotion);
   const midRingOpacity = useMidRingFadeOpacity(scrollYProgress, reduceMotion);
 
@@ -122,7 +122,7 @@ function StickyLabStage() {
         </div>
 
         {/*
-          Outermost ring leaves with chrome (sprung unstick). Mid rings
+          Outermost ring leaves with chrome (unstick). Mid rings
           (indices 1–2) trail the centre on their own wrapper below.
         */}
         <motion.div
@@ -176,8 +176,8 @@ function StickyLabStage() {
         ) : null}
 
         {/*
-          2nd+3rd smallest rings — trail behind centre a bit, fade while
-          trailing. Heavier spring than centre so they lag.
+          2nd+3rd smallest rings — trail behind centre (delay + ease-in +
+          shorter travel), fade while trailing. Lag is f(scroll), not spring.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"

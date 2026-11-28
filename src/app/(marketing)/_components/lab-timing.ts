@@ -216,32 +216,49 @@ export function innerFadeOpacityAt(p: number): number {
 }
 
 /**
- * 2nd + 3rd smallest rings (indices 2, 1) trail the centre disc.
- * Delay so they lag centre-slow; travel a bit less; fade while trailing.
+ * 2nd + 3rd smallest rings (indices 2, 1) TRAIL the centre disc on scroll-down.
+ * Lag is pure f(centre): delay + ease-in + shorter travel — never a lead curve.
+ * Fade while trailing. Framer only light-smooths; it must not invent lag.
  */
-export const MID_RING_TRAIL_DELAY = 0.1;
-/** Mid-ring travel as a fraction of CENTER_TRAVEL_VH. */
-export const MID_RING_TRAVEL_FRAC = 0.82;
+export const MID_RING_TRAIL_DELAY = 0.2;
+/** Mid-ring travel as a fraction of CENTER_TRAVEL_VH (< 1 so they stay behind). */
+export const MID_RING_TRAVEL_FRAC = 0.72;
 /** Trail progress where mid-ring fade begins / completes. */
-export const MID_RING_FADE_START = 0.18;
-export const MID_RING_FADE_END = 0.9;
+export const MID_RING_FADE_START = 0.12;
+export const MID_RING_FADE_END = 0.85;
 
 /**
- * 0→1 trail progress for rings 1–2 — delayed + ease-in so they stay behind
- * centre-slow (which ease-outs ahead). Frozen with centre after UNSTICK_END.
+ * Trail progress from displayed centre progress — delay then quadratic ease-in.
+ * Always ≤ centre until the end; never leads on scroll-down.
  */
-export function midRingTrailProgressAt(p: number): number {
-  const c = centerSlowProgressAt(p);
+export function midRingTrailFromCenter(c: number): number {
   if (c <= MID_RING_TRAIL_DELAY) return 0;
   if (c >= 1) return 1;
   const t = (c - MID_RING_TRAIL_DELAY) / (1 - MID_RING_TRAIL_DELAY);
-  // Quadratic ease-in — trails the ease-out centre without catching early.
   return t * t;
+}
+
+/**
+ * 0→1 trail progress for rings 1–2 from raw scroll — f(centerSlowProgressAt).
+ * Frozen with centre after UNSTICK_END.
+ */
+export function midRingTrailProgressAt(p: number): number {
+  return midRingTrailFromCenter(centerSlowProgressAt(p));
+}
+
+/** Absolute upward travel (vh) for mid rings at progress p. */
+export function midRingTravelVhAt(p: number): number {
+  return CENTER_TRAVEL_VH * MID_RING_TRAVEL_FRAC * midRingTrailProgressAt(p);
+}
+
+/** Absolute upward travel (vh) for the centre disc at progress p. */
+export function centerTravelVhAt(p: number): number {
+  return CENTER_TRAVEL_VH * centerSlowProgressAt(p);
 }
 
 /** CSS vh Y for mid rings (upward, behind centre). */
 export function midRingTrailYAt(p: number): string {
-  return `${-CENTER_TRAVEL_VH * MID_RING_TRAVEL_FRAC * midRingTrailProgressAt(p)}vh`;
+  return `${-midRingTravelVhAt(p)}vh`;
 }
 
 /** Mid-ring opacity — holds, then fades out while trailing. */
@@ -254,9 +271,8 @@ export function midRingFadeOpacityAt(p: number): number {
 }
 
 /**
- * Stem stretch 0→1 from (already weighted) unstick progress. Ease-in t^1.6 —
- * lags fork leave a touch more so the spring-smoothed gate doesn't yank the
- * stem tip; still faster than pure t².
+ * Stem stretch 0→1 from unstick progress. Ease-in t^1.6 — lags fork leave a
+ * touch more so the tip doesn't yank; still faster than pure t².
  */
 export function stemStretchAt(unstickEased: number): number {
   const t = Math.min(1, Math.max(0, unstickEased));

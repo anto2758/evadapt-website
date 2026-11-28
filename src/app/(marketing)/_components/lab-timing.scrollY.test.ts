@@ -37,9 +37,12 @@ import {
   MID_RING_FADE_START,
   MID_RING_TRAIL_DELAY,
   MID_RING_TRAVEL_FRAC,
+  centerTravelVhAt,
   midRingFadeOpacityAt,
+  midRingTrailFromCenter,
   midRingTrailProgressAt,
   midRingTrailYAt,
+  midRingTravelVhAt,
   stemStretchAt,
 } from "./lab-timing.ts";
 
@@ -291,14 +294,22 @@ assert(
   "stem stretch must keep rising"
 );
 
-// Mid rings (indices 1–2) trail centre + fade.
+// Mid rings (indices 1–2) TRAIL centre (lag on scroll-down) + fade.
 assert(
-  MID_RING_TRAIL_DELAY > 0 && MID_RING_TRAIL_DELAY < 0.25,
-  `MID_RING_TRAIL_DELAY must lag centre a bit, got ${MID_RING_TRAIL_DELAY}`
+  MID_RING_TRAIL_DELAY >= 0.15 && MID_RING_TRAIL_DELAY <= 0.35,
+  `MID_RING_TRAIL_DELAY must lag centre clearly, got ${MID_RING_TRAIL_DELAY}`
 );
 assert(
-  MID_RING_TRAVEL_FRAC > 0.7 && MID_RING_TRAVEL_FRAC < 1,
-  `MID_RING_TRAVEL_FRAC must be behind centre travel, got ${MID_RING_TRAVEL_FRAC}`
+  MID_RING_TRAVEL_FRAC > 0.6 && MID_RING_TRAVEL_FRAC < 0.9,
+  `MID_RING_TRAVEL_FRAC must stay behind centre travel, got ${MID_RING_TRAVEL_FRAC}`
+);
+assert(
+  nearly(midRingTrailFromCenter(MID_RING_TRAIL_DELAY), 0),
+  "mid trail starts only after delay behind centre"
+);
+assert(
+  midRingTrailFromCenter(0.5) < 0.5,
+  "mid trail from centre must ease-in (never lead)"
 );
 assert(
   nearly(midRingTrailProgressAt(UNSTICK_START), 0),
@@ -310,11 +321,31 @@ assert(
 );
 assert(
   nearly(midRingTrailProgressAt(UNSTICK_END), 1),
-  "mid rings catch up by UNSTICK_END"
+  "mid rings reach trail end by UNSTICK_END"
 );
 assert(
   midRingTrailYAt(UNSTICK_END) === midRingTrailYAt(0.99),
   "mid-ring Y freezes after mid-phase"
+);
+// Absolute travel: mid always behind centre while both are moving (no lead).
+for (let i = 1; i < 200; i++) {
+  const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
+  const midVh = midRingTravelVhAt(p);
+  const centerVh = centerTravelVhAt(p);
+  assert(
+    midVh <= centerVh + 1e-9,
+    `mid must trail centre (mid=${midVh}vh centre=${centerVh}vh at p=${p})`
+  );
+  if (centerVh > 0 && midRingFadeOpacityAt(p) > 0.05) {
+    assert(
+      midVh < centerVh,
+      `visible mid must be strictly behind centre at p=${p}`
+    );
+  }
+}
+assert(
+  midRingTravelVhAt(UNSTICK_END) < centerTravelVhAt(UNSTICK_END),
+  "mid end travel stays shorter than centre (never catches in Y)"
 );
 assert(
   nearly(midRingFadeOpacityAt(UNSTICK_START), 1),
@@ -339,6 +370,10 @@ assert(
   assert(
     op < 1 && op > 0,
     `mid-ring fade must be partial while trailing, got ${op} at p=${pTrail}`
+  );
+  assert(
+    midRingTravelVhAt(pTrail) < centerTravelVhAt(pTrail),
+    "fade sample must still be trailing centre"
   );
 }
 
