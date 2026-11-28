@@ -25,6 +25,7 @@ import {
   LabScrollProvider,
   useCompositionUnstick,
   useLabScroll,
+  useUnstickProgress,
 } from "./_components/lab-scroll";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
@@ -46,6 +47,7 @@ function StickyLabStage() {
   const scale = useSpring(rawScale, { stiffness: 60, damping: 20, mass: 0.9 });
 
   // After lines hit hub + buffer: outer composition eases into normal scroll.
+  const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(scrollYProgress, reduceMotion);
 
   const circlesStyle = {
@@ -84,7 +86,22 @@ function StickyLabStage() {
           </div>
         </div>
 
-        {/* Outer rings + light + underbelly fade — release after hub buffer. */}
+        {/*
+          Outer rings trail per-disc via unstickProgress (smaller lag longer).
+          Light + underbelly fade use the full composition unstick.
+        */}
+        <div
+          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
+          style={circlesStyle}
+        >
+          <div className="absolute inset-0">
+            <ConcentricCirclesBackground
+              scrollYProgress={scrollYProgress}
+              unstickProgress={unstickProgress}
+              layer="outer"
+            />
+          </div>
+        </div>
         <motion.div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
           style={{
@@ -93,12 +110,6 @@ function StickyLabStage() {
             translateZ: 0,
           }}
         >
-          <div className="absolute inset-0">
-            <ConcentricCirclesBackground
-              scrollYProgress={scrollYProgress}
-              layer="outer"
-            />
-          </div>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-[1]"

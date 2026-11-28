@@ -15,10 +15,14 @@ import {
   useInnermostRingLift,
 } from "@/components/concentric-circles-background";
 
-import { useLabScroll } from "./lab-scroll";
+import { UNSTICK_START, useLabScroll } from "./lab-scroll";
 
-/** Shared vertical trunk hub → T-junction (stays sticky after release). */
-const STEM_D = "M645 402V215.5";
+/** Shared vertical trunk hub → T-junction (stretches to ceiling on unstick). */
+const STEM_HUB_Y = 402;
+const STEM_T_Y = 215.5;
+/** Stretch past map top toward viewport ceiling (overflow visible). */
+const STEM_CEILING_Y = -420;
+const STEM_D = `M645 ${STEM_HUB_Y}V${STEM_T_Y}`;
 
 /**
  * Base SVG keeps only the black hub. Cards, side pills, hub pill, junction
@@ -52,26 +56,36 @@ const JUNCTION = {
 } as const;
 
 /**
- * Hub → card paths (draw reverse via pathOffset: card → hub).
- * Hub stem + T-bar stay fixed; `dy` lifts only the arm after the T so the
- * stroke stays continuous while the card/pill end tracks cardLift.
+ * Fixed trunk (stem + T-bar). Arms are separate static paths — never morph.
+ * Draw reverse via pathOffset so stroke continues from the arm tip toward hub.
  */
-function connectorPath(index: 0 | 1 | 2 | 3, dy: number): string {
-  const y = (n: number) => n + dy;
-  switch (index) {
-    case 0: // BL — Purpose
-      return `M645 402V215.5C645 198.931 631.569 185.5 615 185.5H532C515.431 185.5 502 ${y(198.931)} 502 ${y(215.5)}V${y(260)}C502 ${y(276.569)} 488.569 ${y(290)} 472 ${y(290)}H310`;
-    case 1: // TL — Runs
-      return `M645.002 402V215.5C645.002 198.931 631.57 185.5 615.002 185.5H532.002C515.433 185.5 502.002 ${y(172.069)} 502.002 ${y(155.5)}V${y(110.5)}C502.002 ${y(93.9315)} 488.57 ${y(80.5)} 472.002 ${y(80.5)}H308.5`;
-    case 2: // BR — Guards
-      return `M645 402V215.5C645 198.931 658.431 185.5 675 185.5H758C774.569 185.5 788 ${y(198.931)} 788 ${y(215.5)}V${y(260)}C788 ${y(276.569)} 801.431 ${y(290)} 818 ${y(290)}H979`;
-    case 3: // TR — Explore
-      return `M645.002 402V215.5C645.002 198.932 658.433 185.5 675.002 185.5H757.001C773.57 185.5 787.001 ${y(172.069)} 787.001 ${y(155.5)}V${y(112)}C787.001 ${y(95.4314)} 800.433 ${y(82)} 817.001 ${y(82)}H980.5`;
-  }
-}
+const TRUNK = {
+  left: "M645 402V215.5C645 198.931 631.569 185.5 615 185.5H532",
+  right: "M645 402V215.5C645 198.931 658.431 185.5 675 185.5H758",
+} as const;
 
-/** connector index → cardKeys index (shared lift for path + pill + card). */
-const CONNECTOR_CARD: readonly number[] = [2, 0, 3, 1];
+/** Arm only: T-end → card. Lives inside the per-branch shared transform group. */
+const ARM: readonly [string, string, string, string] = [
+  // 0 BL — Purpose
+  "M532 185.5C515.431 185.5 502 198.931 502 215.5V260C502 276.569 488.569 290 472 290H310",
+  // 1 TL — Runs
+  "M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V110.5C502.002 93.9315 488.57 80.5 472.002 80.5H308.5",
+  // 2 BR — Guards
+  "M758 185.5C774.569 185.5 788 198.931 788 215.5V260C788 276.569 801.431 290 818 290H979",
+  // 3 TR — Explore
+  "M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V112C787.001 95.4314 800.433 82 817.001 82H980.5",
+];
+
+/**
+ * Per-branch pack: connector arm + side pill + card share one transform.
+ * cardKey indexes CARD / cardKeys; pill indexes SIDE_PILLS by key.
+ */
+const BRANCHES = [
+  { arm: 0 as const, card: 2, pill: "purpose" as const, trunk: "left" as const },
+  { arm: 1 as const, card: 0, pill: "runs" as const, trunk: "left" as const },
+  { arm: 2 as const, card: 3, pill: "guards" as const, trunk: "right" as const },
+  { arm: 3 as const, card: 1, pill: "explore" as const, trunk: "right" as const },
+] as const;
 
 const CHEVRONS = [
   { d: "M649 293L645.781 297.024C645.381 297.524 644.619 297.524 644.219 297.024L641 293", revealAt: 0.72 },
@@ -84,7 +98,7 @@ const CHEVRON_STROKE = "#7A8494";
 
 /**
  * Overlapping staggered windows — lines draw to hub at slightly different speeds.
- * Absolute pace is ~half the prior 300vh runway: same fractions on LAB_SCROLL_VH (600).
+ * Absolute pace tracks LAB_SCROLL_VH (900): same fractions ⇒ ~half again vs 600.
  * Max end must stay in sync with LINES_COMPLETE_AT in lab-scroll.tsx.
  */
 const LINE_SCROLL = [
@@ -94,12 +108,18 @@ const LINE_SCROLL = [
   { start: 0.07, end: 0.82 },
 ] as const;
 
+/**
+ * Arm finishes (reaches T) at this fraction of line progress; trunk then
+ * draws T → hub on the remainder so reverse stroke still reads card → hub.
+ */
+const ARM_DRAW_UNTIL = 0.55;
+
 /** Side tags near card end of reverse-drawn stroke. */
 const PILL_REVEAL_AT = 0.12;
 /** Lab core pill sits just above the hub — late on reverse draw. */
 const HUB_PILL_REVEAL_AT = 0.86;
-/** T-junction nodes (left/right). */
-const T_NODE_REVEAL_AT = 0.48;
+/** T-junction nodes (left/right) — as arms arrive at the T. */
+const T_NODE_REVEAL_AT = 0.52;
 /** Stem node above Lab core. */
 const STEM_NODE_REVEAL_AT = 0.72;
 
@@ -116,12 +136,15 @@ const CARD_ENTRANCE_NO_Y = {
   }),
 };
 
-const SIDE_PILLS = [
-  { key: "purpose" as const, icon: "orbit", label: "Purpose", line: 0 },
-  { key: "runs" as const, icon: "layers", label: "Runs", line: 1 },
-  { key: "guards" as const, icon: "shield", label: "Guards", line: 2 },
-  { key: "explore" as const, icon: "spark", label: "Explore", line: 3 },
-];
+const SIDE_PILL_META: Record<
+  (typeof BRANCHES)[number]["pill"],
+  { icon: string; label: string }
+> = {
+  purpose: { icon: "orbit", label: "Purpose" },
+  runs: { icon: "layers", label: "Runs" },
+  guards: { icon: "shield", label: "Guards" },
+  explore: { icon: "spark", label: "Explore" },
+};
 
 function Slot({
   x,
@@ -304,51 +327,107 @@ function useStemProgress(lines: readonly MotionValue<number>[]) {
 }
 
 /**
- * Card/arm lift in SVG viewBox units. HTML slots use the % form so the
- * pixel travel matches the path morph at every map scale.
+ * Per-branch lift as % of map height. Applied once on the shared branch
+ * group (arm SVG + side pill + card) — no path morphing.
  */
-function useCardLift(
+function useBranchLift(
   scrollYProgress: MotionValue<number>,
   index: number,
   reduceMotion: boolean | null
 ) {
-  // More lift, slower, heavily overlapping with sibling cards.
-  const start = 0.02 + index * 0.022;
-  const mid = start + 0.32;
-  const end = mid + 0.26;
+  // Soft, slow, heavily overlapping with sibling branches.
+  const start = 0.02 + index * 0.03;
+  const mid = start + 0.4;
+  const end = mid + 0.34;
   const lift = reduceMotion ? 0 : -22;
   const raw = useTransform(
     scrollYProgress,
     [start, mid, end],
-    lift === 0 ? [0, 0, 0] : [0, lift * 1.18, lift],
+    lift === 0 ? [0, 0, 0] : [0, lift * 1.1, lift],
     { clamp: true }
   );
-  const sprung = useSpring(raw, { stiffness: 65, damping: 18, mass: 0.9 });
+  const sprung = useSpring(raw, { stiffness: 40, damping: 22, mass: 1.1 });
   // Quantize — cuts subpixel compositor flicker on scroll.
   const svgY = useTransform(sprung, (v) => Math.round(v * 2) / 2);
-  const cssY = useTransform(svgY, (v) => `${(v / VB.h) * 100}%`);
-  return { svgY, cssY };
+  return useTransform(svgY, (v) => `${(v / VB.h) * 100}%`);
 }
 
-function ConnectorStroke({
-  index,
+/** Static arm stroke; draws card → T on the first ARM_DRAW_UNTIL of progress. */
+function ArmStroke({
+  d,
   progress,
-  liftSvg,
   reduced,
 }: {
-  index: 0 | 1 | 2 | 3;
+  d: string;
   progress: MotionValue<number>;
-  liftSvg: MotionValue<number>;
   reduced: boolean;
 }) {
-  const pathLength = useTransform(progress, [0, 1], [0, 1]);
-  const pathOffset = useTransform(progress, [0, 1], [1, 0]);
-  const d = useTransform(liftSvg, (dy) => connectorPath(index, dy));
+  const pathLength = useTransform(
+    progress,
+    [0, ARM_DRAW_UNTIL],
+    [0, 1],
+    { clamp: true }
+  );
+  const pathOffset = useTransform(
+    progress,
+    [0, ARM_DRAW_UNTIL],
+    [1, 0],
+    { clamp: true }
+  );
 
   if (reduced) {
     return (
       <path
-        d={connectorPath(index, 0)}
+        d={d}
+        fill="none"
+        stroke={LINE_STROKE}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    );
+  }
+
+  return (
+    <motion.path
+      d={d}
+      fill="none"
+      stroke={LINE_STROKE}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ pathLength, pathOffset }}
+    />
+  );
+}
+
+/** Fixed trunk stroke; draws T → hub after arms arrive. */
+function TrunkStroke({
+  d,
+  progress,
+  reduced,
+}: {
+  d: string;
+  progress: MotionValue<number>;
+  reduced: boolean;
+}) {
+  const pathLength = useTransform(
+    progress,
+    [ARM_DRAW_UNTIL, 1],
+    [0, 1],
+    { clamp: true }
+  );
+  const pathOffset = useTransform(
+    progress,
+    [ARM_DRAW_UNTIL, 1],
+    [1, 0],
+    { clamp: true }
+  );
+
+  if (reduced) {
+    return (
+      <path
+        d={d}
         fill="none"
         stroke={LINE_STROKE}
         strokeWidth={2}
@@ -419,13 +498,12 @@ function DesktopMap({
   // Same innermost ring lift so black hub stays locked on DISC_CY.
   const hubLockY = useInnermostRingLift(scrollYProgress, reduceMotion);
 
-  const cardLift0 = useCardLift(scrollYProgress, 0, reduceMotion);
-  const cardLift1 = useCardLift(scrollYProgress, 1, reduceMotion);
-  const cardLift2 = useCardLift(scrollYProgress, 2, reduceMotion);
-  const cardLift3 = useCardLift(scrollYProgress, 3, reduceMotion);
-  const cardLifts = [cardLift0, cardLift1, cardLift2, cardLift3];
-  const liftForConnector = (connector: number) =>
-    cardLifts[CONNECTOR_CARD[connector]!]!;
+  // One lift MotionValue per card index — branch group applies it once.
+  const lift0 = useBranchLift(scrollYProgress, 0, reduceMotion);
+  const lift1 = useBranchLift(scrollYProgress, 1, reduceMotion);
+  const lift2 = useBranchLift(scrollYProgress, 2, reduceMotion);
+  const lift3 = useBranchLift(scrollYProgress, 3, reduceMotion);
+  const branchLifts = [lift0, lift1, lift2, lift3];
 
   const chevronOp0 = useTransform(
     stemProgress,
@@ -447,7 +525,6 @@ function DesktopMap({
   );
   const chevronOpacities = [chevronOp0, chevronOp1, chevronOp2];
 
-  // Stem chevron stays with sticky stem; side chevrons release with arms.
   const stemChevron = CHEVRONS[0]!;
   const sideChevrons = CHEVRONS.slice(1);
   const stickyStemOpacity = useTransform(
@@ -456,6 +533,15 @@ function DesktopMap({
     [0, 1],
     { clamp: true }
   );
+
+  // Vertical stem stretches to the ceiling as cards/arms exit.
+  const stemD = useTransform(scrollYProgress, (p) => {
+    if (reduceMotion || p <= UNSTICK_START) return STEM_D;
+    const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
+    const soft = t * t;
+    const top = STEM_T_Y + (STEM_CEILING_Y - STEM_T_Y) * soft;
+    return `M645 ${STEM_HUB_Y}V${top}`;
+  });
 
   const hubFrac = HUB_Y / VB.h;
   const MAP_SCALE = 1.18;
@@ -470,7 +556,7 @@ function DesktopMap({
 
   return (
     <div className="absolute inset-0 hidden md:block">
-      {/* Cards, arms, side nodes — ease out of sticky after hub buffer. */}
+      {/* Branches + trunks + junctions — ease out of sticky after hub buffer. */}
       <motion.div
         className="absolute inset-0 lab-gpu-layer"
         style={reduceMotion ? undefined : { y: unstickY }}
@@ -483,21 +569,23 @@ function DesktopMap({
             className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
             style={mapFrameStyle}
           >
+            {/* Fixed trunk (stem+T) — no per-branch lift, no morph. */}
             <svg
               className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
               viewBox={`0 0 ${VB.w} ${VB.h}`}
               fill="none"
               aria-hidden="true"
             >
-              {([0, 1, 2, 3] as const).map((i) => (
-                <ConnectorStroke
-                  key={i}
-                  index={i}
-                  progress={lineProgress[i]!}
-                  liftSvg={liftForConnector(i).svgY}
-                  reduced={!!reduceMotion}
-                />
-              ))}
+              <TrunkStroke
+                d={TRUNK.left}
+                progress={stemProgress}
+                reduced={!!reduceMotion}
+              />
+              <TrunkStroke
+                d={TRUNK.right}
+                progress={stemProgress}
+                reduced={!!reduceMotion}
+              />
               {sideChevrons.map((c, i) =>
                 reduceMotion ? (
                   <path
@@ -522,7 +610,6 @@ function DesktopMap({
               )}
             </svg>
 
-            {/* Junction nodes — fade after stroke passes. */}
             <Slot {...JUNCTION.left} z={1}>
               <FadeIn
                 progress={stemProgress}
@@ -542,7 +629,6 @@ function DesktopMap({
               </FadeIn>
             </Slot>
 
-            {/* Lab core pill — after lines reach the hub; black hub stays. */}
             <Slot {...PILL.hub} z={1}>
               <FadeIn
                 progress={stemProgress}
@@ -555,59 +641,85 @@ function DesktopMap({
               </FadeIn>
             </Slot>
 
-            {SIDE_PILLS.map((pill) => (
-              <motion.div
-                key={pill.key}
-                className="absolute lab-gpu-layer"
-                style={{
-                  left: `${(PILL[pill.key].x / VB.w) * 100}%`,
-                  top: `${(PILL[pill.key].y / VB.h) * 100}%`,
-                  width: `${(PILL[pill.key].w / VB.w) * 100}%`,
-                  height: `${(PILL[pill.key].h / VB.h) * 100}%`,
-                  zIndex: 1,
-                  y: reduceMotion ? "0%" : liftForConnector(pill.line).cssY,
-                  translateZ: 0,
-                }}
-              >
-                <FadeIn
-                  progress={lineProgress[pill.line]!}
-                  revealAt={PILL_REVEAL_AT}
-                  reduced={!!reduceMotion}
-                >
-                  <PillLabel icon={pillIcon(pill.icon)} label={pill.label} />
-                </FadeIn>
-              </motion.div>
-            ))}
-
-            {/* Empty cards — no overflow clip; whole slot lifts on scroll. */}
-            {cardKeys.map((key, i) => (
-              <motion.div
-                key={key}
-                className="absolute lab-gpu-layer"
-                style={{
-                  left: `${(CARD[key].x / VB.w) * 100}%`,
-                  top: `${(CARD[key].y / VB.h) * 100}%`,
-                  width: `${(CARD[key].w / VB.w) * 100}%`,
-                  height: `${(CARD[key].h / VB.h) * 100}%`,
-                  zIndex: 2,
-                  y: reduceMotion ? "0%" : cardLifts[i]!.cssY,
-                  translateZ: 0,
-                }}
-              >
+            {/*
+              One shared transform per branch: arm + side tag + card.
+              Static path geometry — never morph.
+            */}
+            {BRANCHES.map((branch) => {
+              const cardKey = cardKeys[branch.card]!;
+              const card = CARD[cardKey];
+              const pill = PILL[branch.pill];
+              const meta = SIDE_PILL_META[branch.pill];
+              return (
                 <motion.div
-                  className="lab-map-card h-full w-full"
-                  custom={i}
-                  variants={CARD_ENTRANCE_NO_Y}
-                  initial={reduceMotion ? false : "hidden"}
-                  animate="show"
-                />
-              </motion.div>
-            ))}
+                  key={branch.pill}
+                  className="absolute inset-0 lab-gpu-layer"
+                  style={{
+                    y: reduceMotion ? "0%" : branchLifts[branch.card],
+                    translateZ: 0,
+                  }}
+                >
+                  <svg
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                    viewBox={`0 0 ${VB.w} ${VB.h}`}
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <ArmStroke
+                      d={ARM[branch.arm]}
+                      progress={lineProgress[branch.arm]!}
+                      reduced={!!reduceMotion}
+                    />
+                  </svg>
+
+                  <div
+                    className="absolute"
+                    style={{
+                      left: `${(pill.x / VB.w) * 100}%`,
+                      top: `${(pill.y / VB.h) * 100}%`,
+                      width: `${(pill.w / VB.w) * 100}%`,
+                      height: `${(pill.h / VB.h) * 100}%`,
+                      zIndex: 1,
+                    }}
+                  >
+                    <FadeIn
+                      progress={lineProgress[branch.arm]!}
+                      revealAt={PILL_REVEAL_AT}
+                      reduced={!!reduceMotion}
+                    >
+                      <PillLabel
+                        icon={pillIcon(meta.icon)}
+                        label={meta.label}
+                      />
+                    </FadeIn>
+                  </div>
+
+                  <div
+                    className="absolute"
+                    style={{
+                      left: `${(card.x / VB.w) * 100}%`,
+                      top: `${(card.y / VB.h) * 100}%`,
+                      width: `${(card.w / VB.w) * 100}%`,
+                      height: `${(card.h / VB.h) * 100}%`,
+                      zIndex: 2,
+                    }}
+                  >
+                    <motion.div
+                      className="lab-map-card h-full w-full"
+                      custom={branch.card}
+                      variants={CARD_ENTRANCE_NO_Y}
+                      initial={reduceMotion ? false : "hidden"}
+                      animate="show"
+                    />
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </motion.div>
       </motion.div>
 
-      {/* Sticky: black hub + vertical stem + stem node. */}
+      {/* Sticky: black hub + stretching stem + stem node. */}
       <motion.div
         className="pointer-events-none absolute inset-0 lab-gpu-layer"
         style={reduceMotion ? undefined : { y: hubLockY }}
@@ -617,12 +729,12 @@ function DesktopMap({
           style={mapFrameStyle}
         >
           <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
             viewBox={`0 0 ${VB.w} ${VB.h}`}
             fill="none"
             aria-hidden="true"
+            style={{ overflow: "visible" }}
           >
-            {/* Remains after connector arms release with the outer layer. */}
             {reduceMotion ? (
               <path
                 d={STEM_D}
@@ -633,7 +745,7 @@ function DesktopMap({
               />
             ) : (
               <motion.path
-                d={STEM_D}
+                d={stemD}
                 fill="none"
                 stroke={LINE_STROKE}
                 strokeWidth={2}

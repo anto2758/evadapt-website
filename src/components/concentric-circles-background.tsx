@@ -309,7 +309,7 @@ function Disc({
 /**
  * Outer → inner staggered elastic lift (px). All rings move, including
  * innermost — mind-map applies the same innermost y so hub stays locked.
- * Overlapping windows + soft spring = slower, cascading motion.
+ * Wider windows + softer spring = much slower, cascading motion.
  */
 function useRingLift(
   scrollYProgress: MotionValue<number>,
@@ -318,18 +318,48 @@ function useRingLift(
 ) {
   // Outer lifts most/first; innermost still rises (smaller, later).
   const lift = reduceMotion ? 0 : -(22 - index * 4);
-  const start = 0.02 + index * 0.028;
-  const mid = start + 0.28;
-  const end = mid + 0.22;
+  const start = 0.02 + index * 0.04;
+  const mid = start + 0.42;
+  const end = mid + 0.36;
   const raw = useTransform(
     scrollYProgress,
     [start, mid, end],
-    lift === 0 ? [0, 0, 0] : [0, lift * 1.15, lift],
+    lift === 0 ? [0, 0, 0] : [0, lift * 1.08, lift],
     { clamp: true }
   );
-  const sprung = useSpring(raw, { stiffness: 70, damping: 18, mass: 0.85 });
+  const sprung = useSpring(raw, { stiffness: 38, damping: 24, mass: 1.15 });
   // Half-pixel quantize — same as card lift; reduces scroll flicker on discs.
   return useTransform(sprung, (v) => Math.round(v * 2) / 2);
+}
+
+/**
+ * Full-viewport exit in SVG units (−100vh ≈ −COVER/SCALE).
+ * Smaller rings trail longer/closer; middle (~index 2) stops near screen center.
+ */
+const EXIT_FULL_SVG = CIRCLES_COVER_H / CIRCLES_DISPLAY_SCALE;
+/** End travel as fraction of full exit — ring 2 ≈ center of screen. */
+const EXIT_FACTOR = [1, 0.72, 0.38, 0] as const;
+/** Extra delay so smaller rings lag further behind the outer exit. */
+const EXIT_DELAY = [0, 0.1, 0.22, 1] as const;
+
+function useRingExit(
+  unstickProgress: MotionValue<number> | undefined,
+  index: number,
+  liftY: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useTransform(() => {
+    const lift = liftY.get();
+    if (reduceMotion || !unstickProgress) return lift;
+    const u = unstickProgress.get();
+    const delay = EXIT_DELAY[index] ?? 1;
+    if (delay >= 1 || u <= delay) return lift;
+    const t = Math.min(1, (u - delay) / (1 - delay));
+    // Extra ease so the trail feels soft, not a catch-up snap.
+    const soft = t * t;
+    const factor = EXIT_FACTOR[index] ?? 0;
+    return lift - EXIT_FULL_SVG * factor * soft;
+  });
 }
 
 /** Innermost ring lift — mind-map uses this so hub stays on DISC_CY. */
@@ -350,17 +380,25 @@ export function useInnermostRingLift(
  */
 export function ConcentricCirclesBackground({
   scrollYProgress,
+  unstickProgress,
   layer = "all",
 }: {
   scrollYProgress: MotionValue<number>;
+  /** 0→1 eased unstick; outer rings trail at different rates. */
+  unstickProgress?: MotionValue<number>;
   layer?: "all" | "field" | "outer" | "inner";
 }) {
   const reduceMotion = useReducedMotion();
   // Fixed 4 rings — hooks called unconditionally in order.
-  const y0 = useRingLift(scrollYProgress, 0, reduceMotion);
-  const y1 = useRingLift(scrollYProgress, 1, reduceMotion);
-  const y2 = useRingLift(scrollYProgress, 2, reduceMotion);
-  const y3 = useRingLift(scrollYProgress, 3, reduceMotion);
+  const lift0 = useRingLift(scrollYProgress, 0, reduceMotion);
+  const lift1 = useRingLift(scrollYProgress, 1, reduceMotion);
+  const lift2 = useRingLift(scrollYProgress, 2, reduceMotion);
+  const lift3 = useRingLift(scrollYProgress, 3, reduceMotion);
+  const y0 = useRingExit(unstickProgress, 0, lift0, reduceMotion);
+  const y1 = useRingExit(unstickProgress, 1, lift1, reduceMotion);
+  const y2 = useRingExit(unstickProgress, 2, lift2, reduceMotion);
+  // Innermost stays sticky — lift only, no exit trail.
+  const y3 = lift3;
   const lifts = [y0, y1, y2, y3];
 
   const showField = layer === "all" || layer === "field";

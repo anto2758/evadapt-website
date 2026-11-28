@@ -34,10 +34,10 @@ export function useLabScroll() {
 }
 
 /**
- * Scroll runway in vh. Doubled from 300 so the same progress windows
- * (line draw, lifts) take ~2× scroll distance — half absolute speed.
+ * Scroll runway in vh. Was 300 → 600 (half speed), now 900 (~half again).
+ * Same progress windows (line draw, lifts) take 1.5× more scroll distance.
  */
-export const LAB_SCROLL_VH = 600;
+export const LAB_SCROLL_VH = 900;
 
 /**
  * Latest LINE_SCROLL end in lab-mind-map — lines have reached the hub.
@@ -46,10 +46,29 @@ export const LAB_SCROLL_VH = 600;
 export const LINES_COMPLETE_AT = 0.82;
 
 /** Quiet beat after lines hit the hub before outer composition releases. */
-export const UNSTICK_BUFFER = 0.06;
+export const UNSTICK_BUFFER = 0.1;
 
 /** Outer rings / cards / hero start easing out of sticky here. */
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
+
+/** Soft easeInQuint — rest rise stays near-sticky much longer. */
+export function easeUnstick(t: number) {
+  return t * t * t * t * t;
+}
+
+/**
+ * 0→1 after UNSTICK_START (eased). Shared by composition y, ring trails, stem stretch.
+ */
+export function useUnstickProgress(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useTransform(scrollYProgress, (p) => {
+    if (reduceMotion || p <= UNSTICK_START) return 0;
+    const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
+    return easeUnstick(t);
+  });
+}
 
 /**
  * Ease outer composition into normal scroll after hub + buffer.
@@ -60,14 +79,8 @@ export function useCompositionUnstick(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  return useTransform(scrollYProgress, (p) => {
-    if (reduceMotion || p <= UNSTICK_START) return "0vh";
-    const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
-    // easeInCubic — gradual loss of stickiness, then catches scroll rate.
-    const eased = t * t * t;
-    // Full viewport so outer content clears while hub/stem/inner stay put.
-    return `${eased * -100}vh`;
-  });
+  const progress = useUnstickProgress(scrollYProgress, reduceMotion);
+  return useTransform(progress, (eased) => `${eased * -100}vh`);
 }
 
 /** Owns the scroll runway progress for mind-map + rings. */
