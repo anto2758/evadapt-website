@@ -18,20 +18,31 @@ import {
 } from "framer-motion";
 
 import {
+  compositionYAt,
   LAB_SCROLL_VH,
   LINES_COMPLETE_AT,
   SETTLE_AT,
+  settleProgressAt,
   UNSTICK_BUFFER,
   UNSTICK_START,
+  unstickProgressAt,
 } from "./lab-timing";
 import { useMarketingScrollSurface } from "./marketing-page-shell";
 
 export {
+  compositionYAt,
+  isCompositionPinned,
   LAB_SCROLL_VH,
+  LINE_SCROLL,
+  lineProgressAt,
   LINES_COMPLETE_AT,
+  maxLineProgressAt,
+  minLineProgressAt,
   SETTLE_AT,
+  settleProgressAt,
   UNSTICK_BUFFER,
   UNSTICK_START,
+  unstickProgressAt,
 } from "./lab-timing";
 
 type LabScrollValue = {
@@ -49,16 +60,6 @@ export function useLabScroll() {
   return ctx;
 }
 
-/** Soft easeOutCubic — slows into the mid-screen sticky catch. */
-export function easeSettle(t: number) {
-  return 1 - (1 - t) * (1 - t) * (1 - t);
-}
-
-/** Smoothstep — gentle acceleration into the exit, no snap. */
-export function easeUnstick(t: number) {
-  return t * t * (3 - 2 * t);
-}
-
 /** High-damping spring so scroll-linked exit never overshoots. */
 const UNSTICK_SPRING = { stiffness: 48, damping: 36, mass: 1.15 } as const;
 
@@ -72,9 +73,7 @@ export function useSettleProgress(
 ) {
   return useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return 1;
-    if (p <= 0) return 0;
-    if (p >= SETTLE_AT) return 1;
-    return easeSettle(p / SETTLE_AT);
+    return settleProgressAt(p);
   });
 }
 
@@ -90,9 +89,8 @@ export function useUnstickProgress(
   reduceMotion: boolean | null
 ) {
   const raw = useTransform(scrollYProgress, (p) => {
-    if (reduceMotion || p <= UNSTICK_START) return 0;
-    const t = Math.min(1, (p - UNSTICK_START) / (1 - UNSTICK_START));
-    return easeUnstick(t);
+    if (reduceMotion) return 0;
+    return unstickProgressAt(p);
   });
   const sprung = useSpring(raw, UNSTICK_SPRING);
   // Re-clamp against live scroll so a spring can never open the gate early.
@@ -104,8 +102,9 @@ export function useUnstickProgress(
 }
 
 /**
- * Normal-scroll rise into mid-screen sticky, then hold.
- * Positive offset starts lower; settles to 0 at SETTLE_AT.
+ * Normal-scroll rise into mid-screen sticky, then hard-pin at 0px.
+ * Positive offset starts lower; settles to literal `0px` at SETTLE_AT so
+ * nothing translates with scroll while lines draw.
  */
 export function useCompositionSettle(
   scrollYProgress: MotionValue<number>,
@@ -113,10 +112,9 @@ export function useCompositionSettle(
   startOffsetVh: number,
   startOffsetPx = 0
 ) {
-  const progress = useSettleProgress(scrollYProgress, reduceMotion);
-  return useTransform(progress, (eased) => {
-    const t = 1 - eased;
-    return `calc(${t * startOffsetVh}vh + ${t * startOffsetPx}px)`;
+  return useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return "0px";
+    return compositionYAt(p, startOffsetVh, startOffsetPx);
   });
 }
 

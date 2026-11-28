@@ -11,6 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useInnermostRingLift } from "@/components/concentric-circles-background";
 
 import { useLabScroll } from "./lab-scroll";
+import { LINE_SCROLL } from "./lab-timing";
 
 /**
  * Vertical stem only: merge (T crotch) → hub.
@@ -99,18 +100,6 @@ const CHEVRONS = [
 
 const LINE_STROKE = "#8B95A3";
 const CHEVRON_STROKE = "#7A8494";
-
-/**
- * Overlapping staggered windows — lines draw to hub at slightly different speeds.
- * HARD GATE: every window starts AFTER SETTLE_AT (0.12) so strokes only run
- * while the composition is mid-pinned. Max end = LINES_COMPLETE_AT in lab-scroll.
- */
-const LINE_SCROLL = [
-  { start: 0.14, end: 0.54 },
-  { start: 0.16, end: 0.58 },
-  { start: 0.15, end: 0.56 },
-  { start: 0.18, end: 0.62 },
-] as const;
 
 /**
  * Arm finishes (reaches T) at this fraction of line progress; trunk then

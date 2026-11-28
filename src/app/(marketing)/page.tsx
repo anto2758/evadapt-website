@@ -81,10 +81,12 @@ function StickyLabStage() {
     <div
       className="sticky top-0 h-dvh overflow-hidden [contain:paint]"
       style={{ backgroundColor: FIELD_COLOR }}
+      data-lab-sticky-hold
     >
-      {/* Whole composition rises with scroll, then center holds mid-screen. */}
+      {/* Whole composition rises with scroll, then hard-pins (0px) mid-screen. */}
       <motion.div
         className="absolute inset-0 lab-gpu-layer"
+        data-lab-composition
         style={
           reduceMotion
             ? undefined
@@ -196,40 +198,40 @@ function StickyLabStage() {
           </section>
         </main>
       </motion.div>
-    </div>
-  );
-}
 
-/**
- * Hero lives outside the sticky hub stage — normal scroll, not pinned to the
- * center circle. Sits lower in the runway with larger type; scrolls away while
- * the composition stays gated until lines + buffer.
- */
-function MarketingHero() {
-  return (
-    <h1 className="pointer-events-auto absolute inset-x-4 top-[62dvh] z-[5] mx-auto max-w-[18ch] text-center text-[42px] font-medium leading-[0.96] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[64dvh] sm:max-w-[16ch] sm:text-[64px] lg:inset-x-10 lg:top-[66dvh] lg:text-[80px]">
-      <span
-        className="italic tracking-normal"
-        style={{
-          fontFamily: "var(--font-lora)",
-          fontStyle: "italic",
-          color: "#1a4f8c",
-        }}
+      {/*
+        Hero stays sticky with the viewport while lines draw — outside the
+        settle-rise layer so it never rides onto the hub. Scroll only advances
+        stroke progress until lines + buffer; then unstickY releases it.
+      */}
+      <motion.h1
+        data-marketing-hero
+        className="pointer-events-auto absolute inset-x-4 top-[92px] z-[5] mx-auto max-w-[16ch] text-center text-[48px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[104px] sm:max-w-[14ch] sm:text-[72px] lg:inset-x-10 lg:top-[112px] lg:text-[92px] lab-gpu-layer"
+        style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
       >
-        Evadapt
-      </span>{" "}
-      <span
-        style={{
-          backgroundImage:
-            "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
-          WebkitBackgroundClip: "text",
-          backgroundClip: "text",
-          color: "transparent",
-        }}
-      >
-        Adaptive control for living processes.
-      </span>
-    </h1>
+        <span
+          className="italic tracking-normal"
+          style={{
+            fontFamily: "var(--font-lora)",
+            fontStyle: "italic",
+            color: "#1a4f8c",
+          }}
+        >
+          Evadapt
+        </span>{" "}
+        <span
+          style={{
+            backgroundImage:
+              "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+          }}
+        >
+          Adaptive control for living processes.
+        </span>
+      </motion.h1>
+    </div>
   );
 }
 
@@ -238,7 +240,6 @@ export default function MarketingPage() {
     <MarketingPageShell>
       <LabScrollProvider>
         <StickyLabStage />
-        <MarketingHero />
       </LabScrollProvider>
     </MarketingPageShell>
   );

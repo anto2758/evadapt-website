@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:scroll-gate": "node --experimental-strip-types \"src/app/(marketing)/_components/lab-timing.scrollY.test.ts\""
   },
   "dependencies": {
     "clsx": "^2.1.1",
