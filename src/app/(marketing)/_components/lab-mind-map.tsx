@@ -131,10 +131,17 @@ const CHEVRON_STROKE = "#7A8494";
 const ARM_DRAW_UNTIL = 0.55;
 const FORK_DRAW_UNTIL = 0.82;
 
-/** Side tags near card end of reverse-drawn stroke. */
-const PILL_REVEAL_AT = 0.12;
-/** Pill shell wipe finishes; text/icon fade starts only after this. */
-const PILL_WIPE_END = 0.28;
+/**
+ * Side-tag wipe windows (line progress). Measured so wipe starts when the
+ * reverse-drawn arm tip hits the pill's card-side edge, and finishes ~12%
+ * sooner than tip exit — wipe catches up if the stroke overshoots.
+ *   ltr (Runs/Purpose): tip enters ~0.059, exits ~0.238
+ *   rtl (Explore/Guards): tip enters ~0.074, exits ~0.268
+ */
+const PILL_WIPE = {
+  ltr: { start: 0.06, end: 0.22 },
+  rtl: { start: 0.075, end: 0.245 },
+} as const;
 /** Text/icon fade window after the shell is fully wiped open. */
 const PILL_TEXT_FADE = 0.08;
 /** Lab core pill — late, once the stem is underway. */
@@ -224,14 +231,15 @@ function PillWipeReveal({
   icon: ReactNode;
   label: string;
 }) {
+  const { start, end } = PILL_WIPE[wipe];
   const clipPath = useTransform(progress, (p) => {
-    if (p <= PILL_REVEAL_AT) {
+    if (p <= start) {
       return wipe === "ltr"
         ? "inset(0 100% 0 0)"
         : "inset(0 0 0 100%)";
     }
-    if (p >= PILL_WIPE_END) return "inset(0 0 0 0)";
-    const t = (p - PILL_REVEAL_AT) / (PILL_WIPE_END - PILL_REVEAL_AT);
+    if (p >= end) return "inset(0 0 0 0)";
+    const t = (p - start) / (end - start);
     const hidden = (1 - t) * 100;
     return wipe === "ltr"
       ? `inset(0 ${hidden}% 0 0)`
@@ -240,7 +248,7 @@ function PillWipeReveal({
 
   const textOpacity = useTransform(
     progress,
-    [PILL_WIPE_END, PILL_WIPE_END + PILL_TEXT_FADE],
+    [end, end + PILL_TEXT_FADE],
     [0, 1],
     { clamp: true }
   );
