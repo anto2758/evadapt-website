@@ -56,16 +56,17 @@ function StickyLabStage() {
 
   return (
     <div
-      className="sticky top-0 h-dvh overflow-hidden"
+      className="sticky top-0 h-dvh overflow-hidden [contain:paint]"
       style={{ backgroundColor: FIELD_COLOR }}
     >
       <motion.div
-        className="absolute inset-0"
+        className="absolute inset-0 lab-gpu-layer"
         style={
           reduceMotion
             ? undefined
             : {
                 scale,
+                translateZ: 0,
                 transformOrigin: `50% calc(${HUB_VIEWPORT_FRAC * 100}% + ${HUB_DOWN_PX}px)`,
               }
         }
@@ -85,10 +86,11 @@ function StickyLabStage() {
 
         {/* Outer rings + light + underbelly fade — release after hub buffer. */}
         <motion.div
-          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
+          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
           style={{
             ...circlesStyle,
             y: reduceMotion ? 0 : unstickY,
+            translateZ: 0,
           }}
         >
           <div className="absolute inset-0">
@@ -150,8 +152,10 @@ function StickyLabStage() {
         <main className="pointer-events-none relative z-[2] h-full">
           <section className="relative h-full px-3 text-center sm:px-6 lg:px-8">
             <motion.h1
-              className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px]"
-              style={reduceMotion ? undefined : { y: unstickY }}
+              className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px] lab-gpu-layer"
+              style={
+                reduceMotion ? undefined : { y: unstickY, translateZ: 0 }
+              }
             >
               <span
                 className="italic tracking-normal"

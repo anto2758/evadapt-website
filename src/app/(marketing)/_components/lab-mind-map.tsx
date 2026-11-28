@@ -51,17 +51,27 @@ const JUNCTION = {
   left: { x: 563, y: 175, w: 22, h: 22 },
 } as const;
 
-/** Hub → card paths (draw reverse via pathOffset: card → hub). */
-const CONNECTORS = [
-  // 0 BL — Purpose
-  "M645 402V215.5C645 198.931 631.569 185.5 615 185.5H532C515.431 185.5 502 198.931 502 215.5V260C502 276.569 488.569 290 472 290H310",
-  // 1 TL — Runs
-  "M645.002 402V215.5C645.002 198.931 631.57 185.5 615.002 185.5H532.002C515.433 185.5 502.002 172.069 502.002 155.5V110.5C502.002 93.9315 488.57 80.5 472.002 80.5H308.5",
-  // 2 BR — Guards
-  "M645 402V215.5C645 198.931 658.431 185.5 675 185.5H758C774.569 185.5 788 198.931 788 215.5V260C788 276.569 801.431 290 818 290H979",
-  // 3 TR — Explore
-  "M645.002 402V215.5C645.002 198.932 658.433 185.5 675.002 185.5H757.001C773.57 185.5 787.001 172.069 787.001 155.5V112C787.001 95.4314 800.433 82 817.001 82H980.5",
-] as const;
+/**
+ * Hub → card paths (draw reverse via pathOffset: card → hub).
+ * Hub stem + T-bar stay fixed; `dy` lifts only the arm after the T so the
+ * stroke stays continuous while the card/pill end tracks cardLift.
+ */
+function connectorPath(index: 0 | 1 | 2 | 3, dy: number): string {
+  const y = (n: number) => n + dy;
+  switch (index) {
+    case 0: // BL — Purpose
+      return `M645 402V215.5C645 198.931 631.569 185.5 615 185.5H532C515.431 185.5 502 ${y(198.931)} 502 ${y(215.5)}V${y(260)}C502 ${y(276.569)} 488.569 ${y(290)} 472 ${y(290)}H310`;
+    case 1: // TL — Runs
+      return `M645.002 402V215.5C645.002 198.931 631.57 185.5 615.002 185.5H532.002C515.433 185.5 502.002 ${y(172.069)} 502.002 ${y(155.5)}V${y(110.5)}C502.002 ${y(93.9315)} 488.57 ${y(80.5)} 472.002 ${y(80.5)}H308.5`;
+    case 2: // BR — Guards
+      return `M645 402V215.5C645 198.931 658.431 185.5 675 185.5H758C774.569 185.5 788 ${y(198.931)} 788 ${y(215.5)}V${y(260)}C788 ${y(276.569)} 801.431 ${y(290)} 818 ${y(290)}H979`;
+    case 3: // TR — Explore
+      return `M645.002 402V215.5C645.002 198.932 658.433 185.5 675.002 185.5H757.001C773.57 185.5 787.001 ${y(172.069)} 787.001 ${y(155.5)}V${y(112)}C787.001 ${y(95.4314)} 800.433 ${y(82)} 817.001 ${y(82)}H980.5`;
+  }
+}
+
+/** connector index → cardKeys index (shared lift for path + pill + card). */
+const CONNECTOR_CARD: readonly number[] = [2, 0, 3, 1];
 
 const CHEVRONS = [
   { d: "M649 293L645.781 297.024C645.381 297.524 644.619 297.524 644.219 297.024L641 293", revealAt: 0.72 },
@@ -293,6 +303,10 @@ function useStemProgress(lines: readonly MotionValue<number>[]) {
   return useTransform(() => Math.max(...lines.map((p) => p.get())));
 }
 
+/**
+ * Card/arm lift in SVG viewBox units. HTML slots use the % form so the
+ * pixel travel matches the path morph at every map scale.
+ */
 function useCardLift(
   scrollYProgress: MotionValue<number>,
   index: number,
@@ -309,25 +323,32 @@ function useCardLift(
     lift === 0 ? [0, 0, 0] : [0, lift * 1.18, lift],
     { clamp: true }
   );
-  return useSpring(raw, { stiffness: 65, damping: 18, mass: 0.9 });
+  const sprung = useSpring(raw, { stiffness: 65, damping: 18, mass: 0.9 });
+  // Quantize — cuts subpixel compositor flicker on scroll.
+  const svgY = useTransform(sprung, (v) => Math.round(v * 2) / 2);
+  const cssY = useTransform(svgY, (v) => `${(v / VB.h) * 100}%`);
+  return { svgY, cssY };
 }
 
 function ConnectorStroke({
-  d,
+  index,
   progress,
+  liftSvg,
   reduced,
 }: {
-  d: string;
+  index: 0 | 1 | 2 | 3;
   progress: MotionValue<number>;
+  liftSvg: MotionValue<number>;
   reduced: boolean;
 }) {
   const pathLength = useTransform(progress, [0, 1], [0, 1]);
   const pathOffset = useTransform(progress, [0, 1], [1, 0]);
+  const d = useTransform(liftSvg, (dy) => connectorPath(index, dy));
 
   if (reduced) {
     return (
       <path
-        d={d}
+        d={connectorPath(index, 0)}
         fill="none"
         stroke={LINE_STROKE}
         strokeWidth={2}
@@ -374,8 +395,12 @@ function FadeIn({
     return <div className={className ?? "h-full w-full"}>{children}</div>;
   }
 
+  // translateZ keeps a stable compositor layer while opacity eases — no will-change toggle.
   return (
-    <motion.div className={className ?? "h-full w-full"} style={{ opacity }}>
+    <motion.div
+      className={`lab-gpu-layer ${className ?? "h-full w-full"}`}
+      style={{ opacity, translateZ: 0 }}
+    >
       {children}
     </motion.div>
   );
@@ -399,6 +424,8 @@ function DesktopMap({
   const cardLift2 = useCardLift(scrollYProgress, 2, reduceMotion);
   const cardLift3 = useCardLift(scrollYProgress, 3, reduceMotion);
   const cardLifts = [cardLift0, cardLift1, cardLift2, cardLift3];
+  const liftForConnector = (connector: number) =>
+    cardLifts[CONNECTOR_CARD[connector]!]!;
 
   const chevronOp0 = useTransform(
     stemProgress,
@@ -445,28 +472,29 @@ function DesktopMap({
     <div className="absolute inset-0 hidden md:block">
       {/* Cards, arms, side nodes — ease out of sticky after hub buffer. */}
       <motion.div
-        className="absolute inset-0"
+        className="absolute inset-0 lab-gpu-layer"
         style={reduceMotion ? undefined : { y: unstickY }}
       >
         <motion.div
-          className="absolute inset-0"
+          className="absolute inset-0 lab-gpu-layer"
           style={reduceMotion ? undefined : { y: hubLockY }}
         >
           <div
-            className="absolute left-1/2 -translate-x-1/2"
+            className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
             style={mapFrameStyle}
           >
             <svg
-              className="pointer-events-none absolute inset-0 h-full w-full"
+              className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
               viewBox={`0 0 ${VB.w} ${VB.h}`}
               fill="none"
               aria-hidden="true"
             >
-              {CONNECTORS.map((d, i) => (
+              {([0, 1, 2, 3] as const).map((i) => (
                 <ConnectorStroke
                   key={i}
-                  d={d}
+                  index={i}
                   progress={lineProgress[i]!}
+                  liftSvg={liftForConnector(i).svgY}
                   reduced={!!reduceMotion}
                 />
               ))}
@@ -528,7 +556,19 @@ function DesktopMap({
             </Slot>
 
             {SIDE_PILLS.map((pill) => (
-              <Slot key={pill.key} {...PILL[pill.key]} z={1}>
+              <motion.div
+                key={pill.key}
+                className="absolute lab-gpu-layer"
+                style={{
+                  left: `${(PILL[pill.key].x / VB.w) * 100}%`,
+                  top: `${(PILL[pill.key].y / VB.h) * 100}%`,
+                  width: `${(PILL[pill.key].w / VB.w) * 100}%`,
+                  height: `${(PILL[pill.key].h / VB.h) * 100}%`,
+                  zIndex: 1,
+                  y: reduceMotion ? "0%" : liftForConnector(pill.line).cssY,
+                  translateZ: 0,
+                }}
+              >
                 <FadeIn
                   progress={lineProgress[pill.line]!}
                   revealAt={PILL_REVEAL_AT}
@@ -536,21 +576,22 @@ function DesktopMap({
                 >
                   <PillLabel icon={pillIcon(pill.icon)} label={pill.label} />
                 </FadeIn>
-              </Slot>
+              </motion.div>
             ))}
 
             {/* Empty cards — no overflow clip; whole slot lifts on scroll. */}
             {cardKeys.map((key, i) => (
               <motion.div
                 key={key}
-                className="absolute"
+                className="absolute lab-gpu-layer"
                 style={{
                   left: `${(CARD[key].x / VB.w) * 100}%`,
                   top: `${(CARD[key].y / VB.h) * 100}%`,
                   width: `${(CARD[key].w / VB.w) * 100}%`,
                   height: `${(CARD[key].h / VB.h) * 100}%`,
                   zIndex: 2,
-                  y: reduceMotion ? 0 : cardLifts[i],
+                  y: reduceMotion ? "0%" : cardLifts[i]!.cssY,
+                  translateZ: 0,
                 }}
               >
                 <motion.div
@@ -568,11 +609,11 @@ function DesktopMap({
 
       {/* Sticky: black hub + vertical stem + stem node. */}
       <motion.div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 lab-gpu-layer"
         style={reduceMotion ? undefined : { y: hubLockY }}
       >
         <div
-          className="absolute left-1/2 -translate-x-1/2"
+          className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
           style={mapFrameStyle}
         >
           <svg

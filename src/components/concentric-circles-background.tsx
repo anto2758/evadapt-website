@@ -327,7 +327,9 @@ function useRingLift(
     lift === 0 ? [0, 0, 0] : [0, lift * 1.15, lift],
     { clamp: true }
   );
-  return useSpring(raw, { stiffness: 70, damping: 18, mass: 0.85 });
+  const sprung = useSpring(raw, { stiffness: 70, damping: 18, mass: 0.85 });
+  // Half-pixel quantize — same as card lift; reduces scroll flicker on discs.
+  return useTransform(sprung, (v) => Math.round(v * 2) / 2);
 }
 
 /** Innermost ring lift — mind-map uses this so hub stays on DISC_CY. */
