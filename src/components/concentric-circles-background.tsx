@@ -27,7 +27,7 @@ export const VIEW_H = CY + MAX_RING_R + FAR_SHADOW_PAD;
 
 type Ring = {
   r: number;
-  /** Shared cool-blue body — depth comes from shadows/rims, not fill steps. */
+  /** Cool body fill — outer near-white, stepping blue inward. */
   body: string;
   farBlur: number;
   farOp: number;
@@ -45,22 +45,16 @@ type Ring = {
 export const FIELD_COLOR = "#FAFCFE";
 
 /**
- * Soft neumorphic rings: nearly-uniform cool blue fills; layered depth from
- * outer drop shadows + upper rim highlights (see ring-depth-desired.png).
- * No scroll wipe / horizon fog. Outermost fill blends radially into
- * FIELD_COLOR so the perimeter dissolves into the page (not a hard cut).
+ * Soft neumorphic rings: inverted cool palette (outer closest to white,
+ * stepping blue-ish inward) + outer drop shadows / upper rim highlights.
+ * One bottom-half FIELD_COLOR overlay (page.tsx) fades underbelly rings —
+ * no per-ring covers, no outer-rim radial dissolve (that read as a double rim).
  */
-/**
- * Feather width (SVG units) for the soft radial dissolve at the outer rim.
- * Kept inside the outermost band only (outside the r=560 ring + margin) so
- * inner neumorphic ridges stay crisp and only the perimeter dissolves.
- */
-const OUTER_EDGE_FEATHER = 110;
 
 const RINGS: Ring[] = [
   {
     r: 720,
-    body: "#E8EDF4",
+    body: "#F2F4FA",
     farBlur: 48,
     farOp: 0.022,
     nearBlur: 10,
@@ -71,7 +65,7 @@ const RINGS: Ring[] = [
   },
   {
     r: 560,
-    body: "#E0E7F1",
+    body: "#EAF0F6",
     farBlur: 34,
     farOp: 0.034,
     nearBlur: 8,
@@ -82,7 +76,7 @@ const RINGS: Ring[] = [
   },
   {
     r: 405,
-    body: "#D8E1ED",
+    body: "#E2E8F0",
     farBlur: 26,
     farOp: 0.036,
     nearBlur: 7,
@@ -93,7 +87,7 @@ const RINGS: Ring[] = [
   },
   {
     r: 250,
-    body: "#D0DBE8",
+    body: "#D8E0EA",
     farBlur: 18,
     farOp: 0.036,
     nearBlur: 5.5,
@@ -225,36 +219,14 @@ function Disc({ ring, index }: { ring: Ring; index: number }) {
   const shadeGradId = `shade-g-${index}`;
   const rimBlurId = `rim-b-${index}`;
   const shadeBlurId = `shade-b-${index}`;
-  const bodyFadeId = `body-fade-${index}`;
   const rimStart = -174;
   const rimEnd = -6;
-  /** Outermost disc: body → FIELD_COLOR so the rim matches the page field. */
-  const dissolveOuter = index === 0;
-  const solidEnd = Math.max(0, (ring.r - OUTER_EDGE_FEATHER) / ring.r);
-  const mid = Math.max(solidEnd, (ring.r - OUTER_EDGE_FEATHER * 0.55) / ring.r);
-  const late = Math.max(mid, (ring.r - OUTER_EDGE_FEATHER * 0.22) / ring.r);
 
   return (
     <g>
       <defs>
         {shadowOnlyFilter(farId, ring.r, ring.farBlur, ring.farOp, 2.5)}
         {shadowOnlyFilter(nearId, ring.r, ring.nearBlur, ring.nearOp, 0.6)}
-
-        {dissolveOuter ? (
-          <radialGradient
-            id={bodyFadeId}
-            gradientUnits="userSpaceOnUse"
-            cx={CX}
-            cy={CY}
-            r={ring.r}
-          >
-            <stop offset="0" stopColor={ring.body} />
-            <stop offset={solidEnd} stopColor={ring.body} />
-            <stop offset={mid} stopColor="#F2F6FA" />
-            <stop offset={late} stopColor="#F7FAFC" />
-            <stop offset="1" stopColor={FIELD_COLOR} />
-          </radialGradient>
-        ) : null}
 
         {centerFadeStops(rimGradId, "#FFFFFF", ring.rimPeak, ring.r / MAX_RING_R)}
         {centerFadeStops(shadeGradId, "#3d5f82", ring.shadePeak, ring.r / MAX_RING_R)}
@@ -286,12 +258,7 @@ function Disc({ ring, index }: { ring: Ring; index: number }) {
       {/* Soft layered drop shadows — neumorphic ridge, not a color wipe. */}
       <circle cx={CX} cy={CY} r={ring.r} fill="#000" filter={`url(#${farId})`} />
       <circle cx={CX} cy={CY} r={ring.r} fill="#000" filter={`url(#${nearId})`} />
-      <circle
-        cx={CX}
-        cy={CY}
-        r={ring.r}
-        fill={dissolveOuter ? `url(#${bodyFadeId})` : ring.body}
-      />
+      <circle cx={CX} cy={CY} r={ring.r} fill={ring.body} />
 
       {/* Soft cool shade under the rim — subtle volume. */}
       <path
@@ -353,26 +320,6 @@ export function ConcentricCirclesBackground() {
             <stop offset="0.5" stopColor={FIELD_COLOR} />
             <stop offset="1" stopColor={FIELD_COLOR} />
           </linearGradient>
-          {/* Soft halo past the outermost rim — kills residual hard shadow cut. */}
-          <radialGradient
-            id="outer-edge-halo"
-            gradientUnits="userSpaceOnUse"
-            cx={CX}
-            cy={CY}
-            r={MAX_RING_R + 56}
-          >
-            <stop
-              offset={MAX_RING_R / (MAX_RING_R + 56)}
-              stopColor={FIELD_COLOR}
-              stopOpacity="0"
-            />
-            <stop
-              offset={(MAX_RING_R + 18) / (MAX_RING_R + 56)}
-              stopColor={FIELD_COLOR}
-              stopOpacity="0.55"
-            />
-            <stop offset="1" stopColor={FIELD_COLOR} stopOpacity="0.92" />
-          </radialGradient>
           <filter
             id="dust-soft"
             x="-40%"
@@ -382,17 +329,6 @@ export function ConcentricCirclesBackground() {
             colorInterpolationFilters="sRGB"
           >
             <feGaussianBlur stdDeviation="0.45" />
-          </filter>
-          <filter
-            id="outer-halo-soft"
-            x={CX - MAX_RING_R - 100}
-            y={CY - MAX_RING_R - 100}
-            width={MAX_RING_R * 2 + 200}
-            height={MAX_RING_R * 2 + 200}
-            filterUnits="userSpaceOnUse"
-            colorInterpolationFilters="sRGB"
-          >
-            <feGaussianBlur stdDeviation="18" />
           </filter>
         </defs>
 
@@ -414,15 +350,6 @@ export function ConcentricCirclesBackground() {
         {RINGS.map((ring, index) => (
           <Disc key={ring.r} ring={ring} index={index} />
         ))}
-
-        {/* Outer perimeter only: soft radial dissolve into the page field. */}
-        <circle
-          cx={CX}
-          cy={CY}
-          r={MAX_RING_R + 56}
-          fill="url(#outer-edge-halo)"
-          filter="url(#outer-halo-soft)"
-        />
       </svg>
       <div
         aria-hidden="true"

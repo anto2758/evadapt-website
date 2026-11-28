@@ -68,6 +68,17 @@ export default function MarketingPage() {
               pulsating={false}
             />
           </div>
+          {/*
+            One overlay only: starts just below disc center so the first viewport
+            (hub + upper rings) stays clear; solid lower to hide underbelly arcs.
+          */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[2]"
+            style={{
+              background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,
+            }}
+          />
         </div>
 
         {/* Hero + mind-map: black hub on innermost disc center. */}
