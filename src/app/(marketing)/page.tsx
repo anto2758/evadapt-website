@@ -21,7 +21,11 @@ import {
 import LightRays from "@/components/light-rays";
 
 import { LabMindMap } from "./_components/lab-mind-map";
-import { LabScrollProvider, useLabScroll } from "./_components/lab-scroll";
+import {
+  LabScrollProvider,
+  useCompositionUnstick,
+  useLabScroll,
+} from "./_components/lab-scroll";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
 
 /**
@@ -41,6 +45,15 @@ function StickyLabStage() {
   const rawScale = useTransform(scrollYProgress, [0, 0.55, 1], [1, 1.035, 1.05]);
   const scale = useSpring(rawScale, { stiffness: 60, damping: 20, mass: 0.9 });
 
+  // After lines hit hub + buffer: outer composition eases into normal scroll.
+  const unstickY = useCompositionUnstick(scrollYProgress, reduceMotion);
+
+  const circlesStyle = {
+    top: CIRCLES_LAYER_TOP,
+    width: CIRCLES_LAYER_WIDTH,
+    height: CIRCLES_LAYER_HEIGHT,
+  } as const;
+
   return (
     <div
       className="sticky top-0 h-dvh overflow-hidden"
@@ -57,17 +70,32 @@ function StickyLabStage() {
               }
         }
       >
-        {/* Soft neumorphic discs — original cover scale; hub-anchored. */}
+        {/* Field wash stays pinned under releasing outer rings. */}
         <div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
+          style={circlesStyle}
+        >
+          <div className="absolute inset-0">
+            <ConcentricCirclesBackground
+              scrollYProgress={scrollYProgress}
+              layer="field"
+            />
+          </div>
+        </div>
+
+        {/* Outer rings + light + underbelly fade — release after hub buffer. */}
+        <motion.div
+          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2"
           style={{
-            top: CIRCLES_LAYER_TOP,
-            width: CIRCLES_LAYER_WIDTH,
-            height: CIRCLES_LAYER_HEIGHT,
+            ...circlesStyle,
+            y: reduceMotion ? 0 : unstickY,
           }}
         >
           <div className="absolute inset-0">
-            <ConcentricCirclesBackground scrollYProgress={scrollYProgress} />
+            <ConcentricCirclesBackground
+              scrollYProgress={scrollYProgress}
+              layer="outer"
+            />
           </div>
           <div
             aria-hidden="true"
@@ -103,12 +131,28 @@ function StickyLabStage() {
               background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,
             }}
           />
+        </motion.div>
+
+        {/* Innermost disc — stays sticky with black hub. */}
+        <div
+          className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2"
+          style={circlesStyle}
+        >
+          <div className="absolute inset-0">
+            <ConcentricCirclesBackground
+              scrollYProgress={scrollYProgress}
+              layer="inner"
+            />
+          </div>
         </div>
 
         {/* Hero + mind-map: black hub on innermost disc center. */}
         <main className="pointer-events-none relative z-[2] h-full">
           <section className="relative h-full px-3 text-center sm:px-6 lg:px-8">
-            <h1 className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px]">
+            <motion.h1
+              className="pointer-events-auto absolute inset-x-3 top-[132px] z-[3] mx-auto max-w-[22ch] text-[32px] font-medium leading-[0.98] tracking-[-0.055em] text-[#1c2430] sm:inset-x-6 sm:top-[148px] sm:text-[44px] lg:inset-x-8 lg:top-[160px] lg:text-[54px]"
+              style={reduceMotion ? undefined : { y: unstickY }}
+            >
               <span
                 className="italic tracking-normal"
                 style={{
@@ -130,9 +174,9 @@ function StickyLabStage() {
               >
                 ML Lab exploration.
               </span>
-            </h1>
+            </motion.h1>
 
-            <LabMindMap />
+            <LabMindMap unstickY={unstickY} />
           </section>
         </main>
       </motion.div>

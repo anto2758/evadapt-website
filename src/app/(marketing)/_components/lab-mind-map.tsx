@@ -17,6 +17,9 @@ import {
 
 import { useLabScroll } from "./lab-scroll";
 
+/** Shared vertical trunk hub → T-junction (stays sticky after release). */
+const STEM_D = "M645 402V215.5";
+
 /**
  * Base SVG keeps only the black hub. Cards, side pills, hub pill, junction
  * nodes, and connector strokes animate here (Framer Motion).
@@ -69,7 +72,11 @@ const CHEVRONS = [
 const LINE_STROKE = "#8B95A3";
 const CHEVRON_STROKE = "#7A8494";
 
-/** Overlapping staggered windows — lines draw to hub at slightly different speeds. */
+/**
+ * Overlapping staggered windows — lines draw to hub at slightly different speeds.
+ * Absolute pace is ~half the prior 300vh runway: same fractions on LAB_SCROLL_VH (600).
+ * Max end must stay in sync with LINES_COMPLETE_AT in lab-scroll.tsx.
+ */
 const LINE_SCROLL = [
   { start: 0.02, end: 0.72 },
   { start: 0.05, end: 0.78 },
@@ -374,7 +381,11 @@ function FadeIn({
   );
 }
 
-function DesktopMap() {
+function DesktopMap({
+  unstickY,
+}: {
+  unstickY: MotionValue<string>;
+}) {
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useLabScroll();
   const lineProgress = useStaggeredLineProgress(scrollYProgress);
@@ -409,46 +420,189 @@ function DesktopMap() {
   );
   const chevronOpacities = [chevronOp0, chevronOp1, chevronOp2];
 
+  // Stem chevron stays with sticky stem; side chevrons release with arms.
+  const stemChevron = CHEVRONS[0]!;
+  const sideChevrons = CHEVRONS.slice(1);
+  const stickyStemOpacity = useTransform(
+    stemProgress,
+    [0.92, 1],
+    [0, 1],
+    { clamp: true }
+  );
+
   const hubFrac = HUB_Y / VB.h;
   const MAP_SCALE = 1.18;
   const mapH = `min(${48 * MAP_SCALE}dvh, calc((100vw - 32px) * ${VB.h} / ${VB.w} * ${MAP_SCALE}), ${430 * MAP_SCALE}px)`;
+  const mapFrameStyle = {
+    height: mapH,
+    width: `calc(${mapH} * ${VB.w} / ${VB.h})`,
+    top: `calc(${HUB_VIEWPORT_FRAC * 100}dvh + ${HUB_DOWN_PX}px - ${hubFrac} * ${mapH})`,
+  } as CSSProperties;
 
   const cardKeys = ["tl", "tr", "bl", "br"] as const;
 
   return (
-    <motion.div
-      className="absolute inset-0 hidden md:block"
-      style={reduceMotion ? undefined : { y: hubLockY }}
-    >
-      <div
-        className="absolute left-1/2 -translate-x-1/2"
-        style={
-          {
-            height: mapH,
-            width: `calc(${mapH} * ${VB.w} / ${VB.h})`,
-            top: `calc(${HUB_VIEWPORT_FRAC * 100}dvh + ${HUB_DOWN_PX}px - ${hubFrac} * ${mapH})`,
-          } as CSSProperties
-        }
+    <div className="absolute inset-0 hidden md:block">
+      {/* Cards, arms, side nodes — ease out of sticky after hub buffer. */}
+      <motion.div
+        className="absolute inset-0"
+        style={reduceMotion ? undefined : { y: unstickY }}
       >
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox={`0 0 ${VB.w} ${VB.h}`}
-          fill="none"
-          aria-hidden="true"
+        <motion.div
+          className="absolute inset-0"
+          style={reduceMotion ? undefined : { y: hubLockY }}
         >
-          {CONNECTORS.map((d, i) => (
-            <ConnectorStroke
-              key={i}
-              d={d}
-              progress={lineProgress[i]!}
-              reduced={!!reduceMotion}
-            />
-          ))}
-          {CHEVRONS.map((c, i) =>
-            reduceMotion ? (
+          <div
+            className="absolute left-1/2 -translate-x-1/2"
+            style={mapFrameStyle}
+          >
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              viewBox={`0 0 ${VB.w} ${VB.h}`}
+              fill="none"
+              aria-hidden="true"
+            >
+              {CONNECTORS.map((d, i) => (
+                <ConnectorStroke
+                  key={i}
+                  d={d}
+                  progress={lineProgress[i]!}
+                  reduced={!!reduceMotion}
+                />
+              ))}
+              {sideChevrons.map((c, i) =>
+                reduceMotion ? (
+                  <path
+                    key={`c-${i + 1}`}
+                    d={c.d}
+                    fill="none"
+                    stroke={CHEVRON_STROKE}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <motion.path
+                    key={`c-${i + 1}`}
+                    d={c.d}
+                    fill="none"
+                    stroke={CHEVRON_STROKE}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    style={{ opacity: chevronOpacities[i + 1] }}
+                  />
+                )
+              )}
+            </svg>
+
+            {/* Junction nodes — fade after stroke passes. */}
+            <Slot {...JUNCTION.left} z={1}>
+              <FadeIn
+                progress={stemProgress}
+                revealAt={T_NODE_REVEAL_AT}
+                reduced={!!reduceMotion}
+              >
+                <JunctionNode />
+              </FadeIn>
+            </Slot>
+            <Slot {...JUNCTION.right} z={1}>
+              <FadeIn
+                progress={stemProgress}
+                revealAt={T_NODE_REVEAL_AT}
+                reduced={!!reduceMotion}
+              >
+                <JunctionNode />
+              </FadeIn>
+            </Slot>
+
+            {/* Lab core pill — after lines reach the hub; black hub stays. */}
+            <Slot {...PILL.hub} z={1}>
+              <FadeIn
+                progress={stemProgress}
+                revealAt={HUB_PILL_REVEAL_AT}
+                reduced={!!reduceMotion}
+              >
+                <div className="pointer-events-auto flex h-full w-full items-center justify-center rounded-[10px] border border-white/95 bg-gradient-to-b from-white to-[#f5f8fc] text-[11px] font-medium tracking-[-0.015em] text-[#2a3442] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_6px_16px_rgba(70,100,140,0.08)]">
+                  Lab core
+                </div>
+              </FadeIn>
+            </Slot>
+
+            {SIDE_PILLS.map((pill) => (
+              <Slot key={pill.key} {...PILL[pill.key]} z={1}>
+                <FadeIn
+                  progress={lineProgress[pill.line]!}
+                  revealAt={PILL_REVEAL_AT}
+                  reduced={!!reduceMotion}
+                >
+                  <PillLabel icon={pillIcon(pill.icon)} label={pill.label} />
+                </FadeIn>
+              </Slot>
+            ))}
+
+            {/* Empty cards — no overflow clip; whole slot lifts on scroll. */}
+            {cardKeys.map((key, i) => (
+              <motion.div
+                key={key}
+                className="absolute"
+                style={{
+                  left: `${(CARD[key].x / VB.w) * 100}%`,
+                  top: `${(CARD[key].y / VB.h) * 100}%`,
+                  width: `${(CARD[key].w / VB.w) * 100}%`,
+                  height: `${(CARD[key].h / VB.h) * 100}%`,
+                  zIndex: 2,
+                  y: reduceMotion ? 0 : cardLifts[i],
+                }}
+              >
+                <motion.div
+                  className="lab-map-card h-full w-full"
+                  custom={i}
+                  variants={CARD_ENTRANCE_NO_Y}
+                  initial={reduceMotion ? false : "hidden"}
+                  animate="show"
+                />
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Sticky: black hub + vertical stem + stem node. */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={reduceMotion ? undefined : { y: hubLockY }}
+      >
+        <div
+          className="absolute left-1/2 -translate-x-1/2"
+          style={mapFrameStyle}
+        >
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox={`0 0 ${VB.w} ${VB.h}`}
+            fill="none"
+            aria-hidden="true"
+          >
+            {/* Remains after connector arms release with the outer layer. */}
+            {reduceMotion ? (
               <path
-                key={`c-${i}`}
-                d={c.d}
+                d={STEM_D}
+                fill="none"
+                stroke={LINE_STROKE}
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            ) : (
+              <motion.path
+                d={STEM_D}
+                fill="none"
+                stroke={LINE_STROKE}
+                strokeWidth={2}
+                strokeLinecap="round"
+                style={{ opacity: stickyStemOpacity }}
+              />
+            )}
+            {reduceMotion ? (
+              <path
+                d={stemChevron.d}
                 fill="none"
                 stroke={CHEVRON_STROKE}
                 strokeWidth={2}
@@ -456,107 +610,37 @@ function DesktopMap() {
               />
             ) : (
               <motion.path
-                key={`c-${i}`}
-                d={c.d}
+                d={stemChevron.d}
                 fill="none"
                 stroke={CHEVRON_STROKE}
                 strokeWidth={2}
                 strokeLinecap="round"
-                style={{ opacity: chevronOpacities[i] }}
+                style={{ opacity: chevronOpacities[0] }}
               />
-            )
-          )}
-        </svg>
+            )}
+          </svg>
 
-        {/* Black hub only — pill / junctions / cards live in HTML. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/lab-mind-map-base.svg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full select-none"
-          draggable={false}
-        />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/lab-mind-map-base.svg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full select-none"
+            draggable={false}
+          />
 
-        {/* Junction nodes — fade after stroke passes. */}
-        <Slot {...JUNCTION.left} z={1}>
-          <FadeIn
-            progress={stemProgress}
-            revealAt={T_NODE_REVEAL_AT}
-            reduced={!!reduceMotion}
-          >
-            <JunctionNode />
-          </FadeIn>
-        </Slot>
-        <Slot {...JUNCTION.right} z={1}>
-          <FadeIn
-            progress={stemProgress}
-            revealAt={T_NODE_REVEAL_AT}
-            reduced={!!reduceMotion}
-          >
-            <JunctionNode />
-          </FadeIn>
-        </Slot>
-        <Slot {...JUNCTION.down} z={1}>
-          <FadeIn
-            progress={stemProgress}
-            revealAt={STEM_NODE_REVEAL_AT}
-            reduced={!!reduceMotion}
-          >
-            <JunctionNode />
-          </FadeIn>
-        </Slot>
-
-        {/* Lab core pill — after lines reach the hub; black hub stays. */}
-        <Slot {...PILL.hub} z={1}>
-          <FadeIn
-            progress={stemProgress}
-            revealAt={HUB_PILL_REVEAL_AT}
-            reduced={!!reduceMotion}
-          >
-            <div className="pointer-events-auto flex h-full w-full items-center justify-center rounded-[10px] border border-white/95 bg-gradient-to-b from-white to-[#f5f8fc] text-[11px] font-medium tracking-[-0.015em] text-[#2a3442] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_6px_16px_rgba(70,100,140,0.08)]">
-              Lab core
-            </div>
-          </FadeIn>
-        </Slot>
-
-        {SIDE_PILLS.map((pill) => (
-          <Slot key={pill.key} {...PILL[pill.key]} z={1}>
+          <Slot {...JUNCTION.down} z={1}>
             <FadeIn
-              progress={lineProgress[pill.line]!}
-              revealAt={PILL_REVEAL_AT}
+              progress={stemProgress}
+              revealAt={STEM_NODE_REVEAL_AT}
               reduced={!!reduceMotion}
             >
-              <PillLabel icon={pillIcon(pill.icon)} label={pill.label} />
+              <JunctionNode />
             </FadeIn>
           </Slot>
-        ))}
-
-        {/* Empty cards — no overflow clip; whole slot lifts on scroll. */}
-        {cardKeys.map((key, i) => (
-          <motion.div
-            key={key}
-            className="absolute"
-            style={{
-              left: `${(CARD[key].x / VB.w) * 100}%`,
-              top: `${(CARD[key].y / VB.h) * 100}%`,
-              width: `${(CARD[key].w / VB.w) * 100}%`,
-              height: `${(CARD[key].h / VB.h) * 100}%`,
-              zIndex: 2,
-              y: reduceMotion ? 0 : cardLifts[i],
-            }}
-          >
-            <motion.div
-              className="lab-map-card h-full w-full"
-              custom={i}
-              variants={CARD_ENTRANCE_NO_Y}
-              initial={reduceMotion ? false : "hidden"}
-              animate="show"
-            />
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -597,14 +681,18 @@ function MobileStack() {
   );
 }
 
-export function LabMindMap() {
+export function LabMindMap({
+  unstickY,
+}: {
+  unstickY: MotionValue<string>;
+}) {
   return (
     <section
       id="lab-map"
       aria-label="Lab themes"
       className="absolute inset-0 z-[2]"
     >
-      <DesktopMap />
+      <DesktopMap unstickY={unstickY} />
       <div className="absolute inset-x-0 top-[120px] bottom-4 overflow-y-auto md:hidden">
         <MobileStack />
       </div>

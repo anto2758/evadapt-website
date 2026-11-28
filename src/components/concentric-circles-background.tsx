@@ -338,10 +338,20 @@ export function useInnermostRingLift(
   return useRingLift(scrollYProgress, 3, reduceMotion);
 }
 
+/**
+ * Soft discs + field. `layer` splits outer rings (release with composition)
+ * from the innermost disc (stays sticky with the hub).
+ * - `field`: wash + dust + grain only (pinned under everything)
+ * - `outer`: rings 0–2
+ * - `inner`: ring 3
+ * - `all`: everything (tests / reduced-motion fallback)
+ */
 export function ConcentricCirclesBackground({
   scrollYProgress,
+  layer = "all",
 }: {
   scrollYProgress: MotionValue<number>;
+  layer?: "all" | "field" | "outer" | "inner";
 }) {
   const reduceMotion = useReducedMotion();
   // Fixed 4 rings — hooks called unconditionally in order.
@@ -350,6 +360,10 @@ export function ConcentricCirclesBackground({
   const y2 = useRingLift(scrollYProgress, 2, reduceMotion);
   const y3 = useRingLift(scrollYProgress, 3, reduceMotion);
   const lifts = [y0, y1, y2, y3];
+
+  const showField = layer === "all" || layer === "field";
+  const showOuter = layer === "all" || layer === "outer";
+  const showInner = layer === "all" || layer === "inner";
 
   return (
     <>
@@ -363,62 +377,79 @@ export function ConcentricCirclesBackground({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
       >
-        <defs>
-          {/* Near-white FIELD_COLOR; soft crown lift. */}
-          <linearGradient
-            id="field-wash"
-            gradientUnits="userSpaceOnUse"
-            x1={0}
-            y1={0}
-            x2={0}
-            y2={VIEW_H}
-          >
-            <stop offset="0" stopColor="#FFFFFF" />
-            <stop offset="0.14" stopColor="#FEFFFF" />
-            <stop offset="0.32" stopColor="#FCFDFE" />
-            <stop offset="0.5" stopColor={FIELD_COLOR} />
-            <stop offset="1" stopColor={FIELD_COLOR} />
-          </linearGradient>
-          <filter
-            id="dust-soft"
-            x="-40%"
-            y="-40%"
-            width="180%"
-            height="180%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feGaussianBlur stdDeviation="0.45" />
-          </filter>
-        </defs>
+        {showField ? (
+          <defs>
+            {/* Near-white FIELD_COLOR; soft crown lift. */}
+            <linearGradient
+              id="field-wash"
+              gradientUnits="userSpaceOnUse"
+              x1={0}
+              y1={0}
+              x2={0}
+              y2={VIEW_H}
+            >
+              <stop offset="0" stopColor="#FFFFFF" />
+              <stop offset="0.14" stopColor="#FEFFFF" />
+              <stop offset="0.32" stopColor="#FCFDFE" />
+              <stop offset="0.5" stopColor={FIELD_COLOR} />
+              <stop offset="1" stopColor={FIELD_COLOR} />
+            </linearGradient>
+            <filter
+              id="dust-soft"
+              x="-40%"
+              y="-40%"
+              width="180%"
+              height="180%"
+              colorInterpolationFilters="sRGB"
+            >
+              <feGaussianBlur stdDeviation="0.45" />
+            </filter>
+          </defs>
+        ) : null}
 
-        <rect width={VIEW_W} height={VIEW_H} fill="url(#field-wash)" />
+        {showField ? (
+          <>
+            <rect width={VIEW_W} height={VIEW_H} fill="url(#field-wash)" />
+            <g filter="url(#dust-soft)">
+              {DUST.map((d, i) => (
+                <circle
+                  key={i}
+                  cx={d.x}
+                  cy={d.y}
+                  r={d.r}
+                  fill="#2e3642"
+                  fillOpacity={d.o}
+                />
+              ))}
+            </g>
+          </>
+        ) : null}
 
-        <g filter="url(#dust-soft)">
-          {DUST.map((d, i) => (
-            <circle
-              key={i}
-              cx={d.x}
-              cy={d.y}
-              r={d.r}
-              fill="#2e3642"
-              fillOpacity={d.o}
-            />
-          ))}
-        </g>
+        {showOuter
+          ? RINGS.slice(0, 3).map((ring, index) => (
+              <Disc
+                key={ring.r}
+                ring={ring}
+                index={index}
+                y={reduceMotion ? undefined : lifts[index]}
+              />
+            ))
+          : null}
 
-        {RINGS.map((ring, index) => (
+        {showInner ? (
           <Disc
-            key={ring.r}
-            ring={ring}
-            index={index}
-            y={reduceMotion ? undefined : lifts[index]}
+            ring={RINGS[3]!}
+            index={3}
+            y={reduceMotion ? undefined : lifts[3]}
           />
-        ))}
+        ) : null}
       </svg>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 paper-grain"
-      />
+      {showField ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 paper-grain"
+        />
+      ) : null}
     </>
   );
 }
