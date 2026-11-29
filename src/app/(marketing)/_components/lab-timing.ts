@@ -7,7 +7,7 @@
  *   1. [0, SETTLE_AT]                 — tiny micro-rise into sticky hold
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
- *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre shares unstick ease
+ *   4. [UNSTICK_START, UNSTICK_END]   — slow leave (~1.6× scroll); centre shares ease
  *   5. [PRE_EXPAND_START, PRE_EXPAND_END] — L sticky→unstick, then R same
  *   6. [HUB_EXPAND_START, HUB_EXPAND_END] — hub → square + white plate cycle
  *   7. (HUB_EXPAND_END, 1]            — expand pose frozen
@@ -74,18 +74,20 @@ export const LINES_COMPLETE_AT = Math.max(
 /**
  * Quiet beat after lines hit the hub before outer composition releases.
  * HARD GATE: unstick is forbidden until lines are fully drawn + this buffer.
+ * Kept short (~36vh) so post-connect dead scroll does not feel stuck.
  */
-export const UNSTICK_BUFFER = 0.06;
+export const UNSTICK_BUFFER = 0.02;
 
 /** Outer rings / cards / title start easing out of sticky here — never earlier. */
 export const UNSTICK_START = LINES_COMPLETE_AT + UNSTICK_BUFFER;
 
 /**
  * Progress span after UNSTICK_START to finish the −100vh exit.
- * ≈ one viewport of the LAB_SCROLL_VH runway so leave ≈ 1:1 with scroll,
- * then freeze — no exotic remapping across the remaining deep sticky runway.
+ * ~1.6 viewports of runway so leave is slower than 1:1 — motion eases in
+ * over more scroll instead of racing once the buffer ends, then freezes.
  */
-export const UNSTICK_SPAN = 100 / LAB_SCROLL_VH;
+export const UNSTICK_VH = 160;
+export const UNSTICK_SPAN = UNSTICK_VH / LAB_SCROLL_VH;
 
 /** Progress where exit motion values freeze at their off-screen end state. */
 export const UNSTICK_END = UNSTICK_START + UNSTICK_SPAN;
@@ -178,17 +180,18 @@ export function easeSettle(t: number) {
 }
 
 /**
- * Smoothstep unstick — eases into leave (weight at the gate) and softens
- * the end. Not linear: the abrupt 0→scroll snap at UNSTICK_START is gone.
+ * Ease-in-out cubic unstick — heavier weight at the gate than smoothstep so
+ * the composition eases into leave over more scroll (no fast mid snap).
  * Mid is still 0.5; deep scroll still freezes at UNSTICK_END.
  */
 export function easeUnstick(t: number) {
-  return t * t * (3 - 2 * t);
+  const x = Math.min(1, Math.max(0, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
 
 /**
- * @deprecated Centre shares unstick smoothstep (EW-78). Kept as an alias so
- * old imports resolve — do not use for a separate race-ahead curve.
+ * @deprecated Centre shares unstick ease-in-out cubic (EW-78). Kept as an
+ * alias so old imports resolve — do not use for a separate race-ahead curve.
  */
 export function easeCenterSlow(t: number) {
   return easeUnstick(t);
@@ -256,8 +259,8 @@ export function compositionYAt(
 
 /**
  * Raw unstick 0→1. HARD GATE: exactly 0 until UNSTICK_START.
- * Smoothstep over UNSTICK_SPAN (weighted release), then frozen at 1 so
- * deep scroll does not keep remapping transforms (lag + fake accelerate).
+ * Ease-in-out cubic over UNSTICK_SPAN (soft weighted release), then frozen
+ * at 1 so deep scroll does not keep remapping transforms.
  */
 export function unstickProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;
@@ -268,7 +271,7 @@ export function unstickProgressAt(p: number): number {
 
 /**
  * Centre-disc progress 0→1 after UNSTICK_START — identical to unstick
- * smoothstep so gate exit hands off in unison (no ease-out lead/hitch).
+ * ease so gate exit hands off in unison (no ease-out lead/hitch).
  * Smaller CENTER_TRAVEL_VH still parks the disc mid while chrome leaves.
  */
 export function centerSlowProgressAt(p: number): number {

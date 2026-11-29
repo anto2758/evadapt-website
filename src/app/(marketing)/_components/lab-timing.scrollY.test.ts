@@ -28,6 +28,7 @@ import {
   UNSTICK_END,
   UNSTICK_SPAN,
   UNSTICK_START,
+  UNSTICK_VH,
   unstickProgressAt,
   centerSlowProgressAt,
   centerSlowYAt,
@@ -257,18 +258,36 @@ assert(unstickProgressAt(UNSTICK_START) === 0, "closed at UNSTICK_START");
 assert(unstickProgressAt(UNSTICK_START + 0.001) > 0, "opens after UNSTICK_START");
 assert(!isCompositionPinned(UNSTICK_START + 0.001), "pin releases after buffer");
 
-// Smoothstep unstick — weight at gate (slower than linear early), soft end.
+// Soft post-connect buffer — long dead zone after lines felt stuck.
+assert(
+  UNSTICK_BUFFER <= 0.03,
+  `post-connect buffer must stay short (≤0.03), got ${UNSTICK_BUFFER}`
+);
+assert(
+  UNSTICK_BUFFER * LAB_SCROLL_VH <= 54,
+  `post-connect buffer must be ≤~54vh, got ${UNSTICK_BUFFER * LAB_SCROLL_VH}vh`
+);
+
+// Ease-in-out cubic unstick — heavier gate weight than smoothstep, soft end.
 assert(easeUnstick(0.15) < 0.15, "unstick must ease-in (weight at release)");
-assert(nearly(easeUnstick(0.5), 0.5), "unstick smoothstep mid is 0.5");
+assert(
+  easeUnstick(0.15) < 0.15 * 0.15 * (3 - 2 * 0.15),
+  "cubic ease-in must lag smoothstep early (softer accel)"
+);
+assert(nearly(easeUnstick(0.5), 0.5), "unstick cubic mid is 0.5");
 assert(nearly(easeUnstick(1), 1), "unstick ease reaches 1");
 assert(
   easeUnstick(0.2) - easeUnstick(0.1) < easeUnstick(0.6) - easeUnstick(0.5),
   "unstick must accelerate through the middle (not snap at gate)"
 );
-// ≈1 viewport exit span, then freeze (springs settle to frozen target).
+// ~1.6 viewport exit span — slower than 1:1, then freeze.
 assert(
-  nearly(UNSTICK_SPAN, 100 / LAB_SCROLL_VH),
-  `UNSTICK_SPAN must be ~1 viewport of runway, got ${UNSTICK_SPAN}`
+  nearly(UNSTICK_VH, 160),
+  `UNSTICK_VH must be ~160 (slower leave), got ${UNSTICK_VH}`
+);
+assert(
+  nearly(UNSTICK_SPAN, UNSTICK_VH / LAB_SCROLL_VH),
+  `UNSTICK_SPAN must match UNSTICK_VH / runway, got ${UNSTICK_SPAN}`
 );
 assert(
   nearly(UNSTICK_END, UNSTICK_START + UNSTICK_SPAN),
@@ -283,7 +302,7 @@ assert(
   nearly(unstickProgressAt(0.99), 1),
   "far deep scroll still frozen at 1"
 );
-// Mid-span smoothstep is still 0.5 (symmetric).
+// Mid-span cubic is still 0.5 (symmetric).
 const midExit = UNSTICK_START + UNSTICK_SPAN * 0.5;
 assert(
   nearly(unstickProgressAt(midExit), 0.5),
@@ -295,7 +314,12 @@ assert(
   unstickProgressAt(earlyExit) < 0.15,
   `early unstick must lag linear, got ${unstickProgressAt(earlyExit)}`
 );
-// Centre shares unstick smoothstep — no ease-out race at the gate (EW-78).
+// Early cubic lag must be clearly softer than old smoothstep at same t.
+assert(
+  unstickProgressAt(earlyExit) < 0.06,
+  `early unstick must lag hard (cubic), got ${unstickProgressAt(earlyExit)}`
+);
+// Centre shares unstick ease — no ease-out race at the gate (EW-78).
 assert(
   nearly(easeCenterSlow(0.15), easeUnstick(0.15)),
   "easeCenterSlow must alias easeUnstick (shared handoff)"

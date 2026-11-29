@@ -135,7 +135,7 @@ export function useSettleProgress(
 }
 
 /**
- * 0→1 after UNSTICK_START — smoothstep over UNSTICK_SPAN, light-smoothed, then frozen.
+ * 0→1 after UNSTICK_START — ease-in-out cubic over UNSTICK_SPAN, light-smoothed, then frozen.
  * Shared by cards, title, outermost ring, stem stretch.
  *
  * HARD GATE: stays exactly 0 until scroll passes lines-complete + buffer.
