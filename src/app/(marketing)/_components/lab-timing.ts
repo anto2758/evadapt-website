@@ -8,13 +8,15 @@
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
  *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre shares unstick ease
- *   5. (UNSTICK_END, HUB_EXPAND]      — rings/chrome frozen; quiet beat
+ *   5. [PRE_EXPAND_START, PRE_EXPAND_END] — stem+hub hold; L then R word copy
  *   6. [HUB_EXPAND_START, HUB_EXPAND_END] — hub → square + white plate cycle
  *   7. (HUB_EXPAND_END, 1]            — expand pose frozen
+ *
+ * Expand is HARD-GATED on pre-expand: HUB_EXPAND_START === PRE_EXPAND_END.
  */
 
-/** Scroll runway in vh — long enough for slow post-gate exit + fluid expand. */
-export const LAB_SCROLL_VH = 1200;
+/** Scroll runway in vh — unstick + long pre-expand copy + fluid expand. */
+export const LAB_SCROLL_VH = 1500;
 
 /**
  * Progress where the micro-rise finishes. Must end BEFORE any LINE_SCROLL
@@ -89,10 +91,28 @@ export const UNSTICK_SPAN = 100 / LAB_SCROLL_VH;
 export const UNSTICK_END = UNSTICK_START + UNSTICK_SPAN;
 
 /**
- * Quiet beat after unstick freezes before the hub morphs into the expand card.
+ * Pre-expand hold after unstick freezes: stem + black hub stay on screen while
+ * left then right stem copy reveal word-by-word. Expand must not start until
+ * PRE_EXPAND_END (both lines finished + short settle beat).
  */
-export const HUB_EXPAND_BUFFER = 0.02;
-export const HUB_EXPAND_START = UNSTICK_END + HUB_EXPAND_BUFFER;
+export const PRE_EXPAND_VH = 180;
+export const PRE_EXPAND_START = UNSTICK_END;
+export const PRE_EXPAND_SPAN = PRE_EXPAND_VH / LAB_SCROLL_VH;
+export const PRE_EXPAND_END = PRE_EXPAND_START + PRE_EXPAND_SPAN;
+
+/**
+ * Local windows inside pre-expand (0→1):
+ *   left line word reveal → short gap → right line → settle before expand.
+ * Expand progress stays 0 until PRE_EXPAND_END.
+ */
+export const PRE_EXPAND_LEFT_END = 0.42;
+export const PRE_EXPAND_RIGHT_START = 0.46;
+export const PRE_EXPAND_RIGHT_END = 0.9;
+export const PRE_EXPAND_SETTLE_START = 0.92;
+
+/** @deprecated Alias — expand now starts only after pre-expand copy finishes. */
+export const HUB_EXPAND_BUFFER = PRE_EXPAND_SPAN;
+export const HUB_EXPAND_START = PRE_EXPAND_END;
 
 /**
  * Progress span for hub morph + first open + three flip cycles (~520vh).
@@ -100,6 +120,12 @@ export const HUB_EXPAND_START = UNSTICK_END + HUB_EXPAND_BUFFER;
  */
 export const HUB_EXPAND_SPAN = 520 / LAB_SCROLL_VH;
 export const HUB_EXPAND_END = HUB_EXPAND_START + HUB_EXPAND_SPAN;
+
+/** Evadapt stem copy — left first, then right (word-by-word). */
+export const PRE_EXPAND_LEFT_COPY =
+  "Optimise yield on every calibrated line — catch the quiet drifts that turn healthy runs into lost batches.";
+export const PRE_EXPAND_RIGHT_COPY =
+  "Keep operators in control of the process so every correction lands while recovery is still possible.";
 
 /**
  * Geometry from hub-expand-card.svg × HUB_EXPAND_SCALE (Anton: 250%).
@@ -453,9 +479,47 @@ export function isCompositionPinned(p: number): boolean {
   return p >= SETTLE_AT && p <= UNSTICK_START;
 }
 
+/** Linear 0→1 pre-expand progress (stem copy gate). 0 until unstick freezes. */
+export function preExpandProgressAt(p: number): number {
+  if (p <= PRE_EXPAND_START) return 0;
+  if (p >= PRE_EXPAND_END) return 1;
+  return (p - PRE_EXPAND_START) / PRE_EXPAND_SPAN;
+}
+
+/** 0→1 word-reveal progress for the left stem line (runs first). */
+export function preExpandLeftProgressAt(p: number): number {
+  const e = preExpandProgressAt(p);
+  if (e <= 0) return 0;
+  if (e >= PRE_EXPAND_LEFT_END) return 1;
+  return e / PRE_EXPAND_LEFT_END;
+}
+
+/** 0→1 word-reveal progress for the right stem line (runs after left). */
+export function preExpandRightProgressAt(p: number): number {
+  const e = preExpandProgressAt(p);
+  if (e <= PRE_EXPAND_RIGHT_START) return 0;
+  if (e >= PRE_EXPAND_RIGHT_END) return 1;
+  return (
+    (e - PRE_EXPAND_RIGHT_START) /
+    (PRE_EXPAND_RIGHT_END - PRE_EXPAND_RIGHT_START)
+  );
+}
+
+/** Stem-copy presence: in after unstick, out as hub expand begins. */
+export function preExpandCopyOpacityAt(p: number): number {
+  const e = preExpandProgressAt(p);
+  if (e <= 0) return 0;
+  const fadeIn = Math.min(1, e / 0.04);
+  if (p <= HUB_EXPAND_START) return fadeIn;
+  const expand = (p - HUB_EXPAND_START) / HUB_EXPAND_SPAN;
+  if (expand >= 0.08) return 0;
+  return fadeIn * (1 - expand / 0.08);
+}
+
 /**
  * Linear 0→1 hub-expand progress. Scroll-scrubbed (no outer ease) so flips
  * stay under the wheel; sub-phases ease inside hubExpandPoseAt.
+ * HARD GATE: stays 0 through the whole pre-expand copy window.
  */
 export function hubExpandProgressAt(p: number): number {
   if (p <= HUB_EXPAND_START) return 0;
@@ -712,11 +776,19 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
 /** Phase label for tests / debug. */
 export function scrollPhaseAt(
   p: number
-): "settle" | "lines" | "buffer" | "unstick" | "hub-expand" | "done" {
+):
+  | "settle"
+  | "lines"
+  | "buffer"
+  | "unstick"
+  | "pre-expand"
+  | "hub-expand"
+  | "done" {
   if (p < SETTLE_AT) return "settle";
   if (p < LINES_COMPLETE_AT) return "lines";
   if (p <= UNSTICK_START) return "buffer";
-  if (p < HUB_EXPAND_START) return "unstick";
+  if (p < PRE_EXPAND_START) return "unstick";
+  if (p < HUB_EXPAND_START) return "pre-expand";
   if (p <= HUB_EXPAND_END) return "hub-expand";
   return "done";
 }

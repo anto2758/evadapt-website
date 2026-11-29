@@ -29,6 +29,7 @@ import {
   OUTER_EXIT_VH,
   HUB_EXPAND_END,
   HUB_EXPAND_START,
+  PRE_EXPAND_START,
   SETTLE_AT,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
@@ -343,11 +344,13 @@ function useSurfaceStageProgress(
             ? "lines"
             : next <= UNSTICK_START
               ? "buffer"
-              : next < HUB_EXPAND_START
+              : next < PRE_EXPAND_START
                 ? "unstick"
-                : next <= HUB_EXPAND_END
-                  ? "hub-expand"
-                  : "done";
+                : next < HUB_EXPAND_START
+                  ? "pre-expand"
+                  : next <= HUB_EXPAND_END
+                    ? "hub-expand"
+                    : "done";
     };
 
     measure();

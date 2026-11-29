@@ -61,6 +61,19 @@ import {
   hubExpandProgressAt,
   hubExpandPoseAt,
   hubExpandStemOpacityAt,
+  PRE_EXPAND_START,
+  PRE_EXPAND_END,
+  PRE_EXPAND_SPAN,
+  PRE_EXPAND_VH,
+  PRE_EXPAND_LEFT_END,
+  PRE_EXPAND_RIGHT_START,
+  PRE_EXPAND_RIGHT_END,
+  PRE_EXPAND_LEFT_COPY,
+  PRE_EXPAND_RIGHT_COPY,
+  preExpandProgressAt,
+  preExpandLeftProgressAt,
+  preExpandRightProgressAt,
+  preExpandCopyOpacityAt,
   CENTER_TRAVEL_VH,
 } from "./lab-timing.ts";
 
@@ -124,8 +137,8 @@ assert(
   `gate must finish in the first half of the runway so exit can ease slowly (got ${UNSTICK_START})`
 );
 assert(
-  LAB_SCROLL_VH >= 600,
-  `runway must stay long enough for a slow post-gate exit`
+  LAB_SCROLL_VH >= 1400,
+  `runway must fit unstick + ~${PRE_EXPAND_VH}vh pre-expand + expand (got ${LAB_SCROLL_VH})`
 );
 
 for (const w of LINE_SCROLL) {
@@ -141,12 +154,12 @@ assert(
   "right after settle must be lines phase"
 );
 assert(
-  SETTLE_AT * LAB_SCROLL_VH <= 50,
-  `settle must complete within ~50vh of scroll, got ${SETTLE_AT * LAB_SCROLL_VH}vh`
+  SETTLE_AT * LAB_SCROLL_VH <= 70,
+  `settle must complete within ~70vh of scroll on the long runway, got ${SETTLE_AT * LAB_SCROLL_VH}vh`
 );
 assert(
-  LINE_SCROLL[0]!.start * LAB_SCROLL_VH <= 60,
-  `first line must start within ~60vh of scroll, got ${LINE_SCROLL[0]!.start * LAB_SCROLL_VH}vh`
+  LINE_SCROLL[0]!.start * LAB_SCROLL_VH <= 90,
+  `first line must start within ~90vh of scroll on the long runway, got ${LINE_SCROLL[0]!.start * LAB_SCROLL_VH}vh`
 );
 
 // Phase order across the runway.
@@ -581,7 +594,108 @@ for (let index = 0; index < 4; index++) {
   }
 }
 
-// --- Hub expand card sequence (after deep-scroll unstick freeze) ---
+// --- Pre-expand stem copy gate (after unstick, before hub expand) ---
+assert(
+  nearly(PRE_EXPAND_START, UNSTICK_END),
+  "pre-expand starts when unstick freezes"
+);
+assert(
+  PRE_EXPAND_VH >= 140,
+  `pre-expand sticky distance must be long (~180vh), got ${PRE_EXPAND_VH}`
+);
+assert(
+  nearly(PRE_EXPAND_SPAN, PRE_EXPAND_VH / LAB_SCROLL_VH),
+  "pre-expand span matches vh / runway"
+);
+assert(
+  nearly(HUB_EXPAND_START, PRE_EXPAND_END),
+  "hub expand is hard-gated on pre-expand end"
+);
+assert(
+  PRE_EXPAND_LEFT_END < PRE_EXPAND_RIGHT_START,
+  "left line finishes before right starts"
+);
+assert(
+  PRE_EXPAND_RIGHT_END < 1,
+  "right line finishes before pre-expand settle beat"
+);
+assert(
+  PRE_EXPAND_LEFT_COPY.split(/\s+/).length >= 12,
+  "left copy longer than a short label"
+);
+assert(
+  PRE_EXPAND_RIGHT_COPY.split(/\s+/).length >= 12,
+  "right copy longer than a short label"
+);
+assert(
+  /yield|batch|drift/i.test(PRE_EXPAND_LEFT_COPY),
+  "left copy covers yield / batches / drift"
+);
+assert(
+  /control|recover/i.test(PRE_EXPAND_RIGHT_COPY),
+  "right copy covers control / recovery"
+);
+assert(
+  preExpandProgressAt(UNSTICK_END) === 0,
+  "pre-expand progress 0 at unstick end"
+);
+assert(
+  preExpandProgressAt(PRE_EXPAND_END) === 1,
+  "pre-expand progress 1 at end"
+);
+assert(
+  preExpandLeftProgressAt(PRE_EXPAND_START) === 0,
+  "left words start at 0"
+);
+assert(
+  nearly(
+    preExpandLeftProgressAt(
+      PRE_EXPAND_START + PRE_EXPAND_LEFT_END * PRE_EXPAND_SPAN
+    ),
+    1,
+    1e-9
+  ),
+  "left words complete at LEFT_END"
+);
+assert(
+  preExpandRightProgressAt(
+    PRE_EXPAND_START + PRE_EXPAND_LEFT_END * PRE_EXPAND_SPAN
+  ) === 0,
+  "right words still 0 while left finishes"
+);
+assert(
+  nearly(
+    preExpandRightProgressAt(
+      PRE_EXPAND_START + PRE_EXPAND_RIGHT_END * PRE_EXPAND_SPAN
+    ),
+    1,
+    1e-9
+  ) ||
+    preExpandRightProgressAt(
+      PRE_EXPAND_START + PRE_EXPAND_RIGHT_END * PRE_EXPAND_SPAN
+    ) >= 0.999,
+  "right words complete at RIGHT_END"
+);
+assert(
+  hubExpandProgressAt(
+    PRE_EXPAND_START + PRE_EXPAND_RIGHT_END * PRE_EXPAND_SPAN
+  ) === 0,
+  "expand still 0 until both lines finish + settle"
+);
+assert(
+  hubExpandProgressAt(PRE_EXPAND_END - 0.0001) === 0,
+  "expand gated through entire pre-expand window"
+);
+assert(
+  scrollPhaseAt((PRE_EXPAND_START + PRE_EXPAND_END) / 2) === "pre-expand",
+  "mid pre-expand phase label"
+);
+assert(
+  preExpandCopyOpacityAt((PRE_EXPAND_START + PRE_EXPAND_END) / 2) > 0.5,
+  "stem copy visible mid pre-expand"
+);
+
+// --- Hub expand card sequence (after pre-expand copy finishes) ---
 assert(
   HUB_EXPAND_START > UNSTICK_END,
   "hub expand must start after unstick freezes"

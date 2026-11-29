@@ -13,6 +13,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "rea
 import { useInnermostRingLift } from "@/components/concentric-circles-background";
 
 import { HubExpandCard, useHubCircleOpacity } from "./hub-expand-card";
+import { PreExpandStemCopy } from "./pre-expand-stem-copy";
 import { useLabScroll } from "./lab-scroll";
 import {
   hubExpandStemOpacityAt,
@@ -1150,6 +1151,12 @@ function DesktopMap({
           </div>
         </motion.div>
       </motion.div>
+
+      {/* Pre-expand stem copy — L then R word reveal; expand gated until done. */}
+      <PreExpandStemCopy
+        scrollYProgress={scrollYProgress}
+        reduced={!!reduceMotion}
+      />
     </div>
   );
 }
