@@ -39,7 +39,7 @@ export const HUB_EXPAND_CARDS = [
     category: "Privacy",
   },
   {
-    src: "/lab-icon-warning.png",
+    src: "/hub-expand-icon-warning.png",
     title: "Early warning system",
     lead: "Spot drift before it becomes downtime.",
     body: "Watch live signals across the run and catch slow slips while there’s still time to act. Alerts land with context — not noise — so operators can intervene before a batch is lost.",
@@ -48,7 +48,7 @@ export const HUB_EXPAND_CARDS = [
     category: "Warning",
   },
   {
-    src: "/lab-icon-operators.png",
+    src: "/hub-expand-icon-operators.png",
     title: "Operators stay in control",
     lead: "Approve every action before it runs.",
     body: "Nothing ships without a human gate. Pause, edit, or refuse in one step — the lab proposes, the plant decides. Supervision stays with the people who know the process.",
@@ -57,7 +57,7 @@ export const HUB_EXPAND_CARDS = [
     category: "Control",
   },
   {
-    src: "/lab-icon-calibration.png",
+    src: "/hub-expand-icon-calibration.png",
     title: "Calibration",
     lead: "Keep every reading true to the plant.",
     body: "Anchor sensors to ground truth so the model never drifts from the floor. Recalibrate against real tanks, not synthetic averages — yield stays honest run after run.",
@@ -480,7 +480,7 @@ export function HubExpandCard({
               src={card.src}
               alt=""
               draggable={false}
-              className="hub-expand-icon absolute inset-0 h-full w-full"
+              className="hub-expand-icon absolute left-[16%] top-[16%] h-[68%] w-[68%]"
               style={{ opacity: iconOps[i] }}
             />
           ))}
