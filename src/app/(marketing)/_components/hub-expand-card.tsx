@@ -30,7 +30,7 @@ type CardIconKind = "shield" | "spark" | "orbit" | "layers";
  */
 export const HUB_EXPAND_CARDS = [
   {
-    src: "/lab-icon-privacy.png",
+    src: "/hub-expand-icon-privacy.png",
     title: "Data privacy",
     lead: "Keep plant data local — or on EU servers you control.",
     body: "Local-first by default. Shared labs stay in the EU when you need them, with clear residency and no training on your batches. Your process data never becomes someone else’s model.",
