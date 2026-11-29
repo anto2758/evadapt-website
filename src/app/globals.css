@@ -109,63 +109,6 @@ html::-webkit-scrollbar {
 }
 
 /*
- * HTML copy over empty PNG halves. Matches baked “Data privacy” hierarchy:
- * small grey icon → bold title → regular supporting line.
- */
-.lab-map-card-copy {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.4em;
-  pointer-events: none;
-  container-type: size;
-  min-width: 0;
-}
-
-.lab-map-card-copy--right {
-  left: 52%;
-  right: 5.5%;
-}
-
-.lab-map-card-copy--left {
-  left: 5.5%;
-  right: 52%;
-}
-
-.lab-map-card-copy__icon {
-  display: inline-flex;
-  color: #9a9a9a;
-  margin-bottom: 0.15em;
-}
-
-.lab-map-card-copy__icon svg {
-  width: clamp(14px, 12cqi, 18px);
-  height: clamp(14px, 12cqi, 18px);
-}
-
-.lab-map-card-copy__title {
-  margin: 0;
-  font-size: clamp(11px, 10.2cqi, 15px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-  color: #0a0a0a;
-}
-
-.lab-map-card-copy__support {
-  margin: 0;
-  font-size: clamp(10px, 8.4cqi, 12.5px);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-  color: #111111;
-}
-
-/*
  * Stable compositor layer for scroll-driven map chrome.
  * Do not set `transform` here — Framer Motion owns translateY; a CSS
  * transform would clobber it and reintroduce detach/flicker.

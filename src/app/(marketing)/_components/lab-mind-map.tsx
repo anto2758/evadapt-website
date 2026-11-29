@@ -16,6 +16,7 @@ import {
   LINE_SCROLL,
   SETTLE_HUB_FRAC,
   stemStretchAt,
+  stemUnstickSvg,
   TITLE_CARDS_EXTRA_UP_PX,
 } from "./lab-timing";
 
@@ -25,7 +26,8 @@ import {
  * through the chevron even with long SVG overlap. Single path shares the
  * forks' transform — no compositor misalignment. Bites up into the V; Lab
  * core + chevron sit opaque on top (no path gap). Stretch extends the BOTTOM
- * so the tip tracks the hub as chrome leaves. Fork curves never morph.
+ * by chrome↔centre relative travel so the tip tracks the hub 1:1 (no lag /
+ * overshoot). Fork curves never morph.
  */
 const STEM_HUB_Y = 402; // HUB_Y (416) − hub radius (14)
 const STEM_MERGE_Y = 215.5;
@@ -34,12 +36,11 @@ const STEM_FORK_OVERLAP = 18;
 const STEM_TOP_Y = STEM_MERGE_Y - STEM_FORK_OVERLAP;
 const MAP_SCALE = 1.18;
 /**
- * Map frame height as dvh (see mapH below). Full unstick is −100vh; convert
- * that screen travel into SVG units so the stem tip stays glued to the hub
- * while the path rides chrome unstick.
+ * Map frame height as dvh (see mapH below). Stem grows by relative
+ * (OUTER−CENTRE) vh in SVG units — not full −100vh chrome travel.
  */
 const MAP_H_DVH = 48 * MAP_SCALE;
-const STEM_UNSTICK_SVG = (100 / MAP_H_DVH) * 490;
+const STEM_UNSTICK_SVG = stemUnstickSvg(MAP_H_DVH, 490);
 /**
  * Chrome lift in SVG units at the capped map height (430×MAP_SCALE). Matches
  * TITLE_CARDS_EXTRA_UP so the tip lands on the hub rim — not the old /280
@@ -58,22 +59,23 @@ const VB = { w: 1290, h: 490 };
 const HUB_Y = 416;
 
 /**
- * Card rects — heights match native PNG face aspect (no stretch).
- * Arms hit the right edge near each face’s vertical mid.
+ * Square art-only card faces (text half removed). Hub-facing edges kept at
+ * the old wide-card edges so arms still meet the rim; Y recentered on the
+ * old card mid. Size = max(native art w, h); PNG scales with contain.
  */
 const CARD = {
-  tl: { x: 10, y: 1, w: 299, h: 146 },
-  tr: { x: 981, y: 1, w: 299, h: 168 },
-  bl: { x: 10.5, y: 193.5, w: 298, h: 179 },
-  br: { x: 981.5, y: 193.5, w: 298, h: 176 },
+  tl: { x: 171, y: 5, w: 138, h: 138 },
+  tr: { x: 981, y: 7, w: 156, h: 156 },
+  bl: { x: 141.5, y: 199.5, w: 167, h: 167 },
+  br: { x: 981.5, y: 199, w: 165, h: 165 },
 } as const;
 
 const PILL = {
   hub: { x: 570, y: 356, w: 149, h: 30 },
-  runs: { x: 342, y: 67, w: 101, h: 30 },
-  purpose: { x: 342, y: 275, w: 101, h: 30 },
-  explore: { x: 835, y: 67, w: 101, h: 30 },
-  guards: { x: 835, y: 275, w: 101, h: 30 },
+  runs: { x: 342, y: 59, w: 101, h: 30 },
+  purpose: { x: 342, y: 268, w: 101, h: 30 },
+  explore: { x: 835, y: 70, w: 101, h: 30 },
+  guards: { x: 835, y: 266.5, w: 101, h: 30 },
 } as const;
 
 /** Junction node boxes from exact SVG (chevron circles). */
@@ -94,14 +96,14 @@ const FORK = {
 
 /** Arm only: T-end → card. Lives inside the per-branch shared transform group. */
 const ARM: readonly [string, string, string, string] = [
-  // 0 BL — Purpose (card right = 10.5+298)
-  "M532 185.5C515.431 185.5 502 198.931 502 215.5V260C502 276.569 488.569 290 472 290H308.5",
-  // 1 TL — Runs (card right = 10+299)
-  "M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V110.5C502.002 93.9315 488.57 80.5 472.002 80.5H309",
-  // 2 BR — Guards
-  "M758 185.5C774.569 185.5 788 198.931 788 215.5V260C788 276.569 801.431 290 818 290H979",
-  // 3 TR — Explore
-  "M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V112C787.001 95.4314 800.433 82 817.001 82H980.5",
+  // 0 BL — Purpose (square right = 141.5+167, mid Y = 283)
+  "M532 185.5C515.431 185.5 502 198.931 502 215.5V253C502 269.569 488.569 283 472 283H308.5",
+  // 1 TL — Runs (square right = 171+138, mid Y = 74)
+  "M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V104C502.002 87.4315 488.57 74 472.002 74H309",
+  // 2 BR — Guards (square left = 981.5, mid Y = 281.5)
+  "M758 185.5C774.569 185.5 788 198.931 788 215.5V251.5C788 268.069 801.431 281.5 818 281.5H981.5",
+  // 3 TR — Explore (square left = 981, mid Y = 85)
+  "M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V115C787.001 98.4314 800.433 85 817.001 85H981",
 ];
 
 /**
@@ -176,13 +178,13 @@ const CARD_ENTRANCE_NO_Y = {
 };
 
 /**
- * Raster cards — PNGs include Anton's layered drop shadow. Face aligns to
- * CARD; shadow bleeds outside. Sized with object-fit:contain so art scales
- * uniformly (never squish/stretch) when the slot aspect drifts.
+ * Square raster cards — PNGs are art-only (text half cropped out) with
+ * Anton's layered drop shadow. Face aligns to CARD; shadow bleeds outside.
+ * object-fit:contain scales uniformly (never squish/stretch).
  */
 type CardPngSpec = {
   src: string;
-  /** Design-unit face size inside the shadow box. */
+  /** Design-unit face size inside the shadow box (square). */
   face: { w: number; h: number };
   /** Absolute shadow pads (design units). */
   pad: { l: number; t: number; r: number; b: number };
@@ -191,12 +193,12 @@ type CardPngSpec = {
 const LEFT_CARD_PNG = {
   top: {
     src: "/lab-left-card-top.png",
-    face: { w: 298, h: 146 },
-    pad: { l: 10.5, t: 5.5, r: 10.5, b: 15.5 },
+    face: { w: 138, h: 138 },
+    pad: { l: 10, t: 5, r: 10, b: 15 },
   },
   bottom: {
     src: "/lab-left-card-bottom.png",
-    face: { w: 299, h: 179 },
+    face: { w: 167, h: 167 },
     pad: { l: 10, t: 5, r: 10, b: 15 },
   },
 } as const satisfies Record<string, CardPngSpec>;
@@ -204,49 +206,21 @@ const LEFT_CARD_PNG = {
 const RIGHT_CARD_PNG = {
   top: {
     src: "/lab-right-card-top.png",
-    face: { w: 299, h: 168 },
+    face: { w: 156, h: 156 },
     pad: { l: 10, t: 5, r: 10, b: 15 },
   },
   bottom: {
     src: "/lab-right-card-bottom.png",
-    face: { w: 298, h: 176 },
-    pad: { l: 10.5, t: 5.5, r: 10.5, b: 15.5 },
+    face: { w: 165, h: 165 },
+    pad: { l: 10, t: 5, r: 10, b: 15 },
   },
 } as const satisfies Record<string, CardPngSpec>;
 
-/**
- * Card copy. TL “Data privacy” is baked into the PNG — keep it, don’t overlay.
- * Other three fill empty white halves to match that typography.
- */
-const CARD_COPY = {
-  tl: {
-    title: "Data privacy",
-    support: "Keep your data locally or on EU servers",
-    side: "right" as const,
-    icon: "database" as const,
-    baked: true,
-  },
-  bl: {
-    title: "Operators stay in control",
-    support: "Approve every action before it runs",
-    side: "left" as const,
-    icon: "gauge" as const,
-    baked: false,
-  },
-  tr: {
-    title: "Early warning system",
-    support: "Spot drift before it becomes downtime",
-    side: "right" as const,
-    icon: "bell" as const,
-    baked: false,
-  },
-  br: {
-    title: "Calibration",
-    support: "Keep every reading true to the plant",
-    side: "left" as const,
-    icon: "sliders" as const,
-    baked: false,
-  },
+const CARD_ARIA = {
+  tl: "Runs",
+  bl: "Purpose",
+  tr: "Explore",
+  br: "Guards",
 } as const;
 
 function CardArt({ spec }: { spec: CardPngSpec }) {
@@ -267,7 +241,7 @@ function CardArt({ spec }: { spec: CardPngSpec }) {
         width: `${(shadowW / face.w) * 100}%`,
         height: `${(shadowH / face.h) * 100}%`,
         objectFit: "contain",
-        objectPosition: "center top",
+        objectPosition: "center center",
       }}
     />
   );
@@ -279,78 +253,6 @@ function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
 
 function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_PNG }) {
   return <CardArt spec={RIGHT_CARD_PNG[panel]} />;
-}
-
-function CardCopyIcon({ kind }: { kind: (typeof CARD_COPY)[keyof typeof CARD_COPY]["icon"] }) {
-  const common = {
-    width: 18,
-    height: 18,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.6,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true as const,
-  };
-  if (kind === "database") {
-    return (
-      <svg {...common}>
-        <ellipse cx="12" cy="5" rx="8" ry="3" />
-        <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
-        <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
-      </svg>
-    );
-  }
-  if (kind === "gauge") {
-    return (
-      <svg {...common}>
-        <path d="M12 15V9" />
-        <path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-4.2 7.6" />
-        <path d="M3.4 14A9 9 0 0 1 12 3" />
-        <circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  if (kind === "bell") {
-    return (
-      <svg {...common}>
-        <path d="M6.5 9a5.5 5.5 0 0 1 11 0c0 6 2.5 7.5 2.5 7.5H4S6.5 15 6.5 9" />
-        <path d="M10 19a2 2 0 0 0 4 0" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="M4 7h10" />
-      <path d="M16 7h4" />
-      <circle cx="14" cy="7" r="2" />
-      <path d="M4 17h4" />
-      <path d="M10 17h10" />
-      <circle cx="10" cy="17" r="2" />
-    </svg>
-  );
-}
-
-function CardCopy({
-  cardKey,
-}: {
-  cardKey: keyof typeof CARD_COPY;
-}) {
-  const copy = CARD_COPY[cardKey];
-  if (copy.baked) return null;
-  return (
-    <div
-      className={`lab-map-card-copy lab-map-card-copy--${copy.side}`}
-      aria-hidden="false"
-    >
-      <span className="lab-map-card-copy__icon">
-        <CardCopyIcon kind={copy.icon} />
-      </span>
-      <p className="lab-map-card-copy__title">{copy.title}</p>
-      <p className="lab-map-card-copy__support">{copy.support}</p>
-    </div>
-  );
 }
 
 const SIDE_PILL_META: Record<
@@ -1050,7 +952,7 @@ function DesktopMap({
                         variants={CARD_ENTRANCE_NO_Y}
                         initial={reduceMotion ? false : "hidden"}
                         animate="show"
-                        aria-label={`${CARD_COPY[cardKey].title}. ${CARD_COPY[cardKey].support}`}
+                        aria-label={CARD_ARIA[cardKey]}
                       >
                         {cardKey === "tl" ? (
                           <LeftCardArt panel="top" />
@@ -1061,7 +963,6 @@ function DesktopMap({
                         ) : cardKey === "br" ? (
                           <RightCardArt panel="bottom" />
                         ) : null}
-                        <CardCopy cardKey={cardKey} />
                       </motion.div>
                     </div>
                   </div>
@@ -1153,17 +1054,16 @@ function MobileStack() {
             </div>
           </div>
           <motion.div
-            className="lab-map-card lab-map-card--art relative w-full"
-            style={{ height: pill.height }}
+            className="lab-map-card lab-map-card--art relative mx-auto"
+            style={{ width: pill.height, height: pill.height }}
             custom={i}
             variants={CARD_ENTRANCE_NO_Y}
             initial={reduceMotion ? false : "hidden"}
             animate="show"
-            aria-label={`${CARD_COPY[pill.cardKey].title}. ${CARD_COPY[pill.cardKey].support}`}
+            aria-label={CARD_ARIA[pill.cardKey]}
           >
             {pill.left ? <LeftCardArt panel={pill.left} /> : null}
             {pill.right ? <RightCardArt panel={pill.right} /> : null}
-            <CardCopy cardKey={pill.cardKey} />
           </motion.div>
         </div>
       ))}
