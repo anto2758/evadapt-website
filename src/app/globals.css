@@ -100,6 +100,14 @@ html::-webkit-scrollbar {
     0 1px 2px rgba(40, 60, 90, 0.04);
 }
 
+/* Art cards: PNG includes Anton's layered shadow — no CSS chrome/clip. */
+.lab-map-card--art {
+  overflow: visible;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
 /*
  * Stable compositor layer for scroll-driven map chrome.
  * Do not set `transform` here — Framer Motion owns translateY; a CSS

@@ -64,11 +64,13 @@ const VB = { w: 1290, h: 490 };
 /** Black hub center in the exact SVG — pinned to DISC_CY at sticky-hold Y. */
 const HUB_Y = 416;
 
-/** Exact card rects from lab-mind-map-exact.svg */
+/**
+ * Card rects — left scaled to match right (tr/br). Arms hit the right edge.
+ */
 const CARD = {
-  tl: { x: 10.5, y: 5.5, w: 298, h: 146 },
+  tl: { x: 10, y: 1, w: 299, h: 168 },
   tr: { x: 981, y: 1, w: 299, h: 168 },
-  bl: { x: 10, y: 175, w: 299, h: 189 },
+  bl: { x: 10.5, y: 193.5, w: 298, h: 195 },
   br: { x: 981.5, y: 193.5, w: 298, h: 195 },
 } as const;
 
@@ -98,10 +100,10 @@ const FORK = {
 
 /** Arm only: T-end → card. Lives inside the per-branch shared transform group. */
 const ARM: readonly [string, string, string, string] = [
-  // 0 BL — Purpose
-  "M532 185.5C515.431 185.5 502 198.931 502 215.5V260C502 276.569 488.569 290 472 290H310",
-  // 1 TL — Runs
-  "M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V110.5C502.002 93.9315 488.57 80.5 472.002 80.5H308.5",
+  // 0 BL — Purpose (card right = 10.5+298)
+  "M532 185.5C515.431 185.5 502 198.931 502 215.5V260C502 276.569 488.569 290 472 290H308.5",
+  // 1 TL — Runs (card right = 10+299)
+  "M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V110.5C502.002 93.9315 488.57 80.5 472.002 80.5H309",
   // 2 BR — Guards
   "M758 185.5C774.569 185.5 788 198.931 788 215.5V260C788 276.569 801.431 290 818 290H979",
   // 3 TR — Explore
@@ -180,26 +182,40 @@ const CARD_ENTRANCE_NO_Y = {
 };
 
 /**
- * Source art: public/lab-left-cards.svg (viewBox 0 0 343 378).
- * Top panel ≈ y14–160; bottom ≈ y184–363. Crop to each card face and
- * stretch to the live CARD rect (right cards stay empty).
+ * Raster left cards (nested SVG <image> failed to paint). PNGs include
+ * Anton's layered drop shadow (filter pads from left-card-shadow.svg /
+ * source filter0/filter1). Face aligns to CARD; shadow bleeds outside.
  */
-const LEFT_CARD_ART = {
-  top: { viewBox: "34.5 14.5 298 146" },
-  bottom: { viewBox: "34 184 299 179" },
+const LEFT_CARD_PNG = {
+  top: {
+    src: "/lab-left-card-top.png",
+    // face 298×146 inside 319×167 shadow box
+    pad: { l: 10.5 / 298, t: 5.5 / 146, r: 10.5 / 298, b: 15.5 / 146 },
+  },
+  bottom: {
+    src: "/lab-left-card-bottom.png",
+    // face 299×179 inside 319×199 shadow box
+    pad: { l: 10 / 299, t: 5 / 179, r: 10 / 299, b: 15 / 179 },
+  },
 } as const;
 
-function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_ART }) {
-  const { viewBox } = LEFT_CARD_ART[panel];
+function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
+  const { src, pad } = LEFT_CARD_PNG[panel];
   return (
-    <svg
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox={viewBox}
-      preserveAspectRatio="none"
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
       aria-hidden="true"
-    >
-      <image href="/lab-left-cards.svg" width={343} height={378} />
-    </svg>
+      draggable={false}
+      className="pointer-events-none absolute max-w-none select-none"
+      style={{
+        left: `${-pad.l * 100}%`,
+        top: `${-pad.t * 100}%`,
+        width: `${(1 + pad.l + pad.r) * 100}%`,
+        height: `${(1 + pad.t + pad.b) * 100}%`,
+      }}
+    />
   );
 }
 
@@ -673,8 +689,8 @@ function DesktopMap({
 
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
-  /** Chrome stub: merge → deep vertical — same transform as forks (T sealed). */
-  const stemStubD = `M645 ${STEM_MERGE_Y}V${STEM_STUB_END_Y}`;
+  /** Chrome stub: above-merge → deep vertical — same transform as forks (T sealed). */
+  const stemStubD = `M645 ${STEM_STUB_TOP_Y}V${STEM_STUB_END_Y}`;
   /**
    * Centre-slow lower: hub → restTop (well below merge, inside stub).
    * Overlap with stub is STEM_JOIN_OVERLAP of pure vertical. Stretch moves
@@ -898,7 +914,11 @@ function DesktopMap({
                       }}
                     >
                       <motion.div
-                        className="lab-map-card relative h-full w-full overflow-hidden"
+                        className={
+                          cardKey === "tl" || cardKey === "bl"
+                            ? "lab-map-card lab-map-card--art relative h-full w-full"
+                            : "lab-map-card relative h-full w-full overflow-hidden"
+                        }
                         custom={branch.card}
                         variants={CARD_ENTRANCE_NO_Y}
                         initial={reduceMotion ? false : "hidden"}
@@ -972,7 +992,11 @@ function MobileStack() {
             </div>
           </div>
           <motion.div
-            className="lab-map-card relative h-[140px] w-full overflow-hidden"
+            className={
+              pill.art
+                ? "lab-map-card lab-map-card--art relative h-[168px] w-full"
+                : "lab-map-card relative h-[168px] w-full overflow-hidden"
+            }
             custom={i}
             variants={CARD_ENTRANCE_NO_Y}
             initial={reduceMotion ? false : "hidden"}
