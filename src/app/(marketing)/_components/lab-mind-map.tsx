@@ -26,16 +26,16 @@ import {
  * Vertical stem: ONE continuous path on the forks' chrome layer (unstickY).
  * Split stub+lower on two GPU layers left visible seams at the crotch and
  * through the chevron even with long SVG overlap. Single path shares the
- * forks' transform — no compositor misalignment. Bites up into the V; Lab
- * core + chevron sit opaque on top (no path gap). Stretch extends the BOTTOM
- * by chrome↔centre relative travel so the tip tracks the hub 1:1 (no lag /
- * overshoot). Fork curves never morph.
+ * forks' transform — no compositor misalignment. Top is exactly the V
+ * merge Y — never a leftover vertical above the crotch (EW-83/EW-85).
+ * Lab core + chevron sit opaque on top. Stretch extends the BOTTOM by
+ * chrome↔centre relative travel so the tip tracks the hub 1:1. Fork
+ * curves never morph.
  */
 const STEM_HUB_Y = 402; // HUB_Y (416) − hub radius (14)
+/** V crotch — stem must start here, not above (exact SVG uses V215.5). */
 const STEM_MERGE_Y = 215.5;
-/** Bite UP into the fork curves so the V crotch has no hairline gap. */
-const STEM_FORK_OVERLAP = 18;
-const STEM_TOP_Y = STEM_MERGE_Y - STEM_FORK_OVERLAP;
+const STEM_TOP_Y = STEM_MERGE_Y;
 const MAP_SCALE = 1.18;
 /**
  * Fallback map height (dvh) before ResizeObserver measures the real frame.
@@ -792,7 +792,7 @@ function DesktopMap({
   }, [stemStretchSvg]);
 
   /**
-   * One continuous stem on the forks' layer: crotch bite → hub rim.
+   * One continuous stem on the forks' layer: V merge → hub rim.
    * Stretch extends the BOTTOM as chrome unsticks so the tip tracks the hub
    * (hub rides centre-slow; path rides unstick with forks). Amount is
    * measured map-px → SVG so a fixed dvh constant cannot leave the tip short.
