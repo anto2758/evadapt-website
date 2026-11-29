@@ -166,6 +166,9 @@ html::-webkit-scrollbar {
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
+  /* Force a clip layer so icon corner pixels cannot paint past face radii. */
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 .lab-map-card-icon {
