@@ -18,7 +18,6 @@ import {
 } from "@/components/concentric-circles-background";
 import LightRays from "@/components/light-rays";
 
-import { BottomCirclesWash } from "./_components/bottom-circles-wash";
 import { LabApplyCta } from "./_components/lab-apply-cta";
 import { LabImpactStats } from "./_components/lab-impact-stats";
 import { LabMindMap } from "./_components/lab-mind-map";
@@ -344,13 +343,11 @@ export default function MarketingPage() {
       <LabScrollProvider>
         <StickyLabStage />
       </LabScrollProvider>
-      {/* After sticky lab runway: impact → roadmap → apply → footer. */}
+      {/* After sticky lab runway: impact → roadmap → apply (circles underlay) → footer. */}
       <LabImpactStats />
       <LabRoadmapTimeline />
       <LabApplyCta />
       <SiteFooter />
-      {/* Bottom rings — ~2/5 peeking up; same ConcentricCirclesBackground language. */}
-      <BottomCirclesWash />
     </MarketingPageShell>
   );
 }

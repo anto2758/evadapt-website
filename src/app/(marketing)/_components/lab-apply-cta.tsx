@@ -8,11 +8,13 @@ import {
 } from "framer-motion";
 import { useRef } from "react";
 
+import { BottomCirclesWash } from "./bottom-circles-wash";
 import Button1 from "./button1";
 import { useMarketingScrollSurface } from "./marketing-page-shell";
 
 /**
  * Closing CTA after the impact numbers — one job, one headline, one action.
+ * Concentric circles underlay (~2/5 peek) sits behind this section.
  */
 export function LabApplyCta() {
   const reduceMotion = useReducedMotion();
@@ -33,10 +35,12 @@ export function LabApplyCta() {
       ref={sectionRef}
       id="apply"
       aria-label="Apply to work with us"
-      className="relative z-[3] px-6 pb-28 pt-20 sm:px-10 sm:pb-36 sm:pt-28 lg:px-16"
+      className="relative z-[3] overflow-hidden px-6 pb-28 pt-20 sm:px-10 sm:pb-36 sm:pt-28 lg:px-16"
     >
+      {/* Circles underlay — ~2/5 peek behind Apply; not its own section. */}
+      <BottomCirclesWash />
       <motion.div
-        className="mx-auto flex max-w-[720px] flex-col items-start gap-6 sm:items-center sm:text-center"
+        className="relative z-[2] mx-auto flex max-w-[720px] flex-col items-start gap-6 sm:items-center sm:text-center"
         style={
           reduceMotion ? undefined : { y, opacity, translateZ: 0 }
         }

@@ -9,7 +9,6 @@ import {
 } from "framer-motion";
 import { useRef } from "react";
 
-import { BottomCirclesWash } from "./bottom-circles-wash";
 import { useMarketingScrollSurface } from "./marketing-page-shell";
 
 /**
@@ -181,12 +180,10 @@ export function LabRoadmapTimeline() {
       ref={sectionRef}
       id="roadmap"
       aria-label="Roadmap"
-      className="relative z-[3] overflow-hidden px-6 py-24 sm:px-10 sm:py-32 lg:px-16 lg:py-36"
+      className="relative z-[3] px-6 py-24 sm:px-10 sm:py-32 lg:px-16 lg:py-36"
     >
-      {/* Circles underlay — ~2/5 peek behind timeline; not its own section. */}
-      <BottomCirclesWash />
       <motion.div
-        className="relative z-[2] mx-auto max-w-[1100px]"
+        className="mx-auto max-w-[1100px]"
         style={reduceMotion ? undefined : { y, opacity, translateZ: 0 }}
       >
         <p className="m-0 mb-14 text-[13px] font-medium tracking-[-0.01em] text-[#7a8a9c] sm:mb-16">
