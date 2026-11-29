@@ -216,60 +216,44 @@ export function innerFadeOpacityAt(p: number): number {
 }
 
 /**
- * 2nd + 3rd smallest rings — same sticky-toward-mid as the centre disc
- * (same easeCenterSlow + same CENTER_TRAVEL_VH). Trail by remapping linear
- * unstick t with power > 1 before the ease: mid rises from the first scroll
- * after the gate (never parks while centre rises alone), just later than
- * centre. Framer must not invent the lag.
+ * Outermost ring exit travel (vh) — matches useCompositionUnstick (−100vh).
+ * Mid rings interpolate between this and the sticky centre travel.
  */
-/** Power on linear unstick t before easeCenterSlow — >1 = trail lag. */
-export const MID_RING_LAG_POWER = 1.65;
+export const OUTER_EXIT_VH = 100;
+
 /**
- * @deprecated Hard scroll-park delay removed (EW-70). Always 0 — mid rises
- * with centre from the gate; lag is MID_RING_LAG_POWER only.
+ * 2nd + 3rd smallest rings (indices 1–2) always sit between the nonsticky
+ * outermost (OUTER_EXIT_VH unstick) and the sticky-rising centre
+ * (CENTER_TRAVEL_VH ease-out). Natural fractions from outer → centre:
+ *   index 1 (larger mid)  → 1/3
+ *   index 2 (smaller mid) → 2/3
+ * Framer must not invent the spacing — Y is pure lerp of those two.
  */
+export const MID_RING_FRAC_NEAR_OUTER = 1 / 3;
+export const MID_RING_FRAC_NEAR_CENTRE = 2 / 3;
+/** Underbelly wash sits at the midpoint of the outer↔centre span. */
+export const MID_RING_FRAC_UNDERBELLY = 1 / 2;
+
+/**
+ * @deprecated Lag-power trail removed (EW-74). Mid Y is outer↔centre lerp.
+ * Kept so old imports resolve; value unused by motion.
+ */
+export const MID_RING_LAG_POWER = 1;
+/** @deprecated Hard park delay — always 0. */
 export const MID_RING_SCROLL_DELAY = 0;
 /** @deprecated alias of MID_RING_SCROLL_DELAY. */
 export const MID_RING_TRAIL_DELAY = MID_RING_SCROLL_DELAY;
-/** Same travel as centre (sticky toward the same mid). */
+/**
+ * @deprecated Mid no longer scales centre travel alone; lerp uses both ends.
+ */
 export const MID_RING_TRAVEL_FRAC = 1;
-/** Trail progress where mid-ring fade begins / completes. */
+/** Unstick progress where mid-ring fade begins / completes. */
 export const MID_RING_FADE_START = 0.12;
 export const MID_RING_FADE_END = 0.85;
 
-/**
- * Mid-stick progress from linear unstick t ∈ [0,1] — same easeCenterSlow as
- * centre, with t^MID_RING_LAG_POWER so mid trails without a sit-still window.
- */
-export function midRingTrailFromUnstickT(t: number): number {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  return easeCenterSlow(Math.pow(t, MID_RING_LAG_POWER));
-}
-
-/**
- * @deprecated use midRingTrailFromUnstickT — kept for call-site compat.
- * Interprets `c` as linear unstick t (not centre-eased progress).
- */
-export function midRingTrailFromCenter(c: number): number {
-  return midRingTrailFromUnstickT(c);
-}
-
-/**
- * 0→1 mid-stick progress for rings 1–2 from raw scroll.
- * Same easeCenterSlow as centreSlowProgressAt, lagged by MID_RING_LAG_POWER.
- * Frozen after UNSTICK_END.
- */
-export function midRingTrailProgressAt(p: number): number {
-  if (p <= UNSTICK_START) return 0;
-  if (p >= UNSTICK_END) return 1;
-  const t = (p - UNSTICK_START) / UNSTICK_SPAN;
-  return midRingTrailFromUnstickT(t);
-}
-
-/** Absolute upward travel (vh) for mid rings at progress p. */
-export function midRingTravelVhAt(p: number): number {
-  return CENTER_TRAVEL_VH * MID_RING_TRAVEL_FRAC * midRingTrailProgressAt(p);
+/** Absolute upward travel (vh) for the outermost ring at progress p. */
+export function outerExitVhAt(p: number): number {
+  return OUTER_EXIT_VH * unstickProgressAt(p);
 }
 
 /** Absolute upward travel (vh) for the centre disc at progress p. */
@@ -277,14 +261,69 @@ export function centerTravelVhAt(p: number): number {
   return CENTER_TRAVEL_VH * centerSlowProgressAt(p);
 }
 
-/** CSS vh Y for mid rings (upward, behind centre). */
-export function midRingTrailYAt(p: number): string {
-  return `${-midRingTravelVhAt(p)}vh`;
+/**
+ * Mid-ring upward travel (vh) — lerp(outer, centre, frac).
+ * frac=0 → outermost; frac=1 → centre; natural mid fracs are 1/3 and 2/3.
+ */
+export function midRingBetweenVhAt(p: number, frac: number): number {
+  const f = Math.min(1, Math.max(0, frac));
+  const outer = outerExitVhAt(p);
+  const centre = centerTravelVhAt(p);
+  return outer + f * (centre - outer);
 }
 
-/** Mid-ring opacity — holds, then fades out while trailing. */
+/** CSS vh Y for a mid ring at the given outer→centre fraction. */
+export function midRingBetweenYAt(p: number, frac: number): string {
+  return `${-midRingBetweenVhAt(p, frac)}vh`;
+}
+
+/**
+ * @deprecated use midRingBetweenVhAt(p, MID_RING_FRAC_NEAR_CENTRE).
+ * Was lag-power centre trail; now the near-centre mid fraction.
+ */
+export function midRingTravelVhAt(p: number): number {
+  return midRingBetweenVhAt(p, MID_RING_FRAC_NEAR_CENTRE);
+}
+
+/**
+ * @deprecated use midRingBetweenYAt.
+ */
+export function midRingTrailYAt(p: number): string {
+  return midRingBetweenYAt(p, MID_RING_FRAC_NEAR_CENTRE);
+}
+
+/**
+ * @deprecated Mid no longer has an independent 0→1 trail; unstick drives fade.
+ * Returns unstick progress for call-site compat.
+ */
+export function midRingTrailProgressAt(p: number): number {
+  return unstickProgressAt(p);
+}
+
+/**
+ * @deprecated use midRingBetweenVhAt — interprets t as unstick progress sample
+ * at UNSTICK_START + t * UNSTICK_SPAN with near-centre frac.
+ */
+export function midRingTrailFromUnstickT(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  const p = UNSTICK_START + t * UNSTICK_SPAN;
+  // Normalize to 0→1 of near-centre mid travel vs its end value.
+  const end = midRingBetweenVhAt(UNSTICK_END, MID_RING_FRAC_NEAR_CENTRE);
+  if (end <= 0) return 1;
+  return midRingBetweenVhAt(p, MID_RING_FRAC_NEAR_CENTRE) / end;
+}
+
+/**
+ * @deprecated alias of midRingTrailFromUnstickT.
+ */
+export function midRingTrailFromCenter(c: number): number {
+  return midRingTrailFromUnstickT(c);
+}
+
+/** Mid-ring opacity — holds, then fades out over unstick progress. */
 export function midRingFadeOpacityAt(p: number): number {
-  const t = midRingTrailProgressAt(p);
+  const t = unstickProgressAt(p);
   if (t <= MID_RING_FADE_START) return 1;
   if (t >= MID_RING_FADE_END) return 0;
   const u = (t - MID_RING_FADE_START) / (MID_RING_FADE_END - MID_RING_FADE_START);

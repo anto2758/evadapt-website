@@ -21,16 +21,20 @@ import LightRays from "@/components/light-rays";
 import { LabMindMap } from "./_components/lab-mind-map";
 import {
   LabScrollProvider,
+  MID_RING_FRAC_NEAR_CENTRE,
+  MID_RING_FRAC_NEAR_OUTER,
+  MID_RING_FRAC_UNDERBELLY,
   SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
-  useCenterSlowY,
+  useCenterSlowProgress,
+  useCenterSlowYFromProgress,
   useCompositionSettle,
   useCompositionUnstick,
   useInnerFadeOpacity,
   useLabScroll,
+  useMidRingBetweenY,
   useMidRingFadeOpacity,
-  useMidRingTrailY,
   useUnstickProgress,
 } from "./_components/lab-scroll";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
@@ -63,12 +67,36 @@ function StickyLabStage() {
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(unstickProgress);
   // Centre disc — scroll ease-out toward mid while chrome leaves.
-  const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
+  const centerSlowProgress = useCenterSlowProgress(
+    scrollYProgress,
+    reduceMotion
+  );
+  const centerSlowY = useCenterSlowYFromProgress(
+    centerSlowProgress,
+    reduceMotion
+  );
   // Innermost disc fades once it reaches ~mid-screen.
   const innerFadeOpacity = useInnerFadeOpacity(scrollYProgress, reduceMotion);
-  // 2nd+3rd smallest rings: same mid-rise as centre + lag power + fade.
-  const midRingY = useMidRingTrailY(scrollYProgress, reduceMotion);
-  const midRingOpacity = useMidRingFadeOpacity(scrollYProgress, reduceMotion);
+  // Mid rings: always between outer unstick Y and sticky centre Y (1/3, 2/3).
+  const midRing1Y = useMidRingBetweenY(
+    unstickProgress,
+    centerSlowProgress,
+    MID_RING_FRAC_NEAR_OUTER,
+    reduceMotion
+  );
+  const midRing2Y = useMidRingBetweenY(
+    unstickProgress,
+    centerSlowProgress,
+    MID_RING_FRAC_NEAR_CENTRE,
+    reduceMotion
+  );
+  const midUnderbellyY = useMidRingBetweenY(
+    unstickProgress,
+    centerSlowProgress,
+    MID_RING_FRAC_UNDERBELLY,
+    reduceMotion
+  );
+  const midRingOpacity = useMidRingFadeOpacity(unstickProgress, reduceMotion);
 
   const [raysOn, setRaysOn] = useState(true);
   useMotionValueEvent(unstickProgress, "change", (u) => {
@@ -176,15 +204,14 @@ function StickyLabStage() {
         ) : null}
 
         {/*
-          2nd+3rd smallest rings — same sticky-toward-mid as centre (same
-          easeCenterSlow + travel). Rise from the gate with more lag
-          (t^MID_RING_LAG_POWER); fade while trailing. Lag is f(scroll).
+          2nd+3rd smallest rings — Y = lerp(outer unstick, sticky centre)
+          at natural fractions 1/3 and 2/3. Always between those two ends.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
           style={{
             ...circlesStyle,
-            y: reduceMotion ? 0 : midRingY,
+            y: reduceMotion ? 0 : midRing1Y,
             opacity: reduceMotion ? 1 : midRingOpacity,
             translateZ: 0,
           }}
@@ -192,18 +219,34 @@ function StickyLabStage() {
           <div className="absolute inset-0">
             <ConcentricCirclesBackground
               scrollYProgress={scrollYProgress}
-              layer="mid"
+              layer="mid-1"
+            />
+          </div>
+        </motion.div>
+        <motion.div
+          className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
+          style={{
+            ...circlesStyle,
+            y: reduceMotion ? 0 : midRing2Y,
+            opacity: reduceMotion ? 1 : midRingOpacity,
+            translateZ: 0,
+          }}
+        >
+          <div className="absolute inset-0">
+            <ConcentricCirclesBackground
+              scrollYProgress={scrollYProgress}
+              layer="mid-2"
             />
           </div>
         </motion.div>
 
-        {/* Underbelly gradient trails with mid rings (not full chrome exit). */}
+        {/* Underbelly wash at the outer↔centre midpoint. */}
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
           style={{
             ...circlesStyle,
-            y: reduceMotion ? 0 : midRingY,
+            y: reduceMotion ? 0 : midUnderbellyY,
             opacity: reduceMotion ? 1 : midRingOpacity,
             translateZ: 0,
             background: `linear-gradient(180deg, transparent 58%, ${FIELD_COLOR} 78%, ${FIELD_COLOR} 100%)`,

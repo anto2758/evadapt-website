@@ -26,8 +26,8 @@ import {
   LINES_COMPLETE_AT,
   MID_RING_FADE_END,
   MID_RING_FADE_START,
-  MID_RING_TRAVEL_FRAC,
-  midRingTrailProgressAt,
+  midRingBetweenVhAt,
+  OUTER_EXIT_VH,
   SETTLE_AT,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
@@ -55,10 +55,15 @@ export {
   maxLineProgressAt,
   MID_RING_FADE_END,
   MID_RING_FADE_START,
+  MID_RING_FRAC_NEAR_CENTRE,
+  MID_RING_FRAC_NEAR_OUTER,
+  MID_RING_FRAC_UNDERBELLY,
   MID_RING_LAG_POWER,
   MID_RING_SCROLL_DELAY,
   MID_RING_TRAIL_DELAY,
   MID_RING_TRAVEL_FRAC,
+  midRingBetweenVhAt,
+  midRingBetweenYAt,
   midRingFadeOpacityAt,
   midRingTrailFromCenter,
   midRingTrailFromUnstickT,
@@ -66,6 +71,8 @@ export {
   midRingTrailYAt,
   midRingTravelVhAt,
   minLineProgressAt,
+  OUTER_EXIT_VH,
+  outerExitVhAt,
   scrollPhaseAt,
   SETTLE_AT,
   SETTLE_HUB_FRAC,
@@ -180,6 +187,20 @@ export function useCenterSlowProgress(
 }
 
 /**
+ * Centre disc Y from a centre-slow progress MV (share the spring with mid
+ * lerp so mid always sits between the same outer/centre samples).
+ */
+export function useCenterSlowYFromProgress(
+  centerProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  return useTransform(centerProgress, (c) => {
+    if (reduceMotion) return "0vh";
+    return `${-CENTER_TRAVEL_VH * c}vh`;
+  });
+}
+
+/**
  * Centre disc only — eases toward mid-screen while chrome leaves.
  */
 export function useCenterSlowY(
@@ -187,10 +208,7 @@ export function useCenterSlowY(
   reduceMotion: boolean | null
 ) {
   const progress = useCenterSlowProgress(scrollYProgress, reduceMotion);
-  return useTransform(progress, (c) => {
-    if (reduceMotion) return "0vh";
-    return `${-CENTER_TRAVEL_VH * c}vh`;
-  });
+  return useCenterSlowYFromProgress(progress, reduceMotion);
 }
 
 /**
@@ -212,38 +230,48 @@ export function useInnerFadeOpacity(
 }
 
 /**
- * Mid-ring (indices 1–2) mid-stick progress — same easeCenterSlow + travel
- * as centre, lagged via MID_RING_LAG_POWER (no park window, no extra spring).
+ * Mid-ring Y — lerp between nonsticky outermost (−OUTER_EXIT_VH × unstick)
+ * and sticky-rising centre (−CENTER_TRAVEL_VH × centre-slow) at `frac`
+ * (0 = outer, 1 = centre). Natural fracs: 1/3 and 2/3. No extra spring —
+ * uses the same sprung progress MVs as the two ends so Y always sits between.
  */
-export function useMidRingTrailProgress(
-  scrollYProgress: MotionValue<number>,
+export function useMidRingBetweenY(
+  unstickProgress: MotionValue<number>,
+  centerProgress: MotionValue<number>,
+  frac: number,
   reduceMotion: boolean | null
 ) {
-  return useTransform(scrollYProgress, (p) => {
-    if (reduceMotion) return 0;
-    return midRingTrailProgressAt(p);
+  return useTransform([unstickProgress, centerProgress], (values) => {
+    if (reduceMotion) return "0vh";
+    const u = values[0] as number;
+    const c = values[1] as number;
+    const f = Math.min(1, Math.max(0, frac));
+    const outer = -OUTER_EXIT_VH * u;
+    const centre = -CENTER_TRAVEL_VH * c;
+    return `${outer + f * (centre - outer)}vh`;
   });
 }
 
-/** Mid-ring Y — rises toward mid with centre, trailing (never parked). */
+/**
+ * @deprecated use useMidRingBetweenY with MID_RING_FRAC_NEAR_CENTRE.
+ * Pure scroll sample (no spring) — kept for call-site compat.
+ */
 export function useMidRingTrailY(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  const progress = useMidRingTrailProgress(scrollYProgress, reduceMotion);
-  return useTransform(progress, (t) => {
+  return useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return "0vh";
-    return `${-CENTER_TRAVEL_VH * MID_RING_TRAVEL_FRAC * t}vh`;
+    return `${-midRingBetweenVhAt(p, 2 / 3)}vh`;
   });
 }
 
-/** Mid-ring opacity — fades out while trailing behind centre. */
+/** Mid-ring opacity — fades out over unstick (same gate as chrome leave). */
 export function useMidRingFadeOpacity(
-  scrollYProgress: MotionValue<number>,
+  unstickProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  const progress = useMidRingTrailProgress(scrollYProgress, reduceMotion);
-  return useTransform(progress, (t) => {
+  return useTransform(unstickProgress, (t) => {
     if (reduceMotion) return 1;
     if (t <= MID_RING_FADE_START) return 1;
     if (t >= MID_RING_FADE_END) return 0;

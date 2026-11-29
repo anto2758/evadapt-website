@@ -35,15 +35,15 @@ import {
   innerFadeOpacityAt,
   MID_RING_FADE_END,
   MID_RING_FADE_START,
-  MID_RING_LAG_POWER,
-  MID_RING_SCROLL_DELAY,
-  MID_RING_TRAVEL_FRAC,
+  MID_RING_FRAC_NEAR_CENTRE,
+  MID_RING_FRAC_NEAR_OUTER,
+  MID_RING_FRAC_UNDERBELLY,
+  OUTER_EXIT_VH,
   centerTravelVhAt,
+  midRingBetweenVhAt,
+  midRingBetweenYAt,
   midRingFadeOpacityAt,
-  midRingTrailFromUnstickT,
-  midRingTrailProgressAt,
-  midRingTrailYAt,
-  midRingTravelVhAt,
+  outerExitVhAt,
   stemStretchAt,
 } from "./lab-timing.ts";
 
@@ -295,106 +295,116 @@ assert(
   "stem stretch must keep rising"
 );
 
-// Mid rings (indices 1–2): same easeCenterSlow + travel as centre, continuous lag.
+// Mid rings (indices 1–2): always between outer exit and sticky centre.
 assert(
-  MID_RING_LAG_POWER > 1 && MID_RING_LAG_POWER <= 2.2,
-  `MID_RING_LAG_POWER must trail (>1), got ${MID_RING_LAG_POWER}`
+  nearly(OUTER_EXIT_VH, 100),
+  `OUTER_EXIT_VH must match chrome unstick (−100vh), got ${OUTER_EXIT_VH}`
 );
 assert(
-  nearly(MID_RING_SCROLL_DELAY, 0),
-  "hard park delay must be 0 — mid rises with centre from the gate"
+  nearly(MID_RING_FRAC_NEAR_OUTER, 1 / 3),
+  `near-outer mid frac must be 1/3, got ${MID_RING_FRAC_NEAR_OUTER}`
 );
 assert(
-  nearly(MID_RING_TRAVEL_FRAC, 1),
-  `MID_RING_TRAVEL_FRAC must match centre travel, got ${MID_RING_TRAVEL_FRAC}`
+  nearly(MID_RING_FRAC_NEAR_CENTRE, 2 / 3),
+  `near-centre mid frac must be 2/3, got ${MID_RING_FRAC_NEAR_CENTRE}`
 );
 assert(
-  nearly(midRingTrailFromUnstickT(0), 0),
-  "mid at rest at gate"
+  nearly(MID_RING_FRAC_UNDERBELLY, 1 / 2),
+  `underbelly frac must be 1/2, got ${MID_RING_FRAC_UNDERBELLY}`
 );
 assert(
-  nearly(midRingTrailFromUnstickT(1), 1),
-  "mid reaches full mid-stick by end of unstick t"
+  MID_RING_FRAC_NEAR_OUTER < MID_RING_FRAC_UNDERBELLY &&
+    MID_RING_FRAC_UNDERBELLY < MID_RING_FRAC_NEAR_CENTRE,
+  "natural fracs must order outer → underbelly → centre"
 );
-// Same ease family: easeCenterSlow(t^lag) — rises immediately, trails centre.
-{
-  const earlyT = 0.12;
-  const midEarly = midRingTrailFromUnstickT(earlyT);
-  const centerEarly = easeCenterSlow(earlyT);
-  assert(midEarly > 0, "mid must rise early (not park while centre rises)");
-  assert(
-    midEarly < centerEarly,
-    `mid must trail centre early (mid=${midEarly} centre=${centerEarly})`
-  );
-  assert(
-    nearly(midEarly, easeCenterSlow(Math.pow(earlyT, MID_RING_LAG_POWER))),
-    "mid must be easeCenterSlow(t^LAG_POWER)"
-  );
-}
-{
-  const midT = 0.5;
-  assert(
-    nearly(
-      midRingTrailFromUnstickT(midT),
-      easeCenterSlow(Math.pow(midT, MID_RING_LAG_POWER))
-    ),
-    "mid reuses easeCenterSlow after power remap"
-  );
-}
 assert(
-  nearly(midRingTrailProgressAt(UNSTICK_START), 0),
+  nearly(midRingBetweenVhAt(UNSTICK_START, MID_RING_FRAC_NEAR_OUTER), 0),
   "mid rings at rest at unstick gate"
 );
 assert(
-  midRingTrailProgressAt(midExit) < centerSlowProgressAt(midExit),
-  "mid rings must lag centre-slow at mid exit"
+  nearly(midRingBetweenVhAt(UNSTICK_START, MID_RING_FRAC_NEAR_CENTRE), 0),
+  "near-centre mid at rest at gate"
+);
+// Endpoints of the lerp.
+assert(
+  nearly(midRingBetweenVhAt(midExit, 0), outerExitVhAt(midExit)),
+  "frac 0 must equal outermost"
 );
 assert(
-  midRingTrailProgressAt(midExit) > 0,
-  "mid rings must already be rising at mid exit (not parked)"
+  nearly(midRingBetweenVhAt(midExit, 1), centerTravelVhAt(midExit)),
+  "frac 1 must equal sticky centre"
 );
 assert(
-  nearly(midRingTrailProgressAt(UNSTICK_END), 1),
-  "mid rings reach trail end by UNSTICK_END"
-);
-assert(
-  midRingTrailYAt(UNSTICK_END) === midRingTrailYAt(0.99),
+  midRingBetweenYAt(UNSTICK_END, MID_RING_FRAC_NEAR_OUTER) ===
+    midRingBetweenYAt(0.99, MID_RING_FRAC_NEAR_OUTER),
   "mid-ring Y freezes after mid-phase"
 );
-// Absolute travel: mid behind centre while moving (same end travel).
+// Always between outer and centre while both are moving apart.
 for (let i = 1; i < 200; i++) {
   const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
-  const midVh = midRingTravelVhAt(p);
-  const centerVh = centerTravelVhAt(p);
+  const outer = outerExitVhAt(p);
+  const centre = centerTravelVhAt(p);
+  const mid1 = midRingBetweenVhAt(p, MID_RING_FRAC_NEAR_OUTER);
+  const mid2 = midRingBetweenVhAt(p, MID_RING_FRAC_NEAR_CENTRE);
+  const midHalf = midRingBetweenVhAt(p, MID_RING_FRAC_UNDERBELLY);
+  const lo = Math.min(outer, centre);
+  const hi = Math.max(outer, centre);
   assert(
-    midVh <= centerVh + 1e-9,
-    `mid must trail centre (mid=${midVh}vh centre=${centerVh}vh at p=${p})`
+    mid1 >= lo - 1e-9 && mid1 <= hi + 1e-9,
+    `mid-1 must sit between outer/centre (mid1=${mid1} outer=${outer} centre=${centre} at p=${p})`
   );
-  if (midVh > 1e-9 && midRingFadeOpacityAt(p) > 0.05 && p < UNSTICK_END - 1e-6) {
+  assert(
+    mid2 >= lo - 1e-9 && mid2 <= hi + 1e-9,
+    `mid-2 must sit between outer/centre (mid2=${mid2} outer=${outer} centre=${centre} at p=${p})`
+  );
+  assert(
+    midHalf >= lo - 1e-9 && midHalf <= hi + 1e-9,
+    `underbelly must sit between outer/centre at p=${p}`
+  );
+  if (Math.abs(outer - centre) > 1e-6 && p < UNSTICK_END - 1e-6) {
     assert(
-      midVh < centerVh,
-      `visible mid must be strictly behind centre at p=${p}`
+      mid1 !== outer && mid1 !== centre,
+      `mid-1 must be strictly between at p=${p}`
+    );
+    assert(
+      mid2 !== outer && mid2 !== centre,
+      `mid-2 must be strictly between at p=${p}`
+    );
+    assert(
+      Math.abs(mid1 - outer) < Math.abs(mid2 - outer),
+      `mid-1 (1/3) must be closer to outer than mid-2 at p=${p}`
+    );
+    assert(
+      Math.abs(mid2 - centre) < Math.abs(mid1 - centre),
+      `mid-2 (2/3) must be closer to centre than mid-1 at p=${p}`
     );
   }
+  assert(
+    nearly(mid1, outer + MID_RING_FRAC_NEAR_OUTER * (centre - outer)),
+    `mid-1 must be exact lerp at p=${p}`
+  );
+  assert(
+    nearly(mid2, outer + MID_RING_FRAC_NEAR_CENTRE * (centre - outer)),
+    `mid-2 must be exact lerp at p=${p}`
+  );
 }
-assert(
-  nearly(midRingTravelVhAt(UNSTICK_END), centerTravelVhAt(UNSTICK_END)),
-  "mid end travel matches centre (same sticky-toward-mid)"
-);
-// Early unstick scroll: centre rising AND mid rising (no sit-still mid).
+// Early unstick: both ends moving; mids strictly between (centre ease-out
+// may briefly lead outer smoothstep — lerp still holds).
 {
   const earlyP = UNSTICK_START + 0.08 * UNSTICK_SPAN;
+  const outer = outerExitVhAt(earlyP);
+  const centre = centerTravelVhAt(earlyP);
+  const mid1 = midRingBetweenVhAt(earlyP, MID_RING_FRAC_NEAR_OUTER);
+  const mid2 = midRingBetweenVhAt(earlyP, MID_RING_FRAC_NEAR_CENTRE);
+  assert(outer > 0.2, `outer must have started leaving early, got ${outer}`);
+  assert(centre > 0.5, `centre must have started rising early, got ${centre}`);
   assert(
-    centerTravelVhAt(earlyP) > 0.5,
-    "centre must have started rising early after gate"
+    mid1 > Math.min(outer, centre) && mid1 < Math.max(outer, centre),
+    `early mid-1 must sit between (mid1=${mid1} outer=${outer} centre=${centre})`
   );
   assert(
-    midRingTravelVhAt(earlyP) > 0.15,
-    `mid must rise with centre early, got ${midRingTravelVhAt(earlyP)}vh`
-  );
-  assert(
-    midRingTravelVhAt(earlyP) < centerTravelVhAt(earlyP),
-    "early mid must still trail centre"
+    mid2 > Math.min(outer, centre) && mid2 < Math.max(outer, centre),
+    `early mid-2 must sit between (mid2=${mid2} outer=${outer} centre=${centre})`
   );
 }
 assert(
@@ -406,11 +416,11 @@ assert(
   "mid rings fully faded by end of mid-phase"
 );
 {
-  // Partial fade while trailing.
+  // Partial fade while leaving (unstick-driven).
   let pTrail = UNSTICK_START;
   for (let i = 0; i <= 200; i++) {
     const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
-    const t = midRingTrailProgressAt(p);
+    const t = unstickProgressAt(p);
     if (t > MID_RING_FADE_START && t < MID_RING_FADE_END) {
       pTrail = p;
       break;
@@ -419,11 +429,15 @@ assert(
   const op = midRingFadeOpacityAt(pTrail);
   assert(
     op < 1 && op > 0,
-    `mid-ring fade must be partial while trailing, got ${op} at p=${pTrail}`
+    `mid-ring fade must be partial while leaving, got ${op} at p=${pTrail}`
   );
+  const outer = outerExitVhAt(pTrail);
+  const centre = centerTravelVhAt(pTrail);
+  const mid1 = midRingBetweenVhAt(pTrail, MID_RING_FRAC_NEAR_OUTER);
   assert(
-    midRingTravelVhAt(pTrail) < centerTravelVhAt(pTrail),
-    "fade sample must still be trailing centre"
+    mid1 >= Math.min(outer, centre) - 1e-9 &&
+      mid1 <= Math.max(outer, centre) + 1e-9,
+    "fade sample mid must still sit between outer and centre"
   );
 }
 

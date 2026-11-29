@@ -441,7 +441,8 @@ export function useInnermostRingLift(
  * Soft discs + field. `layer` splits rings by exit behaviour:
  * - `field`: wash + dust + grain only (pinned under everything)
  * - `outer`: ring 0 only — leaves with chrome unstick
- * - `mid`: rings 1–2 (2nd+3rd smallest) — trail centre + fade (HTML wrapper)
+ * - `mid`: rings 1–2 (both) — outer↔centre lerp (HTML wrappers)
+ * - `mid-1` / `mid-2`: single mid ring (frac 1/3 / 2/3 wrappers)
  * - `inner`: ring 3 — centre-slow + fade
  * - `all`: everything (tests / reduced-motion fallback)
  */
@@ -453,7 +454,7 @@ export function ConcentricCirclesBackground({
   scrollYProgress: MotionValue<number>;
   /** 0→1 eased unstick; kept for overlay helper compatibility. */
   unstickProgress?: MotionValue<number>;
-  layer?: "all" | "field" | "outer" | "mid" | "inner";
+  layer?: "all" | "field" | "outer" | "mid" | "mid-1" | "mid-2" | "inner";
 }) {
   const reduceMotion = useReducedMotion();
   // Fixed 4 rings — hooks called unconditionally in order.
@@ -470,7 +471,10 @@ export function ConcentricCirclesBackground({
 
   const showField = layer === "all" || layer === "field";
   const showOuter = layer === "all" || layer === "outer";
-  const showMid = layer === "all" || layer === "mid";
+  const showMid1 =
+    layer === "all" || layer === "mid" || layer === "mid-1";
+  const showMid2 =
+    layer === "all" || layer === "mid" || layer === "mid-2";
   const showInner = layer === "all" || layer === "inner";
 
   return (
@@ -542,20 +546,23 @@ export function ConcentricCirclesBackground({
           />
         ) : null}
 
-        {showMid
-          ? RINGS.slice(1, 3).map((ring, i) => {
-              const index = i + 1;
-              return (
-                <Disc
-                  key={ring.r}
-                  ring={ring}
-                  index={index}
-                  y={reduceMotion ? undefined : lifts[index]}
-                  reduceMotion={reduceMotion}
-                />
-              );
-            })
-          : null}
+        {showMid1 ? (
+          <Disc
+            ring={RINGS[1]!}
+            index={1}
+            y={reduceMotion ? undefined : lifts[1]}
+            reduceMotion={reduceMotion}
+          />
+        ) : null}
+
+        {showMid2 ? (
+          <Disc
+            ring={RINGS[2]!}
+            index={2}
+            y={reduceMotion ? undefined : lifts[2]}
+            reduceMotion={reduceMotion}
+          />
+        ) : null}
 
         {showInner ? (
           <Disc
