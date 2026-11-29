@@ -221,14 +221,33 @@ function centerFadeStops(
   );
 }
 
+/**
+ * Load/refresh only — outer → inner stagger. Nested under scroll `y` so
+ * entrance translate never fights ringLift / exit MotionValues.
+ */
+const RING_ENTRANCE = {
+  hidden: { opacity: 0, y: 36 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: 0.06 + i * 0.13,
+      duration: 0.72,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  }),
+};
+
 function Disc({
   ring,
   index,
   y,
+  reduceMotion,
 }: {
   ring: Ring;
   index: number;
   y?: MotionValue<number>;
+  reduceMotion: boolean | null;
 }) {
   const farId = `sh-far-${index}`;
   const nearId = `sh-near-${index}`;
@@ -307,8 +326,21 @@ function Disc({
     </>
   );
 
-  if (!y) return <g>{body}</g>;
-  return <motion.g style={{ y }}>{body}</motion.g>;
+  if (reduceMotion) return <g>{body}</g>;
+
+  const entrance = (
+    <motion.g
+      custom={index}
+      variants={RING_ENTRANCE}
+      initial="hidden"
+      animate="show"
+    >
+      {body}
+    </motion.g>
+  );
+
+  if (!y) return entrance;
+  return <motion.g style={{ y }}>{entrance}</motion.g>;
 }
 
 /**
@@ -506,6 +538,7 @@ export function ConcentricCirclesBackground({
             ring={RINGS[0]!}
             index={0}
             y={reduceMotion ? undefined : lifts[0]}
+            reduceMotion={reduceMotion}
           />
         ) : null}
 
@@ -518,6 +551,7 @@ export function ConcentricCirclesBackground({
                   ring={ring}
                   index={index}
                   y={reduceMotion ? undefined : lifts[index]}
+                  reduceMotion={reduceMotion}
                 />
               );
             })
@@ -528,6 +562,7 @@ export function ConcentricCirclesBackground({
             ring={RINGS[3]!}
             index={3}
             y={reduceMotion ? undefined : lifts[3]}
+            reduceMotion={reduceMotion}
           />
         ) : null}
       </svg>

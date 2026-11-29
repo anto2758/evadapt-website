@@ -235,6 +235,7 @@ function StickyLabStage() {
           Hero rides settleY with the low composition: resting sits in the
           calm lower hero band (air under nav, hub/cards lower). Tiny rise
           then sticky hold; leaves only with unstickY after lines + buffer.
+          Entrance is nested so translate+fade never fights unstickY.
         */}
         <motion.h1
           data-marketing-hero
@@ -243,27 +244,38 @@ function StickyLabStage() {
           className="pointer-events-auto absolute inset-x-4 top-[calc(14vh-60px)] z-[5] mx-auto max-w-[16ch] text-center text-[42px] font-medium leading-[0.94] tracking-[-0.055em] text-[#1c2430] sm:inset-x-8 sm:top-[calc(13vh-60px)] sm:max-w-[14ch] sm:text-[64px] lg:inset-x-10 lg:top-[calc(12vh-60px)] lg:text-[80px] lab-gpu-layer"
           style={reduceMotion ? undefined : { y: unstickY, translateZ: 0 }}
         >
-          <span
-            className="italic tracking-normal"
-            style={{
-              fontFamily: "var(--font-lora)",
-              fontStyle: "italic",
-              color: "#1a4f8c",
+          <motion.span
+            className="block"
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: 0.38,
+              duration: 0.9,
+              ease: [0.22, 1, 0.36, 1],
             }}
           >
-            Evadapt
-          </span>{" "}
-          <span
-            style={{
-              backgroundImage:
-                "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              color: "transparent",
-            }}
-          >
-            Adaptive control for living processes.
-          </span>
+            <span
+              className="italic tracking-normal"
+              style={{
+                fontFamily: "var(--font-lora)",
+                fontStyle: "italic",
+                color: "#1a4f8c",
+              }}
+            >
+              Evadapt
+            </span>{" "}
+            <span
+              style={{
+                backgroundImage:
+                  "linear-gradient(175deg, #171c24 0%, #3a4656 52%, #627388 100%)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+              }}
+            >
+              Adaptive control for living processes.
+            </span>
+          </motion.span>
         </motion.h1>
 
         {/* Mind-map: black hub on innermost disc center. */}
