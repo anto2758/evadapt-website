@@ -149,14 +149,16 @@ function StickyLabStage() {
         </div>
 
         {/*
-          Outermost ring leaves with chrome (unstick). Mid rings
-          (indices 1–2) trail the centre on their own wrapper below.
+          Outermost ring leaves with chrome (unstick) and fades on the same
+          opacity curve as mid rings — sharp at rest, soft only while exiting.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 lab-gpu-layer"
+          data-lab-outer-rings
           style={{
             ...circlesStyle,
             y: reduceMotion ? 0 : unstickY,
+            opacity: reduceMotion ? 1 : midRingOpacity,
             translateZ: 0,
           }}
         >

@@ -56,27 +56,22 @@ export const FIELD_COLOR = "#FAFCFE";
 /**
  * Soft neumorphic rings: inverted cool palette (outer closest to white,
  * stepping blue-ish inward) + outer drop shadows / upper rim highlights.
- * Outermost fill blends radially into FIELD_COLOR so the perimeter dissolves
- * (not a hard thin cut). Underbelly still uses the page.tsx overlay.
+ * Outermost stays sharp at rest (same Disc as siblings). Exit fade is opacity
+ * on the page.tsx wrapper — same curve as mid rings — not a permanent soft rim.
+ * Underbelly still uses the page.tsx overlay.
  */
-/**
- * Feather width (SVG units) for the soft radial dissolve at the outer rim.
- * Kept inside the outermost band only (outside the r=560 ring + margin) so
- * inner neumorphic ridges stay crisp and only the perimeter dissolves.
- */
-const OUTER_EDGE_FEATHER = 140;
 
 const RINGS: Ring[] = [
   {
     r: 720,
     body: "#F2F4FA",
-    farBlur: 56,
-    farOp: 0.012,
-    nearBlur: 12,
-    nearOp: 0.014,
-    rimPeak: 0.4,
-    rimWidth: 1.4,
-    shadePeak: 0.035,
+    farBlur: 48,
+    farOp: 0.022,
+    nearBlur: 10,
+    nearOp: 0.024,
+    rimPeak: 0.82,
+    rimWidth: 2.1,
+    shadePeak: 0.06,
   },
   {
     r: 560,
@@ -261,36 +256,14 @@ function Disc({
   const shadeGradId = `shade-g-${index}`;
   const rimBlurId = `rim-b-${index}`;
   const shadeBlurId = `shade-b-${index}`;
-  const bodyFadeId = `body-fade-${index}`;
   const rimStart = -174;
   const rimEnd = -6;
-  /** Outermost disc: body → FIELD_COLOR so the rim matches the page field. */
-  const dissolveOuter = index === 0;
-  const solidEnd = Math.max(0, (ring.r - OUTER_EDGE_FEATHER) / ring.r);
-  const mid = Math.max(solidEnd, (ring.r - OUTER_EDGE_FEATHER * 0.55) / ring.r);
-  const late = Math.max(mid, (ring.r - OUTER_EDGE_FEATHER * 0.22) / ring.r);
 
   const body = (
     <>
       <defs>
         {shadowOnlyFilter(farId, ring.r, ring.farBlur, ring.farOp, 2.5)}
         {shadowOnlyFilter(nearId, ring.r, ring.nearBlur, ring.nearOp, 0.6)}
-
-        {dissolveOuter ? (
-          <radialGradient
-            id={bodyFadeId}
-            gradientUnits="userSpaceOnUse"
-            cx={CX}
-            cy={CY}
-            r={ring.r}
-          >
-            <stop offset="0" stopColor={ring.body} />
-            <stop offset={solidEnd} stopColor={ring.body} />
-            <stop offset={mid} stopColor="#F2F6FA" />
-            <stop offset={late} stopColor="#F7FAFC" />
-            <stop offset="1" stopColor={FIELD_COLOR} />
-          </radialGradient>
-        ) : null}
 
         {centerFadeStops(rimGradId, "#FFFFFF", ring.rimPeak, ring.r / MAX_RING_R)}
         {centerFadeStops(shadeGradId, "#3d5f82", ring.shadePeak, ring.r / MAX_RING_R)}
@@ -317,96 +290,40 @@ function Disc({
         >
           <feGaussianBlur stdDeviation="10" />
         </filter>
-
-        {dissolveOuter ? (
-          <>
-            <radialGradient
-              id="outer-edge-halo"
-              gradientUnits="userSpaceOnUse"
-              cx={CX}
-              cy={CY}
-              r={MAX_RING_R + 56}
-            >
-              <stop
-                offset={MAX_RING_R / (MAX_RING_R + 56)}
-                stopColor={FIELD_COLOR}
-                stopOpacity="0"
-              />
-              <stop
-                offset={(MAX_RING_R + 18) / (MAX_RING_R + 56)}
-                stopColor={FIELD_COLOR}
-                stopOpacity="0.55"
-              />
-              <stop offset="1" stopColor={FIELD_COLOR} stopOpacity="0.92" />
-            </radialGradient>
-            <filter
-              id="outer-halo-soft"
-              x={CX - MAX_RING_R - 100}
-              y={CY - MAX_RING_R - 100}
-              width={MAX_RING_R * 2 + 200}
-              height={MAX_RING_R * 2 + 200}
-              filterUnits="userSpaceOnUse"
-              colorInterpolationFilters="sRGB"
-            >
-              <feGaussianBlur stdDeviation="18" />
-            </filter>
-          </>
-        ) : null}
       </defs>
 
-      {/* Soft layered drop shadows — skip hard alpha on outermost (reads as a thin cut). */}
-      {dissolveOuter ? null : (
-        <>
-          <circle cx={CX} cy={CY} r={ring.r} fill="#000" filter={`url(#${farId})`} />
-          <circle cx={CX} cy={CY} r={ring.r} fill="#000" filter={`url(#${nearId})`} />
-        </>
-      )}
-      <circle
-        cx={CX}
-        cy={CY}
-        r={ring.r}
-        fill={dissolveOuter ? `url(#${bodyFadeId})` : ring.body}
+      {/* Soft layered drop shadows — neumorphic ridge, not a color wipe. */}
+      <circle cx={CX} cy={CY} r={ring.r} fill="#000" filter={`url(#${farId})`} />
+      <circle cx={CX} cy={CY} r={ring.r} fill="#000" filter={`url(#${nearId})`} />
+      <circle cx={CX} cy={CY} r={ring.r} fill={ring.body} />
+
+      {/* Soft cool shade under the rim — subtle volume. */}
+      <path
+        d={arcPath(ring.r - 16, rimStart, rimEnd)}
+        fill="none"
+        stroke={`url(#${shadeGradId})`}
+        strokeWidth={32}
+        strokeLinecap="butt"
+        filter={`url(#${shadeBlurId})`}
       />
 
-      {/* Soft cool shade + rim bloom — outermost is body-fade only (no hairline). */}
-      {dissolveOuter ? null : (
-        <>
-          <path
-            d={arcPath(ring.r - 16, rimStart, rimEnd)}
-            fill="none"
-            stroke={`url(#${shadeGradId})`}
-            strokeWidth={32}
-            strokeLinecap="butt"
-            filter={`url(#${shadeBlurId})`}
-          />
-          <path
-            d={arcPath(ring.r - 0.4, rimStart, rimEnd)}
-            fill="none"
-            stroke={`url(#${rimGradId})`}
-            strokeWidth={ring.rimWidth * 3.0}
-            strokeLinecap="butt"
-            opacity={0.42}
-            filter={`url(#${rimBlurId})`}
-          />
-          <path
-            d={arcPath(ring.r - 0.25, rimStart, rimEnd)}
-            fill="none"
-            stroke={`url(#${rimGradId})`}
-            strokeWidth={ring.rimWidth}
-            strokeLinecap="butt"
-          />
-        </>
-      )}
-
-      {dissolveOuter ? (
-        <circle
-          cx={CX}
-          cy={CY}
-          r={MAX_RING_R + 56}
-          fill="url(#outer-edge-halo)"
-          filter="url(#outer-halo-soft)"
-        />
-      ) : null}
+      {/* Light feathered bloom, then thinner crisp hairline. */}
+      <path
+        d={arcPath(ring.r - 0.4, rimStart, rimEnd)}
+        fill="none"
+        stroke={`url(#${rimGradId})`}
+        strokeWidth={ring.rimWidth * 3.0}
+        strokeLinecap="butt"
+        opacity={0.42}
+        filter={`url(#${rimBlurId})`}
+      />
+      <path
+        d={arcPath(ring.r - 0.25, rimStart, rimEnd)}
+        fill="none"
+        stroke={`url(#${rimGradId})`}
+        strokeWidth={ring.rimWidth}
+        strokeLinecap="butt"
+      />
     </>
   );
 
