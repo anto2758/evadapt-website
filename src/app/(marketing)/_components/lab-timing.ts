@@ -329,12 +329,25 @@ export function midRingFadeOpacityAt(p: number): number {
 }
 
 /**
- * Stem stretch 0→1 from unstick progress. Ease-in t^1.6 — lags fork leave a
- * touch more so the tip doesn't yank; still faster than pure t².
+ * Relative chrome↔centre travel the stem must grow (vh). Tip rides the
+ * forks' −OUTER_EXIT_VH layer while the hub rides −CENTER_TRAVEL_VH — extend
+ * by the difference so the tip stays glued (no 100vh overshoot).
+ */
+export const STEM_RELATIVE_EXIT_VH = OUTER_EXIT_VH - CENTER_TRAVEL_VH;
+
+/**
+ * Map-frame height (dvh) → SVG Y units for the relative stem stretch.
+ */
+export function stemUnstickSvg(mapHDvh: number, vbH: number): number {
+  return (STEM_RELATIVE_EXIT_VH / mapHDvh) * vbH;
+}
+
+/**
+ * Stem stretch 0→1 from unstick progress. Identity with shared unstick —
+ * no power-curve lag or catch-up overshoot vs the hub.
  */
 export function stemStretchAt(unstickEased: number): number {
-  const t = Math.min(1, Math.max(0, unstickEased));
-  return Math.pow(t, 1.6);
+  return Math.min(1, Math.max(0, unstickEased));
 }
 
 /** Single line window progress 0→1 for a scrollYProgress sample. */

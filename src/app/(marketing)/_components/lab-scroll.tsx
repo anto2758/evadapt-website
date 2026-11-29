@@ -80,6 +80,8 @@ export {
   SETTLE_RISE_VH,
   settleProgressAt,
   stemStretchAt,
+  stemUnstickSvg,
+  STEM_RELATIVE_EXIT_VH,
   UNSTICK_BUFFER,
   UNSTICK_END,
   UNSTICK_SPAN,

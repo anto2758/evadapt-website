@@ -45,6 +45,9 @@ import {
   midRingFadeOpacityAt,
   outerExitVhAt,
   stemStretchAt,
+  stemUnstickSvg,
+  STEM_RELATIVE_EXIT_VH,
+  CENTER_TRAVEL_VH,
 } from "./lab-timing.ts";
 
 function assert(cond: boolean, msg: string) {
@@ -295,24 +298,28 @@ assert(
   "centre Y must freeze after mid-phase through deep scroll"
 );
 
-// Stem stretch ease-in t^1.6 — lags linear, faster than t².
+// Stem stretch is 1:1 with unstick — no power-curve lag / catch-up overshoot.
 assert(nearly(stemStretchAt(0), 0), "stem stretch starts at 0");
 assert(nearly(stemStretchAt(1), 1), "stem stretch reaches 1");
 assert(
-  stemStretchAt(0.5) < 0.5,
-  `stem stretch must lag linear at mid, got ${stemStretchAt(0.5)}`
+  nearly(stemStretchAt(0.5), 0.5),
+  `stem stretch must match unstick mid, got ${stemStretchAt(0.5)}`
 );
 assert(
-  stemStretchAt(0.5) > 0.25,
-  `stem stretch must be faster than t² at mid, got ${stemStretchAt(0.5)}`
+  nearly(stemStretchAt(0.75), 0.75),
+  `stem stretch must match unstick 0.75, got ${stemStretchAt(0.75)}`
 );
 assert(
-  stemStretchAt(0.5) < Math.pow(0.5, 1.5),
-  "stem stretch t^1.6 must lag prior t^1.5 at mid"
+  nearly(STEM_RELATIVE_EXIT_VH, OUTER_EXIT_VH - CENTER_TRAVEL_VH),
+  `relative stem exit must be outer−centre (${STEM_RELATIVE_EXIT_VH})`
 );
 assert(
-  stemStretchAt(0.5) < stemStretchAt(0.75),
-  "stem stretch must keep rising"
+  STEM_RELATIVE_EXIT_VH < OUTER_EXIT_VH,
+  "stem must not stretch the full chrome −100vh (overshoot)"
+);
+assert(
+  nearly(stemUnstickSvg(56.64, 490), (STEM_RELATIVE_EXIT_VH / 56.64) * 490),
+  "stemUnstickSvg must convert relative vh to SVG units"
 );
 
 // Mid rings (indices 1–2): always between outer exit and sticky centre.
