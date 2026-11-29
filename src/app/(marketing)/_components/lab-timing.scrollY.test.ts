@@ -46,6 +46,7 @@ import {
   outerExitVhAt,
   stemStretchAt,
   stemUnstickSvg,
+  stemUnstickSvgFromMapPx,
   STEM_RELATIVE_EXIT_VH,
   CENTER_TRAVEL_VH,
 } from "./lab-timing.ts";
@@ -320,6 +321,19 @@ assert(
 assert(
   nearly(stemUnstickSvg(56.64, 490), (STEM_RELATIVE_EXIT_VH / 56.64) * 490),
   "stemUnstickSvg must convert relative vh to SVG units"
+);
+// Px-cap case: map shorter in vh than the 56.64dvh constant → larger SVG stretch.
+assert(
+  stemUnstickSvgFromMapPx(507.4, 1200, 490) >
+    stemUnstickSvg(56.64, 490),
+  "measured px-cap stretch must exceed fixed-dvh fallback (avoids tip short of hub)"
+);
+assert(
+  nearly(
+    stemUnstickSvgFromMapPx(507.4, 900, 490),
+    stemUnstickSvg((507.4 / 900) * 100, 490)
+  ),
+  "fromMapPx must equal vh form of the same geometry"
 );
 
 // Mid rings (indices 1–2): always between outer exit and sticky centre.

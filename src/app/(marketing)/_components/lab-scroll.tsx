@@ -81,6 +81,7 @@ export {
   settleProgressAt,
   stemStretchAt,
   stemUnstickSvg,
+  stemUnstickSvgFromMapPx,
   STEM_RELATIVE_EXIT_VH,
   UNSTICK_BUFFER,
   UNSTICK_END,

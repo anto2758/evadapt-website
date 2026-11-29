@@ -2,6 +2,7 @@
 
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useTransform,
@@ -17,6 +18,7 @@ import {
   SETTLE_HUB_FRAC,
   stemStretchAt,
   stemUnstickSvg,
+  stemUnstickSvgFromMapPx,
   TITLE_CARDS_EXTRA_UP_PX,
 } from "./lab-timing";
 
@@ -36,11 +38,11 @@ const STEM_FORK_OVERLAP = 18;
 const STEM_TOP_Y = STEM_MERGE_Y - STEM_FORK_OVERLAP;
 const MAP_SCALE = 1.18;
 /**
- * Map frame height as dvh (see mapH below). Stem grows by relative
- * (OUTER−CENTRE) vh in SVG units — not full −100vh chrome travel.
+ * Fallback map height (dvh) before ResizeObserver measures the real frame.
+ * Real stretch uses stemUnstickSvgFromMapPx — px-cap makes a fixed dvh short.
  */
 const MAP_H_DVH = 48 * MAP_SCALE;
-const STEM_UNSTICK_SVG = stemUnstickSvg(MAP_H_DVH, 490);
+const STEM_UNSTICK_SVG_FALLBACK = stemUnstickSvg(MAP_H_DVH, 490);
 /**
  * Chrome lift in SVG units at the capped map height (430×MAP_SCALE). Matches
  * TITLE_CARDS_EXTRA_UP so the tip lands on the hub rim — not the old /280
@@ -59,15 +61,15 @@ const VB = { w: 1290, h: 490 };
 const HUB_Y = 416;
 
 /**
- * Square art-only card faces (text half removed). Hub-facing edges kept at
- * the old wide-card edges so arms still meet the rim; Y recentered on the
- * old card mid. Size = max(native art w, h); PNG scales with contain.
+ * Square art-only cards: white chrome sized to the art (+5.5 inset), not a
+ * crop of the old wide white. Hub-facing edges kept so arms still meet the
+ * rim; Y recentered on the prior mid. Face = white outer square.
  */
 const CARD = {
-  tl: { x: 171, y: 5, w: 138, h: 138 },
-  tr: { x: 981, y: 7, w: 156, h: 156 },
-  bl: { x: 141.5, y: 199.5, w: 167, h: 167 },
-  br: { x: 981.5, y: 199, w: 165, h: 165 },
+  tl: { x: 160, y: -0.5, w: 149, h: 149 },
+  tr: { x: 981, y: 1.5, w: 167, h: 167 },
+  bl: { x: 130.5, y: 194, w: 178, h: 178 },
+  br: { x: 981.5, y: 193.5, w: 176, h: 176 },
 } as const;
 
 const PILL = {
@@ -178,13 +180,13 @@ const CARD_ENTRANCE_NO_Y = {
 };
 
 /**
- * Square raster cards — PNGs are art-only (text half cropped out) with
- * Anton's layered drop shadow. Face aligns to CARD; shadow bleeds outside.
+ * Square raster cards — white chrome rebuilt to hug the art; Anton's layered
+ * drop shadow pads outside the face. Face aligns to CARD; shadow bleeds out.
  * object-fit:contain scales uniformly (never squish/stretch).
  */
 type CardPngSpec = {
   src: string;
-  /** Design-unit face size inside the shadow box (square). */
+  /** Design-unit white-chrome face size (square). */
   face: { w: number; h: number };
   /** Absolute shadow pads (design units). */
   pad: { l: number; t: number; r: number; b: number };
@@ -193,12 +195,12 @@ type CardPngSpec = {
 const LEFT_CARD_PNG = {
   top: {
     src: "/lab-left-card-top.png",
-    face: { w: 138, h: 138 },
+    face: { w: 149, h: 149 },
     pad: { l: 10, t: 5, r: 10, b: 15 },
   },
   bottom: {
     src: "/lab-left-card-bottom.png",
-    face: { w: 167, h: 167 },
+    face: { w: 178, h: 178 },
     pad: { l: 10, t: 5, r: 10, b: 15 },
   },
 } as const satisfies Record<string, CardPngSpec>;
@@ -206,12 +208,12 @@ const LEFT_CARD_PNG = {
 const RIGHT_CARD_PNG = {
   top: {
     src: "/lab-right-card-top.png",
-    face: { w: 156, h: 156 },
+    face: { w: 167, h: 167 },
     pad: { l: 10, t: 5, r: 10, b: 15 },
   },
   bottom: {
     src: "/lab-right-card-bottom.png",
-    face: { w: 165, h: 165 },
+    face: { w: 176, h: 176 },
     pad: { l: 10, t: 5, r: 10, b: 15 },
   },
 } as const satisfies Record<string, CardPngSpec>;
@@ -768,18 +770,47 @@ function DesktopMap({
 
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
+  const mapFrameRef = useRef<HTMLDivElement | null>(null);
+  /** Live SVG stretch from measured map px — keeps tip on hub when px-cap binds. */
+  const stemStretchSvg = useMotionValue(STEM_UNSTICK_SVG_FALLBACK);
+
+  useLayoutEffect(() => {
+    const el = mapFrameRef.current;
+    if (!el) return;
+    const measure = () => {
+      const mapHPx = el.getBoundingClientRect().height;
+      const viewportHPx = window.innerHeight;
+      const next = stemUnstickSvgFromMapPx(mapHPx, viewportHPx, VB.h);
+      if (next > 0) stemStretchSvg.set(next);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [stemStretchSvg]);
+
   /**
    * One continuous stem on the forks' layer: crotch bite → hub rim.
    * Stretch extends the BOTTOM as chrome unsticks so the tip tracks the hub
-   * (hub rides centre-slow; path rides unstick with forks).
+   * (hub rides centre-slow; path rides unstick with forks). Amount is
+   * measured map-px → SVG so a fixed dvh constant cannot leave the tip short.
    */
   const stemBaseD = `M645 ${STEM_TOP_Y}V${stemHubY}`;
-  const stemD = useTransform(unstickProgress, (eased) => {
-    if (reduceMotion || eased <= 0) return stemBaseD;
-    const t = stemStretchAt(eased);
-    const bottom = stemHubY + STEM_UNSTICK_SVG * t;
-    return `M645 ${STEM_TOP_Y}V${bottom}`;
-  });
+  const stemD = useTransform(
+    [unstickProgress, stemStretchSvg],
+    (latest: number[]) => {
+      const eased = latest[0] ?? 0;
+      const stretch = latest[1] ?? STEM_UNSTICK_SVG_FALLBACK;
+      if (reduceMotion || eased <= 0) return stemBaseD;
+      const t = stemStretchAt(eased);
+      const bottom = stemHubY + stretch * t;
+      return `M645 ${STEM_TOP_Y}V${bottom}`;
+    }
+  );
 
   const hubFrac = HUB_Y / VB.h;
   const mapH = `min(${48 * MAP_SCALE}dvh, calc((100vw - 32px) * ${VB.h} / ${VB.w} * ${MAP_SCALE}), ${430 * MAP_SCALE}px)`;
@@ -811,8 +842,10 @@ function DesktopMap({
           style={reduceMotion ? undefined : { y: hubLockY }}
         >
           <div
+            ref={mapFrameRef}
             className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
             style={mapFrameStyle}
+            data-lab-map-frame
           >
             <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
               {/* Forks + continuous stem. Never stretch forks. */}

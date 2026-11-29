@@ -336,10 +336,27 @@ export function midRingFadeOpacityAt(p: number): number {
 export const STEM_RELATIVE_EXIT_VH = OUTER_EXIT_VH - CENTER_TRAVEL_VH;
 
 /**
- * Map-frame height (dvh) → SVG Y units for the relative stem stretch.
+ * Map-frame height in CSS vh units → SVG Y for the relative stem stretch.
+ * Prefer stemUnstickSvgFromMapPx when the frame is px-capped (dvh formula
+ * under-stretches and the tip stops short of the hub).
  */
-export function stemUnstickSvg(mapHDvh: number, vbH: number): number {
-  return (STEM_RELATIVE_EXIT_VH / mapHDvh) * vbH;
+export function stemUnstickSvg(mapHVh: number, vbH: number): number {
+  if (!(mapHVh > 0)) return 0;
+  return (STEM_RELATIVE_EXIT_VH / mapHVh) * vbH;
+}
+
+/**
+ * Measured map-frame px + viewport px → SVG Y. Correct when `min(dvh, px-cap)`
+ * binds the px cap so a fixed dvh constant would leave the tip short.
+ */
+export function stemUnstickSvgFromMapPx(
+  mapHPx: number,
+  viewportHPx: number,
+  vbH: number
+): number {
+  if (!(mapHPx > 0) || !(viewportHPx > 0)) return 0;
+  const mapHVh = (mapHPx / viewportHPx) * 100;
+  return stemUnstickSvg(mapHVh, vbH);
 }
 
 /**
