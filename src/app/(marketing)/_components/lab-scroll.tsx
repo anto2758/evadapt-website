@@ -173,7 +173,9 @@ export function useCompositionUnstick(unstickProgress: MotionValue<number>) {
 }
 
 /**
- * Centre-disc progress — f(scroll) ease-out, light Framer smooth only.
+ * Centre-disc progress — same smoothstep as unstick (identity of
+ * centerSlowProgressAt). Prefer passing useUnstickProgress into
+ * useCenterSlowYFromProgress / fade so springs cannot diverge at the gate.
  */
 export function useCenterSlowProgress(
   scrollYProgress: MotionValue<number>,
@@ -187,8 +189,8 @@ export function useCenterSlowProgress(
 }
 
 /**
- * Centre disc Y from a centre-slow progress MV (share the spring with mid
- * lerp so mid always sits between the same outer/centre samples).
+ * Centre disc Y from a shared progress MV (must be the same sprung unstick
+ * as chrome so mid lerp and gate handoff never invent a centre lead).
  */
 export function useCenterSlowYFromProgress(
   centerProgress: MotionValue<number>,
@@ -201,7 +203,7 @@ export function useCenterSlowYFromProgress(
 }
 
 /**
- * Centre disc only — eases toward mid-screen while chrome leaves.
+ * Centre disc only — mid travel on shared unstick progress.
  */
 export function useCenterSlowY(
   scrollYProgress: MotionValue<number>,
@@ -213,14 +215,13 @@ export function useCenterSlowY(
 
 /**
  * Innermost disc opacity — holds 1 until mid-screen, then fades out.
- * Driven from the same centre progress as Y.
+ * Pass the shared unstick/centre progress MV (same spring as Y).
  */
-export function useInnerFadeOpacity(
-  scrollYProgress: MotionValue<number>,
+export function useInnerFadeOpacityFromProgress(
+  centerProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  const progress = useCenterSlowProgress(scrollYProgress, reduceMotion);
-  return useTransform(progress, (c) => {
+  return useTransform(centerProgress, (c) => {
     if (reduceMotion) return 1;
     if (c <= INNER_FADE_START) return 1;
     if (c >= 1) return 0;
@@ -230,10 +231,22 @@ export function useInnerFadeOpacity(
 }
 
 /**
+ * Innermost disc opacity from raw scroll (own spring). Prefer sharing
+ * useUnstickProgress via useInnerFadeOpacityFromProgress at the stage.
+ */
+export function useInnerFadeOpacity(
+  scrollYProgress: MotionValue<number>,
+  reduceMotion: boolean | null
+) {
+  const progress = useCenterSlowProgress(scrollYProgress, reduceMotion);
+  return useInnerFadeOpacityFromProgress(progress, reduceMotion);
+}
+
+/**
  * Mid-ring Y — lerp between nonsticky outermost (−OUTER_EXIT_VH × unstick)
- * and sticky-rising centre (−CENTER_TRAVEL_VH × centre-slow) at `frac`
+ * and sticky-rising centre (−CENTER_TRAVEL_VH × shared unstick) at `frac`
  * (0 = outer, 1 = centre). Natural fracs: 1/3 and 2/3. No extra spring —
- * uses the same sprung progress MVs as the two ends so Y always sits between.
+ * both ends must share the same sprung unstick MV.
  */
 export function useMidRingBetweenY(
   unstickProgress: MotionValue<number>,

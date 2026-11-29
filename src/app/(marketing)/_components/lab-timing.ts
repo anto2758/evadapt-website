@@ -7,7 +7,7 @@
  *   1. [0, SETTLE_AT]                 — tiny micro-rise into sticky hold
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
- *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre disc eases to mid
+ *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre shares unstick ease
  *   5. (UNSTICK_END, 1]               — motion frozen off-screen (no remap)
  */
 
@@ -104,16 +104,18 @@ export function easeUnstick(t: number) {
 }
 
 /**
- * Gentle ease-out for the centre disc only — leads linear early, then slows
- * toward mid. Quadratic (not ^4) so the first frames don't race at 4× speed.
+ * @deprecated Centre shares unstick smoothstep (EW-78). Kept as an alias so
+ * old imports resolve — do not use for a separate race-ahead curve.
  */
 export function easeCenterSlow(t: number) {
-  return 1 - Math.pow(1 - t, 2);
+  return easeUnstick(t);
 }
 
 /**
  * How far the centre disc travels toward mid (vh). Hub sticky-hold is ~0.78;
  * ~0.5 mid needs ~28vh — a bit more clears COMPOSITION_DOWN visually.
+ * Progress matches unstick; smaller travel keeps the disc mid while chrome
+ * leaves (−100vh) — no independent ease-out race at the gate.
  */
 export const CENTER_TRAVEL_VH = 34;
 
@@ -182,15 +184,12 @@ export function unstickProgressAt(p: number): number {
 }
 
 /**
- * Centre-disc progress 0→1 after UNSTICK_START — ease-out so it slows toward
- * mid-screen while cards/title keep weighted unstick. Same span as unstick
- * so the intentional mid-phase ends when chrome has left, then holds.
+ * Centre-disc progress 0→1 after UNSTICK_START — identical to unstick
+ * smoothstep so gate exit hands off in unison (no ease-out lead/hitch).
+ * Smaller CENTER_TRAVEL_VH still parks the disc mid while chrome leaves.
  */
 export function centerSlowProgressAt(p: number): number {
-  if (p <= UNSTICK_START) return 0;
-  if (p >= UNSTICK_END) return 1;
-  const t = (p - UNSTICK_START) / UNSTICK_SPAN;
-  return easeCenterSlow(t);
+  return unstickProgressAt(p);
 }
 
 /** CSS vh Y for the centre disc (upward, capped travel). */
@@ -199,9 +198,8 @@ export function centerSlowYAt(p: number): string {
 }
 
 /**
- * Centre-slow progress where the innermost disc starts fading — ≈ when the
- * hub has risen to mid-screen (SETTLE_HUB_FRAC − mid ≈ 28vh of CENTER_TRAVEL).
- * Ease-out centre hits that visual mid near this progress.
+ * Shared unstick progress where the innermost disc starts fading — ≈ when
+ * the hub has risen to mid-screen (~INNER_FADE_START × CENTER_TRAVEL_VH).
  */
 export const INNER_FADE_START = 0.55;
 
@@ -224,7 +222,7 @@ export const OUTER_EXIT_VH = 100;
 /**
  * 2nd + 3rd smallest rings (indices 1–2) always sit between the nonsticky
  * outermost (OUTER_EXIT_VH unstick) and the sticky-rising centre
- * (CENTER_TRAVEL_VH ease-out). Natural fractions from outer → centre:
+ * (CENTER_TRAVEL_VH × shared unstick). Natural fractions from outer → centre:
  *   index 1 (larger mid)  → 1/3
  *   index 2 (smaller mid) → 2/3
  * Framer must not invent the spacing — Y is pure lerp of those two.

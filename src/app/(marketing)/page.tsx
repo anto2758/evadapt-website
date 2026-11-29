@@ -27,11 +27,10 @@ import {
   SETTLE_HUB_FRAC,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
-  useCenterSlowProgress,
   useCenterSlowYFromProgress,
   useCompositionSettle,
   useCompositionUnstick,
-  useInnerFadeOpacity,
+  useInnerFadeOpacityFromProgress,
   useLabScroll,
   useMidRingBetweenY,
   useMidRingFadeOpacity,
@@ -66,33 +65,33 @@ function StickyLabStage() {
   );
   const unstickProgress = useUnstickProgress(scrollYProgress, reduceMotion);
   const unstickY = useCompositionUnstick(unstickProgress);
-  // Centre disc — scroll ease-out toward mid while chrome leaves.
-  const centerSlowProgress = useCenterSlowProgress(
-    scrollYProgress,
-    reduceMotion
-  );
+  // Centre disc — same sprung unstick as chrome (shared smoothstep handoff).
+  // Smaller CENTER_TRAVEL_VH parks mid while chrome leaves; no race at gate.
   const centerSlowY = useCenterSlowYFromProgress(
-    centerSlowProgress,
+    unstickProgress,
     reduceMotion
   );
-  // Innermost disc fades once it reaches ~mid-screen.
-  const innerFadeOpacity = useInnerFadeOpacity(scrollYProgress, reduceMotion);
-  // Mid rings: always between outer unstick Y and sticky centre Y (1/3, 2/3).
+  // Innermost disc fades once shared progress reaches ~mid-screen travel.
+  const innerFadeOpacity = useInnerFadeOpacityFromProgress(
+    unstickProgress,
+    reduceMotion
+  );
+  // Mid rings: lerp outer↔centre on the SAME unstick MV (both ends identical).
   const midRing1Y = useMidRingBetweenY(
     unstickProgress,
-    centerSlowProgress,
+    unstickProgress,
     MID_RING_FRAC_NEAR_OUTER,
     reduceMotion
   );
   const midRing2Y = useMidRingBetweenY(
     unstickProgress,
-    centerSlowProgress,
+    unstickProgress,
     MID_RING_FRAC_NEAR_CENTRE,
     reduceMotion
   );
   const midUnderbellyY = useMidRingBetweenY(
     unstickProgress,
-    centerSlowProgress,
+    unstickProgress,
     MID_RING_FRAC_UNDERBELLY,
     reduceMotion
   );
@@ -254,8 +253,8 @@ function StickyLabStage() {
         />
 
         {/*
-          Innermost disc — after the gate, eases toward mid alone while chrome
-          leaves. Opacity fades once the disc reaches ~mid-screen.
+          Innermost disc — shared unstick smoothstep (smaller travel → mid
+          park). Opacity fades once progress reaches ~mid-screen travel.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"

@@ -254,17 +254,37 @@ assert(
   unstickProgressAt(earlyExit) < 0.15,
   `early unstick must lag linear, got ${unstickProgressAt(earlyExit)}`
 );
-// Centre disc alone eases out (slows toward mid).
+// Centre shares unstick smoothstep — no ease-out race at the gate (EW-78).
 assert(
-  easeCenterSlow(0.5) > 0.5,
-  "centre slow must lead linear at mid (ease-out)"
+  nearly(easeCenterSlow(0.15), easeUnstick(0.15)),
+  "easeCenterSlow must alias easeUnstick (shared handoff)"
 );
-// Ease-out: late increments smaller than early ones.
 assert(
-  easeCenterSlow(0.9) - easeCenterSlow(0.8) <
-    easeCenterSlow(0.2) - easeCenterSlow(0.1),
-  "centre slow must decelerate toward the end"
+  easeCenterSlow(0.15) < 0.15,
+  "centre must ease-in at release (weight at gate, not lead)"
 );
+// Shared progress identity across the exit span.
+for (let i = 0; i <= 100; i++) {
+  const p = UNSTICK_START + (i / 100) * UNSTICK_SPAN;
+  assert(
+    nearly(centerSlowProgressAt(p), unstickProgressAt(p)),
+    `centre progress must equal unstick at p=${p}`
+  );
+}
+// Early gate: centre absolute travel stays behind chrome (same progress × smaller VH).
+{
+  const earlyP = UNSTICK_START + 0.15 * UNSTICK_SPAN;
+  const outer = outerExitVhAt(earlyP);
+  const centre = centerTravelVhAt(earlyP);
+  assert(
+    centre < outer,
+    `centre must not jump ahead of chrome at gate (centre=${centre} outer=${outer})`
+  );
+  assert(
+    nearly(centerSlowProgressAt(earlyP), unstickProgressAt(earlyP)),
+    "early centre/outer must share progress (no hitch lead)"
+  );
+}
 // Centre mid-phase finishes with the exit window, then holds (no deep remap).
 assert(
   nearly(centerSlowProgressAt(UNSTICK_END), 1),
@@ -388,8 +408,7 @@ for (let i = 1; i < 200; i++) {
     `mid-2 must be exact lerp at p=${p}`
   );
 }
-// Early unstick: both ends moving; mids strictly between (centre ease-out
-// may briefly lead outer smoothstep — lerp still holds).
+// Early unstick: shared progress; centre travel < outer; mids strictly between.
 {
   const earlyP = UNSTICK_START + 0.08 * UNSTICK_SPAN;
   const outer = outerExitVhAt(earlyP);
@@ -397,7 +416,11 @@ for (let i = 1; i < 200; i++) {
   const mid1 = midRingBetweenVhAt(earlyP, MID_RING_FRAC_NEAR_OUTER);
   const mid2 = midRingBetweenVhAt(earlyP, MID_RING_FRAC_NEAR_CENTRE);
   assert(outer > 0.2, `outer must have started leaving early, got ${outer}`);
-  assert(centre > 0.5, `centre must have started rising early, got ${centre}`);
+  assert(centre > 0, `centre must have started rising early, got ${centre}`);
+  assert(
+    centre < outer,
+    `shared handoff: centre travel behind chrome (centre=${centre} outer=${outer})`
+  );
   assert(
     mid1 > Math.min(outer, centre) && mid1 < Math.max(outer, centre),
     `early mid-1 must sit between (mid1=${mid1} outer=${outer} centre=${centre})`
