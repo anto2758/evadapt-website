@@ -30,7 +30,6 @@ import {
   useCenterSlowYFromProgress,
   useCompositionSettle,
   useCompositionUnstick,
-  useInnerFadeOpacityFromProgress,
   useLabScroll,
   useMidRingBetweenY,
   useMidRingFadeOpacity,
@@ -71,11 +70,6 @@ function StickyLabStage() {
     unstickProgress,
     reduceMotion
   );
-  // Innermost disc fades once shared progress reaches ~mid-screen travel.
-  const innerFadeOpacity = useInnerFadeOpacityFromProgress(
-    unstickProgress,
-    reduceMotion
-  );
   // Mid rings: lerp outer↔centre on the SAME unstick MV (both ends identical).
   const midRing1Y = useMidRingBetweenY(
     unstickProgress,
@@ -95,6 +89,7 @@ function StickyLabStage() {
     MID_RING_FRAC_UNDERBELLY,
     reduceMotion
   );
+  // Outer + mid + innermost share one exit-fade MV (same time + pace).
   const midRingOpacity = useMidRingFadeOpacity(unstickProgress, reduceMotion);
 
   const [raysOn, setRaysOn] = useState(true);
@@ -255,15 +250,16 @@ function StickyLabStage() {
         />
 
         {/*
-          Innermost disc — shared unstick smoothstep (smaller travel → mid
-          park). Opacity fades once progress reaches ~mid-screen travel.
+          Innermost disc — shared unstick Y (smaller travel → mid park).
+          Opacity = same midRingOpacity as outer/mid rings (EW-87).
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
+          data-lab-inner-ring
           style={{
             ...circlesStyle,
             y: reduceMotion ? 0 : centerSlowY,
-            opacity: reduceMotion ? 1 : innerFadeOpacity,
+            opacity: reduceMotion ? 1 : midRingOpacity,
             translateZ: 0,
           }}
         >

@@ -21,7 +21,6 @@ import {
   CENTER_TRAVEL_VH,
   centerSlowProgressAt,
   COMPOSITION_DOWN_PX,
-  INNER_FADE_START,
   LAB_SCROLL_VH,
   LINES_COMPLETE_AT,
   MID_RING_FADE_END,
@@ -217,19 +216,20 @@ export function useCenterSlowY(
 }
 
 /**
- * Innermost disc opacity — holds 1 until mid-screen, then fades out.
- * Pass the shared unstick/centre progress MV (same spring as Y).
+ * Innermost disc opacity — same unstick window + smoothstep as mid/outer
+ * rings (EW-87). Pass the shared unstick MV so springs cannot diverge.
  */
 export function useInnerFadeOpacityFromProgress(
-  centerProgress: MotionValue<number>,
+  unstickProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  return useTransform(centerProgress, (c) => {
+  return useTransform(unstickProgress, (t) => {
     if (reduceMotion) return 1;
-    if (c <= INNER_FADE_START) return 1;
-    if (c >= 1) return 0;
-    const t = (c - INNER_FADE_START) / (1 - INNER_FADE_START);
-    return 1 - t * t * (3 - 2 * t);
+    if (t <= MID_RING_FADE_START) return 1;
+    if (t >= MID_RING_FADE_END) return 0;
+    const u =
+      (t - MID_RING_FADE_START) / (MID_RING_FADE_END - MID_RING_FADE_START);
+    return 1 - u * u * (3 - 2 * u);
   });
 }
 

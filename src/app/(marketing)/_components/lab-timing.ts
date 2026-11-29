@@ -198,22 +198,6 @@ export function centerSlowYAt(p: number): string {
 }
 
 /**
- * Shared unstick progress where the innermost disc starts fading — ≈ when
- * the hub has risen to mid-screen (~INNER_FADE_START × CENTER_TRAVEL_VH).
- */
-export const INNER_FADE_START = 0.55;
-
-/** Innermost disc opacity 1→0 after INNER_FADE_START (smoothstep). */
-export function innerFadeOpacityAt(p: number): number {
-  const c = centerSlowProgressAt(p);
-  if (c <= INNER_FADE_START) return 1;
-  if (c >= 1) return 0;
-  const t = (c - INNER_FADE_START) / (1 - INNER_FADE_START);
-  // Smoothstep out so the fade eases rather than linear-cuts.
-  return 1 - t * t * (3 - 2 * t);
-}
-
-/**
  * Outermost ring exit travel (vh) — matches useCompositionUnstick (−100vh).
  * Mid rings interpolate between this and the sticky centre travel.
  */
@@ -248,6 +232,15 @@ export const MID_RING_TRAVEL_FRAC = 1;
 /** Unstick progress where mid-ring fade begins / completes. */
 export const MID_RING_FADE_START = 0.12;
 export const MID_RING_FADE_END = 0.85;
+
+/**
+ * Innermost disc shares the mid/outer exit fade window (EW-87) — same
+ * unstick progress + smoothstep so all concentric rings fade in unison.
+ * @deprecated Prefer MID_RING_FADE_START; kept for call-site compat.
+ */
+export const INNER_FADE_START = MID_RING_FADE_START;
+/** @deprecated Prefer MID_RING_FADE_END. */
+export const INNER_FADE_END = MID_RING_FADE_END;
 
 /** Absolute upward travel (vh) for the outermost ring at progress p. */
 export function outerExitVhAt(p: number): number {
@@ -326,6 +319,14 @@ export function midRingFadeOpacityAt(p: number): number {
   if (t >= MID_RING_FADE_END) return 0;
   const u = (t - MID_RING_FADE_START) / (MID_RING_FADE_END - MID_RING_FADE_START);
   return 1 - u * u * (3 - 2 * u);
+}
+
+/**
+ * Innermost disc opacity — identical to mid/outer ring exit fade (EW-87).
+ * Same unstick gate, window, and smoothstep; no late mid-screen hold.
+ */
+export function innerFadeOpacityAt(p: number): number {
+  return midRingFadeOpacityAt(p);
 }
 
 /**

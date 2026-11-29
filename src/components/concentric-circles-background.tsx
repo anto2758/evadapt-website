@@ -444,7 +444,7 @@ export function useInnermostRingLift(
  * - `outer`: ring 0 only — leaves with chrome unstick
  * - `mid`: rings 1–2 (both) — outer↔centre lerp (HTML wrappers)
  * - `mid-1` / `mid-2`: single mid ring (frac 1/3 / 2/3 wrappers)
- * - `inner`: ring 3 — centre-slow + fade
+ * - `inner`: ring 3 — centre-slow Y; HTML opacity matches mid/outer fade
  * - `all`: everything (tests / reduced-motion fallback)
  */
 export function ConcentricCirclesBackground({

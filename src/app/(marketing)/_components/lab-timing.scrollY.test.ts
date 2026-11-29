@@ -485,38 +485,48 @@ assert(
   );
 }
 
-// Inner disc fade starts ~mid-screen (centre-slow progress).
+// Inner disc fade = mid/outer fade (same unstick window + smoothstep).
 assert(
-  INNER_FADE_START >= 0.45 && INNER_FADE_START <= 0.7,
-  `INNER_FADE_START must be mid-ish, got ${INNER_FADE_START}`
+  INNER_FADE_START === MID_RING_FADE_START,
+  `INNER_FADE_START must equal MID_RING_FADE_START, got ${INNER_FADE_START}`
 );
 assert(
   nearly(innerFadeOpacityAt(UNSTICK_START), 1),
-  "inner fade stays 1 until centre moves"
+  "inner fade stays 1 at gate"
 );
-// Before fade: centre progress just under INNER_FADE_START.
+assert(
+  innerFadeOpacityAt(UNSTICK_END) === 0,
+  "inner disc fully faded by end of mid-phase"
+);
 {
-  let pFade = UNSTICK_START;
+  // Dense unstick samples — inner opacity must match mid exactly.
+  for (let i = 0; i <= 40; i++) {
+    const p = UNSTICK_START + (i / 40) * UNSTICK_SPAN;
+    const inner = innerFadeOpacityAt(p);
+    const mid = midRingFadeOpacityAt(p);
+    assert(
+      nearly(inner, mid),
+      `inner≠mid fade at p=${p}: inner=${inner} mid=${mid}`
+    );
+  }
+  // Partial fade while leaving (same window as mid rings).
+  let pTrail = UNSTICK_START;
   for (let i = 0; i <= 200; i++) {
     const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
-    if (centerSlowProgressAt(p) >= INNER_FADE_START) {
-      pFade = p;
+    const t = unstickProgressAt(p);
+    if (t > MID_RING_FADE_START && t < MID_RING_FADE_END) {
+      pTrail = p;
       break;
     }
   }
+  const op = innerFadeOpacityAt(pTrail);
   assert(
-    nearly(innerFadeOpacityAt(pFade - 0.0005), 1) ||
-      innerFadeOpacityAt(pFade - 0.0005) > 0.99,
-    "opacity holds 1 until INNER_FADE_START"
+    op < 1 && op > 0,
+    `inner fade must be partial while leaving, got ${op} at p=${pTrail}`
   );
   assert(
-    innerFadeOpacityAt(UNSTICK_END) === 0,
-    "inner disc fully faded by end of mid-phase"
-  );
-  assert(
-    innerFadeOpacityAt((pFade + UNSTICK_END) / 2) < 1 &&
-      innerFadeOpacityAt((pFade + UNSTICK_END) / 2) > 0,
-    "mid-fade is partial"
+    nearly(op, midRingFadeOpacityAt(pTrail)),
+    "inner partial fade must match mid at same p"
   );
 }
 
