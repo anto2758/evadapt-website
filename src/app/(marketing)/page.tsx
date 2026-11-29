@@ -66,7 +66,7 @@ function StickyLabStage() {
   const centerSlowY = useCenterSlowY(scrollYProgress, reduceMotion);
   // Innermost disc fades once it reaches ~mid-screen.
   const innerFadeOpacity = useInnerFadeOpacity(scrollYProgress, reduceMotion);
-  // 2nd+3rd smallest rings: f(centre) trail + fade (lag, never lead).
+  // 2nd+3rd smallest rings: same mid-rise as centre + lag power + fade.
   const midRingY = useMidRingTrailY(scrollYProgress, reduceMotion);
   const midRingOpacity = useMidRingFadeOpacity(scrollYProgress, reduceMotion);
 
@@ -177,8 +177,8 @@ function StickyLabStage() {
 
         {/*
           2nd+3rd smallest rings — same sticky-toward-mid as centre (same
-          ease + travel), delayed in scroll-span so they trail; fade while
-          trailing. Not sticky at the gate. Lag is f(scroll), not spring.
+          easeCenterSlow + travel). Rise from the gate with more lag
+          (t^MID_RING_LAG_POWER); fade while trailing. Lag is f(scroll).
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"

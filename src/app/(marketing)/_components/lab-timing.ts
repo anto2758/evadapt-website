@@ -217,13 +217,19 @@ export function innerFadeOpacityAt(p: number): number {
 
 /**
  * 2nd + 3rd smallest rings — same sticky-toward-mid as the centre disc
- * (same easeCenterSlow + same travel), but delayed in scroll-span so they
- * TRAIL. Not sticky immediately: while centre still needs scroll to start
- * mid-stick, mid rings stay put. Framer must not invent the lag.
+ * (same easeCenterSlow + same CENTER_TRAVEL_VH). Trail by remapping linear
+ * unstick t with power > 1 before the ease: mid rises from the first scroll
+ * after the gate (never parks while centre rises alone), just later than
+ * centre. Framer must not invent the lag.
  */
-/** Fraction of UNSTICK_SPAN after the gate before mid rings begin mid-stick. */
-export const MID_RING_SCROLL_DELAY = 0.32;
-/** @deprecated alias — scroll-span delay, not centre-progress delay. */
+/** Power on linear unstick t before easeCenterSlow — >1 = trail lag. */
+export const MID_RING_LAG_POWER = 1.65;
+/**
+ * @deprecated Hard scroll-park delay removed (EW-70). Always 0 — mid rises
+ * with centre from the gate; lag is MID_RING_LAG_POWER only.
+ */
+export const MID_RING_SCROLL_DELAY = 0;
+/** @deprecated alias of MID_RING_SCROLL_DELAY. */
 export const MID_RING_TRAIL_DELAY = MID_RING_SCROLL_DELAY;
 /** Same travel as centre (sticky toward the same mid). */
 export const MID_RING_TRAVEL_FRAC = 1;
@@ -232,14 +238,13 @@ export const MID_RING_FADE_START = 0.12;
 export const MID_RING_FADE_END = 0.85;
 
 /**
- * Mid-stick progress from linear unstick t ∈ [0,1] — same ease as centre,
- * after MID_RING_SCROLL_DELAY. Pure f(scroll); never leads centre in time.
+ * Mid-stick progress from linear unstick t ∈ [0,1] — same easeCenterSlow as
+ * centre, with t^MID_RING_LAG_POWER so mid trails without a sit-still window.
  */
 export function midRingTrailFromUnstickT(t: number): number {
-  if (t <= MID_RING_SCROLL_DELAY) return 0;
+  if (t <= 0) return 0;
   if (t >= 1) return 1;
-  const u = (t - MID_RING_SCROLL_DELAY) / (1 - MID_RING_SCROLL_DELAY);
-  return easeCenterSlow(u);
+  return easeCenterSlow(Math.pow(t, MID_RING_LAG_POWER));
 }
 
 /**
@@ -252,8 +257,8 @@ export function midRingTrailFromCenter(c: number): number {
 
 /**
  * 0→1 mid-stick progress for rings 1–2 from raw scroll.
- * Same curve as centreSlowProgressAt, delayed by MID_RING_SCROLL_DELAY of
- * UNSTICK_SPAN. Frozen after UNSTICK_END.
+ * Same easeCenterSlow as centreSlowProgressAt, lagged by MID_RING_LAG_POWER.
+ * Frozen after UNSTICK_END.
  */
 export function midRingTrailProgressAt(p: number): number {
   if (p <= UNSTICK_START) return 0;

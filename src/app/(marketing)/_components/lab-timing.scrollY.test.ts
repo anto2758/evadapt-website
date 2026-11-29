@@ -35,6 +35,7 @@ import {
   innerFadeOpacityAt,
   MID_RING_FADE_END,
   MID_RING_FADE_START,
+  MID_RING_LAG_POWER,
   MID_RING_SCROLL_DELAY,
   MID_RING_TRAVEL_FRAC,
   centerTravelVhAt,
@@ -294,53 +295,63 @@ assert(
   "stem stretch must keep rising"
 );
 
-// Mid rings (indices 1–2): same sticky-toward-mid as centre, more scroll lag.
+// Mid rings (indices 1–2): same easeCenterSlow + travel as centre, continuous lag.
 assert(
-  MID_RING_SCROLL_DELAY >= 0.25 && MID_RING_SCROLL_DELAY <= 0.45,
-  `MID_RING_SCROLL_DELAY must lag centre clearly, got ${MID_RING_SCROLL_DELAY}`
+  MID_RING_LAG_POWER > 1 && MID_RING_LAG_POWER <= 2.2,
+  `MID_RING_LAG_POWER must trail (>1), got ${MID_RING_LAG_POWER}`
+);
+assert(
+  nearly(MID_RING_SCROLL_DELAY, 0),
+  "hard park delay must be 0 — mid rises with centre from the gate"
 );
 assert(
   nearly(MID_RING_TRAVEL_FRAC, 1),
   `MID_RING_TRAVEL_FRAC must match centre travel, got ${MID_RING_TRAVEL_FRAC}`
 );
 assert(
-  nearly(midRingTrailFromUnstickT(MID_RING_SCROLL_DELAY), 0),
-  "mid mid-stick starts only after scroll-span delay"
+  nearly(midRingTrailFromUnstickT(0), 0),
+  "mid at rest at gate"
 );
 assert(
-  nearly(midRingTrailFromUnstickT(0), 0),
-  "mid stays put at gate (not sticky immediately)"
+  nearly(midRingTrailFromUnstickT(1), 1),
+  "mid reaches full mid-stick by end of unstick t"
 );
-// While centre has started mid-stick (early unstick t), mid must still be 0.
+// Same ease family: easeCenterSlow(t^lag) — rises immediately, trails centre.
 {
-  const earlyT = MID_RING_SCROLL_DELAY * 0.5;
+  const earlyT = 0.12;
+  const midEarly = midRingTrailFromUnstickT(earlyT);
+  const centerEarly = easeCenterSlow(earlyT);
+  assert(midEarly > 0, "mid must rise early (not park while centre rises)");
   assert(
-    nearly(midRingTrailFromUnstickT(earlyT), 0),
-    "mid must not stick while centre still needs scroll to start mid-stick"
+    midEarly < centerEarly,
+    `mid must trail centre early (mid=${midEarly} centre=${centerEarly})`
   );
   assert(
-    easeCenterSlow(earlyT) > 0,
-    "centre ease already moving in that early window"
+    nearly(midEarly, easeCenterSlow(Math.pow(earlyT, MID_RING_LAG_POWER))),
+    "mid must be easeCenterSlow(t^LAG_POWER)"
   );
 }
-// Same ease family as centre after the delay (ease-out, not ease-in).
 {
-  const u = 0.5;
-  const midAt = midRingTrailFromUnstickT(
-    MID_RING_SCROLL_DELAY + u * (1 - MID_RING_SCROLL_DELAY)
-  );
+  const midT = 0.5;
   assert(
-    nearly(midAt, easeCenterSlow(u)),
-    `mid must reuse easeCenterSlow after delay, got ${midAt} vs ${easeCenterSlow(u)}`
+    nearly(
+      midRingTrailFromUnstickT(midT),
+      easeCenterSlow(Math.pow(midT, MID_RING_LAG_POWER))
+    ),
+    "mid reuses easeCenterSlow after power remap"
   );
 }
 assert(
   nearly(midRingTrailProgressAt(UNSTICK_START), 0),
-  "mid rings stay put at unstick gate"
+  "mid rings at rest at unstick gate"
 );
 assert(
   midRingTrailProgressAt(midExit) < centerSlowProgressAt(midExit),
   "mid rings must lag centre-slow at mid exit"
+);
+assert(
+  midRingTrailProgressAt(midExit) > 0,
+  "mid rings must already be rising at mid exit (not parked)"
 );
 assert(
   nearly(midRingTrailProgressAt(UNSTICK_END), 1),
@@ -350,7 +361,7 @@ assert(
   midRingTrailYAt(UNSTICK_END) === midRingTrailYAt(0.99),
   "mid-ring Y freezes after mid-phase"
 );
-// Absolute travel: mid behind centre while mid is moving (same end travel).
+// Absolute travel: mid behind centre while moving (same end travel).
 for (let i = 1; i < 200; i++) {
   const p = UNSTICK_START + (i / 200) * UNSTICK_SPAN;
   const midVh = midRingTravelVhAt(p);
@@ -370,6 +381,22 @@ assert(
   nearly(midRingTravelVhAt(UNSTICK_END), centerTravelVhAt(UNSTICK_END)),
   "mid end travel matches centre (same sticky-toward-mid)"
 );
+// Early unstick scroll: centre rising AND mid rising (no sit-still mid).
+{
+  const earlyP = UNSTICK_START + 0.08 * UNSTICK_SPAN;
+  assert(
+    centerTravelVhAt(earlyP) > 0.5,
+    "centre must have started rising early after gate"
+  );
+  assert(
+    midRingTravelVhAt(earlyP) > 0.15,
+    `mid must rise with centre early, got ${midRingTravelVhAt(earlyP)}vh`
+  );
+  assert(
+    midRingTravelVhAt(earlyP) < centerTravelVhAt(earlyP),
+    "early mid must still trail centre"
+  );
+}
 assert(
   nearly(midRingFadeOpacityAt(UNSTICK_START), 1),
   "mid rings fully visible at gate"

@@ -55,6 +55,7 @@ export {
   maxLineProgressAt,
   MID_RING_FADE_END,
   MID_RING_FADE_START,
+  MID_RING_LAG_POWER,
   MID_RING_SCROLL_DELAY,
   MID_RING_TRAIL_DELAY,
   MID_RING_TRAVEL_FRAC,
@@ -211,8 +212,8 @@ export function useInnerFadeOpacity(
 }
 
 /**
- * Mid-ring (indices 1–2) mid-stick progress — same ease as centre, delayed
- * in scroll-span (no extra spring). Trails; never sticky at the gate.
+ * Mid-ring (indices 1–2) mid-stick progress — same easeCenterSlow + travel
+ * as centre, lagged via MID_RING_LAG_POWER (no park window, no extra spring).
  */
 export function useMidRingTrailProgress(
   scrollYProgress: MotionValue<number>,
@@ -224,7 +225,7 @@ export function useMidRingTrailProgress(
   });
 }
 
-/** Mid-ring Y — trails centre upward (always behind while moving). */
+/** Mid-ring Y — rises toward mid with centre, trailing (never parked). */
 export function useMidRingTrailY(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
