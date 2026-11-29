@@ -19,12 +19,15 @@ import {
 } from "./lab-timing";
 
 /**
- * Vertical stem: one continuous path merge (T crotch) → hub rim. Lab core +
- * chevron nodes sit opaque ON TOP of the stroke (no path gap). Stretch
- * extends the TOP past the merge — fork curves never morph.
+ * Vertical stem split/join: chrome stub (with forks) + centre-slow lower
+ * overlap by STEM_JOIN_OVERLAP so layer drift hides seams (no visible poke).
+ * Lab core + chevrons sit opaque ON TOP. Stretch extends the lower TOP past
+ * the merge — fork curves never morph.
  */
 const STEM_HUB_Y = 402; // HUB_Y (416) − hub radius (14)
 const STEM_MERGE_Y = 215.5;
+/** Tens of SVG px of double-drawn join — hides seams when layers drift. */
+const STEM_JOIN_OVERLAP = 36;
 const MAP_SCALE = 1.18;
 /**
  * Map frame height as dvh (see mapH below). Full unstick is −100vh; convert
@@ -634,12 +637,15 @@ function DesktopMap({
 
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
-  const stemBaseD = `M645 ${stemHubY}V${STEM_MERGE_Y}`;
-
-  // Continuous stem: one path. Stretch ease-in (t^1.5). Lab core +
-  // chevrons stay on the composition layer — not on this stretch.
-  const stemD = useTransform(unstickProgress, (eased) => {
-    if (reduceMotion || eased <= 0) return stemBaseD;
+  /** Chrome stub: merge → merge+overlap — same transform as forks (T sealed). */
+  const stemStubD = `M645 ${STEM_MERGE_Y}V${STEM_MERGE_Y + STEM_JOIN_OVERLAP}`;
+  /**
+   * Centre-slow lower: hub → merge+overlap. At rest overlaps the stub by
+   * STEM_JOIN_OVERLAP; stretch extends TOP past merge to follow forks.
+   */
+  const stemLowerBaseD = `M645 ${stemHubY}V${STEM_MERGE_Y + STEM_JOIN_OVERLAP}`;
+  const stemLowerD = useTransform(unstickProgress, (eased) => {
+    if (reduceMotion || eased <= 0) return stemLowerBaseD;
     const top = STEM_MERGE_Y - STEM_UNSTICK_SVG * stemStretchAt(eased);
     return `M645 ${stemHubY}V${top}`;
   });
@@ -662,9 +668,8 @@ function DesktopMap({
   return (
     <div className="absolute inset-0 hidden md:block">
       {/*
-        Stem alone on the centre-disc layer — stretches under opaque Lab core
-        / chevrons. z-0 so composition chrome paints above the stroke.
-        Same chromeLift as forks so the merge junction stays continuous.
+        Centre-slow lower stem — hub → join+overlap, stretches under Lab core
+        / chevrons. Overlaps chrome stub by STEM_JOIN_OVERLAP to hide seams.
       */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-0 lab-gpu-layer"
@@ -688,14 +693,14 @@ function DesktopMap({
               >
                 {reduceMotion ? (
                   <path
-                    d={stemBaseD}
+                    d={stemLowerBaseD}
                     fill="none"
                     stroke={LINE_STROKE}
                     strokeWidth={2}
                     strokeLinecap="round"
                   />
                 ) : (
-                  <StemStroke d={stemD} progress={stemProgress} />
+                  <StemStroke d={stemLowerD} progress={stemProgress} />
                 )}
               </svg>
             </div>
@@ -704,9 +709,8 @@ function DesktopMap({
       </motion.div>
 
       {/*
-        Composition chrome — forks, ALL chevrons, Lab core, arms, cards.
-        Leaves with unstick; labels stay fixed on this layer (never ride
-        stem stretch / centre-slow).
+        Composition chrome — forks + stem stub (T sealed), chevrons, Lab core,
+        arms, cards. Stub overlaps lower stem so layer drift hides seams.
       */}
       <motion.div
         className="absolute inset-0 z-[1] lab-gpu-layer"
@@ -721,7 +725,7 @@ function DesktopMap({
             style={mapFrameStyle}
           >
             <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
-              {/* Fork curves only — never stretched. */}
+              {/* Forks + vertical stub (merge→+overlap). Never stretch forks. */}
               <svg
                 className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
                 viewBox={`0 0 ${VB.w} ${VB.h}`}
@@ -738,6 +742,17 @@ function DesktopMap({
                   progress={stemProgress}
                   reduced={!!reduceMotion}
                 />
+                {reduceMotion ? (
+                  <path
+                    d={stemStubD}
+                    fill="none"
+                    stroke={LINE_STROKE}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <StemStroke d={stemStubD} progress={stemProgress} />
+                )}
               </svg>
 
               <Slot {...JUNCTION.left} z={2}>

@@ -216,34 +216,50 @@ export function innerFadeOpacityAt(p: number): number {
 }
 
 /**
- * 2nd + 3rd smallest rings (indices 2, 1) TRAIL the centre disc on scroll-down.
- * Lag is pure f(centre): delay + ease-in + shorter travel — never a lead curve.
- * Fade while trailing. Framer only light-smooths; it must not invent lag.
+ * 2nd + 3rd smallest rings — same sticky-toward-mid as the centre disc
+ * (same easeCenterSlow + same travel), but delayed in scroll-span so they
+ * TRAIL. Not sticky immediately: while centre still needs scroll to start
+ * mid-stick, mid rings stay put. Framer must not invent the lag.
  */
-export const MID_RING_TRAIL_DELAY = 0.2;
-/** Mid-ring travel as a fraction of CENTER_TRAVEL_VH (< 1 so they stay behind). */
-export const MID_RING_TRAVEL_FRAC = 0.72;
+/** Fraction of UNSTICK_SPAN after the gate before mid rings begin mid-stick. */
+export const MID_RING_SCROLL_DELAY = 0.32;
+/** @deprecated alias — scroll-span delay, not centre-progress delay. */
+export const MID_RING_TRAIL_DELAY = MID_RING_SCROLL_DELAY;
+/** Same travel as centre (sticky toward the same mid). */
+export const MID_RING_TRAVEL_FRAC = 1;
 /** Trail progress where mid-ring fade begins / completes. */
 export const MID_RING_FADE_START = 0.12;
 export const MID_RING_FADE_END = 0.85;
 
 /**
- * Trail progress from displayed centre progress — delay then quadratic ease-in.
- * Always ≤ centre until the end; never leads on scroll-down.
+ * Mid-stick progress from linear unstick t ∈ [0,1] — same ease as centre,
+ * after MID_RING_SCROLL_DELAY. Pure f(scroll); never leads centre in time.
  */
-export function midRingTrailFromCenter(c: number): number {
-  if (c <= MID_RING_TRAIL_DELAY) return 0;
-  if (c >= 1) return 1;
-  const t = (c - MID_RING_TRAIL_DELAY) / (1 - MID_RING_TRAIL_DELAY);
-  return t * t;
+export function midRingTrailFromUnstickT(t: number): number {
+  if (t <= MID_RING_SCROLL_DELAY) return 0;
+  if (t >= 1) return 1;
+  const u = (t - MID_RING_SCROLL_DELAY) / (1 - MID_RING_SCROLL_DELAY);
+  return easeCenterSlow(u);
 }
 
 /**
- * 0→1 trail progress for rings 1–2 from raw scroll — f(centerSlowProgressAt).
- * Frozen with centre after UNSTICK_END.
+ * @deprecated use midRingTrailFromUnstickT — kept for call-site compat.
+ * Interprets `c` as linear unstick t (not centre-eased progress).
+ */
+export function midRingTrailFromCenter(c: number): number {
+  return midRingTrailFromUnstickT(c);
+}
+
+/**
+ * 0→1 mid-stick progress for rings 1–2 from raw scroll.
+ * Same curve as centreSlowProgressAt, delayed by MID_RING_SCROLL_DELAY of
+ * UNSTICK_SPAN. Frozen after UNSTICK_END.
  */
 export function midRingTrailProgressAt(p: number): number {
-  return midRingTrailFromCenter(centerSlowProgressAt(p));
+  if (p <= UNSTICK_START) return 0;
+  if (p >= UNSTICK_END) return 1;
+  const t = (p - UNSTICK_START) / UNSTICK_SPAN;
+  return midRingTrailFromUnstickT(t);
 }
 
 /** Absolute upward travel (vh) for mid rings at progress p. */

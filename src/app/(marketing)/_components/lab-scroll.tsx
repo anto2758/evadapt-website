@@ -27,7 +27,7 @@ import {
   MID_RING_FADE_END,
   MID_RING_FADE_START,
   MID_RING_TRAVEL_FRAC,
-  midRingTrailFromCenter,
+  midRingTrailProgressAt,
   SETTLE_AT,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
@@ -55,10 +55,12 @@ export {
   maxLineProgressAt,
   MID_RING_FADE_END,
   MID_RING_FADE_START,
+  MID_RING_SCROLL_DELAY,
   MID_RING_TRAIL_DELAY,
   MID_RING_TRAVEL_FRAC,
   midRingFadeOpacityAt,
   midRingTrailFromCenter,
+  midRingTrailFromUnstickT,
   midRingTrailProgressAt,
   midRingTrailYAt,
   midRingTravelVhAt,
@@ -209,17 +211,16 @@ export function useInnerFadeOpacity(
 }
 
 /**
- * Mid-ring (indices 1–2) trail progress — pure f(centre), no extra spring.
- * Delay + ease-in + shorter travel keep them behind on scroll-down.
+ * Mid-ring (indices 1–2) mid-stick progress — same ease as centre, delayed
+ * in scroll-span (no extra spring). Trails; never sticky at the gate.
  */
 export function useMidRingTrailProgress(
   scrollYProgress: MotionValue<number>,
   reduceMotion: boolean | null
 ) {
-  const center = useCenterSlowProgress(scrollYProgress, reduceMotion);
-  return useTransform(center, (c) => {
+  return useTransform(scrollYProgress, (p) => {
     if (reduceMotion) return 0;
-    return midRingTrailFromCenter(c);
+    return midRingTrailProgressAt(p);
   });
 }
 

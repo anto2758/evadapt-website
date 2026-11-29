@@ -176,8 +176,9 @@ function StickyLabStage() {
         ) : null}
 
         {/*
-          2nd+3rd smallest rings — trail behind centre (delay + ease-in +
-          shorter travel), fade while trailing. Lag is f(scroll), not spring.
+          2nd+3rd smallest rings — same sticky-toward-mid as centre (same
+          ease + travel), delayed in scroll-span so they trail; fade while
+          trailing. Not sticky at the gate. Lag is f(scroll), not spring.
         */}
         <motion.div
           className="pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 lab-gpu-layer"
