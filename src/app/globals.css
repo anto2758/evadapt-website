@@ -131,7 +131,8 @@ html::-webkit-scrollbar {
   border: 1px solid transparent;
 }
 
-.lab-map-card--light .lab-map-card-shell {
+.lab-map-card--light .lab-map-card-shell,
+.lab-map-card--white .lab-map-card-shell {
   background: linear-gradient(#fafafb, #fafafb) padding-box,
     linear-gradient(180deg, #f5f5f5 0%, #eaeaea 100%) border-box;
   border: 1px solid transparent;
@@ -161,6 +162,11 @@ html::-webkit-scrollbar {
   box-shadow: none;
 }
 
+.lab-map-card--white .lab-map-card-face {
+  background: #ffffff;
+  box-shadow: none;
+}
+
 .lab-map-card-face-clip {
   position: absolute;
   inset: 0;
@@ -185,17 +191,6 @@ html::-webkit-scrollbar {
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-/* Peripheral blank plates — softer shadow so the fade reads as depth. */
-.lab-map-card--synth {
-  background: #ffffff;
-  border: 1px solid rgba(220, 228, 238, 0.7);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 14px 32px rgba(70, 100, 140, 0.07),
-    0 3px 8px rgba(70, 100, 140, 0.04),
-    0 1px 2px rgba(40, 60, 90, 0.03);
 }
 
 /*

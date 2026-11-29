@@ -126,11 +126,22 @@ function synthOpacity(cx: number, cy: number): number {
   const dx = (cx - VB.w / 2) / (VB.w * 0.52);
   const dy = (cy - CARD_PAIR_CENTER) / (VB.h * 0.65);
   const r = Math.sqrt(dx * dx + dy * dy);
-  // Side columns sit far out (r≈1.0–1.24), so the old 0.16 floor made every
-  // plate hit the clamp and vanish on the light field. Raise the band so
-  // nearest ghosts ~0.88 and outer ones ~0.53 — still fading with distance.
-  return Math.max(0.48, Math.min(0.88, 2.45 - r * 1.55));
+  // Side columns sit at r≈1.0–1.24. Steep falloff so the nearest ghost
+  // reads ~0.90 and the outer ones clearly wash out (~0.22 / ~0.49).
+  return Math.max(0.18, Math.min(0.92, 3.76 - r * 2.86));
 }
+
+/** Blank face tones — same chrome stack as real cards; mix white/grey/black. */
+type SynthTone = "white" | "light" | "dark";
+/** Left top→bot, right top→bot — varied so each side shows the mix. */
+const SYNTH_TONES = [
+  "white",
+  "dark",
+  "light",
+  "light",
+  "white",
+  "dark",
+] as const satisfies readonly SynthTone[];
 
 const SYNTH_CARDS = [
   ...SYNTH_MIDS.map((mid, i) => {
@@ -143,6 +154,7 @@ const SYNTH_CARDS = [
       w: CARD_DUMMY,
       h: CARD_DUMMY,
       opacity: synthOpacity(x + CARD_DUMMY / 2, mid),
+      tone: SYNTH_TONES[i],
     };
   }),
   ...SYNTH_MIDS.map((mid, i) => {
@@ -155,6 +167,7 @@ const SYNTH_CARDS = [
       w: CARD_DUMMY,
       h: CARD_DUMMY,
       opacity: synthOpacity(x + CARD_DUMMY / 2, mid),
+      tone: SYNTH_TONES[3 + i],
     };
   }),
 ] as const;
@@ -268,7 +281,7 @@ const CARD_ENTRANCE_NO_Y = {
  * dark: white outer + #202020 face + face shadow
  * light: #FAFAFB outer + #ECECEC face, no face shadow
  */
-type CardTone = "dark" | "light";
+type CardTone = "dark" | "light" | "white";
 type CardIconSpec = { src: string; tone: CardTone };
 
 const LEFT_CARD_ICON = {
@@ -309,13 +322,16 @@ function CardChrome({ spec }: { spec: CardIconSpec }) {
   );
 }
 
-/** Blank peripheral plate — same white chrome language, no face/icon. */
-function SynthCard() {
+/** Blank peripheral plate — identical chrome/shell/face stack, no icon. */
+function SynthCard({ tone }: { tone: SynthTone }) {
   return (
     <div
-      className="lab-map-card lab-map-card--synth relative h-full w-full"
+      className={`lab-map-card lab-map-card--chrome lab-map-card--synth lab-map-card--${tone} relative h-full w-full`}
       aria-hidden="true"
-    />
+    >
+      <div className="lab-map-card-shell" />
+      <div className="lab-map-card-face" />
+    </div>
   );
 }
 
@@ -958,7 +974,7 @@ function DesktopMap({
                     initial={reduceMotion ? false : "hidden"}
                     animate="show"
                   >
-                    <SynthCard />
+                    <SynthCard tone={card.tone} />
                   </motion.div>
                 </div>
               ))}
