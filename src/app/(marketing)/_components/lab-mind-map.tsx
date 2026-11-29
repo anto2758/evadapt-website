@@ -20,34 +20,23 @@ import {
 } from "./lab-timing";
 
 /**
- * Vertical stem split/join: chrome stub (forks' layer) owns merge → deep
- * vertical; centre-slow lower tops BELOW the merge inside that stub so the
- * seam is a long pure-vertical overlap — never the curve crotch. Stub runs
- * under Lab core (opaque pill hides it); overlap stays continuous so
- * merge V → mid chevron → lower stem show ZERO gaps. Fork curves never morph.
+ * Vertical stem: ONE continuous path on the forks' chrome layer (unstickY).
+ * Split stub+lower on two GPU layers left visible seams at the crotch and
+ * through the chevron even with long SVG overlap. Single path shares the
+ * forks' transform — no compositor misalignment. Bites up into the V; Lab
+ * core + chevron sit opaque on top (no path gap). Stretch extends the BOTTOM
+ * so the tip tracks the hub as chrome leaves. Fork curves never morph.
  */
 const STEM_HUB_Y = 402; // HUB_Y (416) − hub radius (14)
 const STEM_MERGE_Y = 215.5;
-/**
- * Chrome stub length below merge (pure vertical). Past Lab core bottom
- * (pill y=356 h=30 → 386) so stub + lower keep continuous underbelly cover.
- */
-const STEM_STUB_DEPTH = 180;
-/**
- * Double-drawn vertical length. Lower rest top = stubEnd − overlap ≈ 24px
- * below merge — pure vertical join, long overlap through chevron + Lab core.
- */
-const STEM_JOIN_OVERLAP = 156;
-/** Stub also bites UP into the fork curves so the V crotch has no hairline gap. */
+/** Bite UP into the fork curves so the V crotch has no hairline gap. */
 const STEM_FORK_OVERLAP = 18;
-const STEM_STUB_END_Y = STEM_MERGE_Y + STEM_STUB_DEPTH;
-const STEM_STUB_TOP_Y = STEM_MERGE_Y - STEM_FORK_OVERLAP;
-/** Lower tops here at rest — below merge, deep inside the stub. */
-const STEM_LOWER_REST_TOP = STEM_STUB_END_Y - STEM_JOIN_OVERLAP;
+const STEM_TOP_Y = STEM_MERGE_Y - STEM_FORK_OVERLAP;
 const MAP_SCALE = 1.18;
 /**
  * Map frame height as dvh (see mapH below). Full unstick is −100vh; convert
- * that screen travel into SVG units so the stem tip stays glued to the fork.
+ * that screen travel into SVG units so the stem tip stays glued to the hub
+ * while the path rides chrome unstick.
  */
 const MAP_H_DVH = 48 * MAP_SCALE;
 const STEM_UNSTICK_SVG = (100 / MAP_H_DVH) * 490;
@@ -755,10 +744,11 @@ function ConnectorStroke({
 }
 
 /**
- * Post-merge vertical. Framer `pathLength` + `pathOffset` (pathLength="1" /
- * dasharray "1 1") desyncs under viewBox scale on pure-vertical strokes and
- * can open visible seams. Drive dasharray from getTotalLength() in SVG user
- * units; clear dashes when fully drawn (draw from path end → start).
+ * Post-merge vertical — single continuous path. Framer `pathLength` desyncs
+ * under viewBox scale on pure-vertical strokes; drive dasharray from
+ * getTotalLength() in SVG user units. Draw start→end (crotch → hub) so the
+ * stem grows down from the fork join with no mid-segment gaps. Clear dashes
+ * when fully drawn.
  */
 function StemStroke({
   d,
@@ -793,8 +783,9 @@ function StemStroke({
       el.style.strokeDashoffset = "";
       return;
     }
+    // Grow from path start (crotch) toward end (hub).
     el.setAttribute("stroke-dasharray", `${len * t} ${len}`);
-    el.setAttribute("stroke-dashoffset", `${-len * (1 - t)}`);
+    el.setAttribute("stroke-dashoffset", "0");
     el.style.strokeDasharray = "";
     el.style.strokeDashoffset = "";
   };
@@ -875,23 +866,17 @@ function DesktopMap({
 
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
-  /** Chrome stub: above-merge → deep vertical — same transform as forks (T sealed). */
-  const stemStubD = `M645 ${STEM_STUB_TOP_Y}V${STEM_STUB_END_Y}`;
   /**
-   * Centre-slow lower: hub → restTop (well below merge, inside stub).
-   * Overlap with stub is STEM_JOIN_OVERLAP of pure vertical. Stretch moves
-   * top continuously from restTop toward merge − unstick travel — so the
-   * seam stays on the overlapping vertical, never a jump at the crotch.
+   * One continuous stem on the forks' layer: crotch bite → hub rim.
+   * Stretch extends the BOTTOM as chrome unsticks so the tip tracks the hub
+   * (hub rides centre-slow; path rides unstick with forks).
    */
-  const stemLowerBaseD = `M645 ${stemHubY}V${STEM_LOWER_REST_TOP}`;
-  const stemLowerD = useTransform(unstickProgress, (eased) => {
-    if (reduceMotion || eased <= 0) return stemLowerBaseD;
+  const stemBaseD = `M645 ${STEM_TOP_Y}V${stemHubY}`;
+  const stemD = useTransform(unstickProgress, (eased) => {
+    if (reduceMotion || eased <= 0) return stemBaseD;
     const t = stemStretchAt(eased);
-    // t=0 → STEM_LOWER_REST_TOP; t=1 → STEM_MERGE_Y − STEM_UNSTICK_SVG
-    const top =
-      STEM_LOWER_REST_TOP -
-      (STEM_LOWER_REST_TOP - STEM_MERGE_Y + STEM_UNSTICK_SVG) * t;
-    return `M645 ${stemHubY}V${top}`;
+    const bottom = stemHubY + STEM_UNSTICK_SVG * t;
+    return `M645 ${STEM_TOP_Y}V${bottom}`;
   });
 
   const hubFrac = HUB_Y / VB.h;
@@ -912,49 +897,8 @@ function DesktopMap({
   return (
     <div className="absolute inset-0 hidden md:block">
       {/*
-        Centre-slow lower stem — hub → restTop (below merge), stretches under
-        Lab core / chevrons. Long vertical overlap with chrome stub hides seams.
-      */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 z-0 lab-gpu-layer"
-        style={reduceMotion ? undefined : { y: centerSlowY }}
-      >
-        <motion.div
-          className="absolute inset-0 lab-gpu-layer"
-          style={reduceMotion ? undefined : { y: hubLockY }}
-        >
-          <div
-            className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
-            style={mapFrameStyle}
-          >
-            <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
-              <svg
-                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-                viewBox={`0 0 ${VB.w} ${VB.h}`}
-                fill="none"
-                aria-hidden="true"
-                style={{ overflow: "visible" }}
-              >
-                {reduceMotion ? (
-                  <path
-                    d={stemLowerBaseD}
-                    fill="none"
-                    stroke={LINE_STROKE}
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                  />
-                ) : (
-                  <StemStroke d={stemLowerD} progress={stemProgress} />
-                )}
-              </svg>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/*
-        Composition chrome — forks + deep stem stub (T sealed), chevrons,
-        Lab core, arms, cards. Stub owns merge→deep vertical; overlaps lower.
+        Composition chrome — forks + ONE continuous stem (same SVG / transform),
+        chevrons, Lab core, arms, cards. Stem never on a second GPU layer.
       */}
       <motion.div
         className="absolute inset-0 z-[1] lab-gpu-layer"
@@ -969,12 +913,13 @@ function DesktopMap({
             style={mapFrameStyle}
           >
             <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
-              {/* Forks + vertical stub (merge→deep). Never stretch forks. */}
+              {/* Forks + continuous stem. Never stretch forks. */}
               <svg
                 className="pointer-events-none absolute inset-0 h-full w-full overflow-visible lab-gpu-layer"
                 viewBox={`0 0 ${VB.w} ${VB.h}`}
                 fill="none"
                 aria-hidden="true"
+                style={{ overflow: "visible" }}
               >
                 <ConnectorStroke
                   d={FORK.left}
@@ -988,14 +933,14 @@ function DesktopMap({
                 />
                 {reduceMotion ? (
                   <path
-                    d={stemStubD}
+                    d={stemBaseD}
                     fill="none"
                     stroke={LINE_STROKE}
                     strokeWidth={2}
                     strokeLinecap="round"
                   />
                 ) : (
-                  <StemStroke d={stemStubD} progress={stemProgress} />
+                  <StemStroke d={stemD} progress={stemProgress} />
                 )}
               </svg>
 
