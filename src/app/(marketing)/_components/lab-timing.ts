@@ -8,11 +8,13 @@
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
  *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre shares unstick ease
- *   5. (UNSTICK_END, 1]               — motion frozen off-screen (no remap)
+ *   5. (UNSTICK_END, HUB_EXPAND]      — rings/chrome frozen; quiet beat
+ *   6. [HUB_EXPAND_START, HUB_EXPAND_END] — hub → square + white plate cycle
+ *   7. (HUB_EXPAND_END, 1]            — expand pose frozen
  */
 
-/** Scroll runway in vh — long enough for slow post-gate exit. */
-export const LAB_SCROLL_VH = 900;
+/** Scroll runway in vh — long enough for slow post-gate exit + fluid expand. */
+export const LAB_SCROLL_VH = 1200;
 
 /**
  * Progress where the micro-rise finishes. Must end BEFORE any LINE_SCROLL
@@ -85,6 +87,44 @@ export const UNSTICK_SPAN = 100 / LAB_SCROLL_VH;
 
 /** Progress where exit motion values freeze at their off-screen end state. */
 export const UNSTICK_END = UNSTICK_START + UNSTICK_SPAN;
+
+/**
+ * Quiet beat after unstick freezes before the hub morphs into the expand card.
+ */
+export const HUB_EXPAND_BUFFER = 0.02;
+export const HUB_EXPAND_START = UNSTICK_END + HUB_EXPAND_BUFFER;
+
+/**
+ * Progress span for hub morph + first open + three flip cycles (~520vh).
+ * Extra runway so morph / plate / face / flips ease — no wheel-race snaps.
+ */
+export const HUB_EXPAND_SPAN = 520 / LAB_SCROLL_VH;
+export const HUB_EXPAND_END = HUB_EXPAND_START + HUB_EXPAND_SPAN;
+
+/**
+ * Geometry from hub-expand-card.svg × HUB_EXPAND_SCALE (Anton: 250%).
+ * Base SVG: dark 185², pad 7.5, white 395×199, rx 14 / 19.5.
+ */
+export const HUB_EXPAND_SCALE = 2.5;
+export const HUB_EXPAND_DARK = 185 * HUB_EXPAND_SCALE; // 462.5
+export const HUB_EXPAND_PAD = 7.5 * HUB_EXPAND_SCALE; // 18.75
+export const HUB_EXPAND_WHITE_H = 199 * HUB_EXPAND_SCALE; // 497.5
+export const HUB_EXPAND_WHITE_FULL = 395 * HUB_EXPAND_SCALE; // 987.5
+export const HUB_EXPAND_WHITE_COLLAPSED =
+  HUB_EXPAND_DARK + 2 * HUB_EXPAND_PAD; // 500
+export const HUB_EXPAND_TEXT_W =
+  HUB_EXPAND_WHITE_FULL - HUB_EXPAND_WHITE_COLLAPSED; // 487.5
+export const HUB_EXPAND_DARK_RX = 14 * HUB_EXPAND_SCALE; // 35
+export const HUB_EXPAND_PLATE_RX = 19.5 * HUB_EXPAND_SCALE; // 48.75
+/** Resting hub disc diameter in CSS px (matches SVG r=14 × ~map scale). */
+export const HUB_EXPAND_HUB_D = 28;
+
+/**
+ * Local expand progress where the vertical stem finishes fading.
+ * Stem stays through morph + first open; gone once card 0 is fully expanded.
+ */
+export const HUB_EXPAND_STEM_FADE_START = 0.34;
+export const HUB_EXPAND_STEM_FADE_END = 0.44;
 
 /**
  * Smoothstep — symmetric in both directions so scrolling back up eases into
@@ -413,12 +453,239 @@ export function isCompositionPinned(p: number): boolean {
   return p >= SETTLE_AT && p <= UNSTICK_START;
 }
 
+/**
+ * Linear 0→1 hub-expand progress. Scroll-scrubbed (no outer ease) so flips
+ * stay under the wheel; sub-phases ease inside hubExpandPoseAt.
+ */
+export function hubExpandProgressAt(p: number): number {
+  if (p <= HUB_EXPAND_START) return 0;
+  if (p >= HUB_EXPAND_END) return 1;
+  return (p - HUB_EXPAND_START) / HUB_EXPAND_SPAN;
+}
+
+/** Stem/chrome opacity 1→0 after the first card has opened. */
+export function hubExpandStemOpacityAt(p: number): number {
+  const e = hubExpandProgressAt(p);
+  if (e <= HUB_EXPAND_STEM_FADE_START) return 1;
+  if (e >= HUB_EXPAND_STEM_FADE_END) return 0;
+  const t =
+    (e - HUB_EXPAND_STEM_FADE_START) /
+    (HUB_EXPAND_STEM_FADE_END - HUB_EXPAND_STEM_FADE_START);
+  return 1 - t * t * (3 - 2 * t);
+}
+
+function clamp01(t: number): number {
+  return Math.min(1, Math.max(0, t));
+}
+
+/**
+ * Longer ease-in-out (quint) — heavier weight at both ends than smoothstep,
+ * so morph / plate / face feel fluid rather than snappy mid-scroll.
+ */
+function easeExpand(t: number): number {
+  const x = clamp01(t);
+  return x < 0.5
+    ? 16 * x * x * x * x * x
+    : 1 - Math.pow(-2 * x + 2, 5) / 2;
+}
+
+/** Soft segment inside [a,b] of local expand progress. */
+function seg(e: number, a: number, b: number): number {
+  if (b <= a) return e >= b ? 1 : 0;
+  return easeExpand(clamp01((e - a) / (b - a)));
+}
+
+/**
+ * Scroll-driven pose for the hub → square + white-plate sequence.
+ *
+ * Local e ∈ [0,1] (premium / fluid — long overlapping eases):
+ *   0.00–0.22  circle → square morph; white plate width tracks tile+pad
+ *   0.12–0.36  text plate opens right (card 0) — overlaps end of morph
+ *   0.24–0.40  icon + text in; assembly begins centering
+ *   then for cards 1..3: long collapse → soft swap → long open
+ *
+ * White plate never sits full-width while the tile is still a small square:
+ * base plate = lerp(hub, tile+pad, morph); text width adds via plateExpand.
+ * faceLight eases continuously across each flip (no colour/shadow snap).
+ */
+export type HubExpandPose = {
+  /** Overall presence (0 before start). */
+  visible: number;
+  /** 0 = resting hub circle, 1 = full dark square. */
+  morph: number;
+  /** Opacity of the original SVG hub disc (fades as morph starts). */
+  hubCircleOpacity: number;
+  /** 0 = tile+pad only, 1 = full white plate (text column open). */
+  plateExpand: number;
+  /** 1 = text right of PNG, -1 = text left of PNG. */
+  plateSide: number;
+  /** Active card 0..3. */
+  cardIndex: number;
+  iconOpacity: number;
+  textOpacity: number;
+  /**
+   * 0 = face #202020, 1 = face #ECECEC — continuous morph (no overlay snap).
+   * Also drives face-shadow strength (1 → shadow, 0 → none).
+   */
+  faceLight: number;
+  /**
+   * 0 = keep tile on hub centre; 1 = shift so the white plate is
+   * viewport-centred. Eases in as the first card finishes opening; stays 1.
+   */
+  assemblyCenter: number;
+};
+
+const HUB_CARD_COUNT = 4;
+
+/** Card face tones — must match HUB_EXPAND_CARDS order in hub-expand-card.tsx. */
+const HUB_CARD_FACE_LIGHT = [0, 1, 1, 0] as const;
+
+function faceLightForCard(index: number): number {
+  return HUB_CARD_FACE_LIGHT[Math.min(HUB_CARD_COUNT - 1, Math.max(0, index))]!;
+}
+
+/**
+ * First-card local window ends here; flips for cards 1..3 fill the rest.
+ * Keep in sync with hubExpandPoseAt branches + stem-fade window.
+ */
+export const HUB_EXPAND_FIRST_OPEN_END = 0.4;
+
+export function hubExpandPoseAt(p: number): HubExpandPose {
+  const e = hubExpandProgressAt(p);
+  if (e <= 0) {
+    return {
+      visible: 0,
+      morph: 0,
+      hubCircleOpacity: 1,
+      plateExpand: 0,
+      plateSide: 1,
+      cardIndex: 0,
+      iconOpacity: 0,
+      textOpacity: 0,
+      faceLight: 0,
+      assemblyCenter: 0,
+    };
+  }
+
+  // Long morph — plate base width tracks this same curve in the card.
+  const morph = seg(e, 0, 0.22);
+  const hubCircleOpacity = 1 - seg(e, 0, 0.14);
+
+  // Card 0 open (right). Text column opens overlapping the late morph.
+  if (e < HUB_EXPAND_FIRST_OPEN_END) {
+    const plateExpand = seg(e, 0.12, 0.36);
+    const textOpacity = seg(e, 0.26, 0.38);
+    const iconOpacity = seg(e, 0.22, 0.36);
+    const assemblyCenter = seg(e, 0.3, 0.4);
+    return {
+      visible: 1,
+      morph,
+      hubCircleOpacity,
+      plateExpand,
+      plateSide: 1,
+      cardIndex: 0,
+      iconOpacity,
+      textOpacity,
+      faceLight: faceLightForCard(0),
+      assemblyCenter,
+    };
+  }
+
+  // Transitions for cards 1..3 — each cycle of remaining local progress.
+  const afterFirst = e - HUB_EXPAND_FIRST_OPEN_END;
+  const cycle = (1 - HUB_EXPAND_FIRST_OPEN_END) / (HUB_CARD_COUNT - 1);
+  const flipIndex = Math.min(
+    HUB_CARD_COUNT - 2,
+    Math.floor(afterFirst / cycle)
+  );
+  const cardIndex = flipIndex + 1;
+  const local = (afterFirst - flipIndex * cycle) / cycle; // 0→1 inside cycle
+  // Odd cards (1,3) open left; even (2) open right.
+  const plateSide = cardIndex % 2 === 1 ? -1 : 1;
+  const prevIndex = cardIndex - 1;
+  const prevSide = prevIndex % 2 === 1 ? -1 : 1;
+  const prevLight = faceLightForCard(prevIndex);
+  const nextLight = faceLightForCard(cardIndex);
+  // Face colour/shadow eases across the whole flip (no mid-swap snap).
+  const faceLight =
+    prevLight + (nextLight - prevLight) * seg(local, 0.2, 0.78);
+
+  // 0–0.2 hold previous fully open.
+  if (local < 0.2) {
+    return {
+      visible: 1,
+      morph: 1,
+      hubCircleOpacity: 0,
+      plateExpand: 1,
+      plateSide: prevSide,
+      cardIndex: prevIndex,
+      iconOpacity: 1,
+      textOpacity: 1,
+      faceLight: prevLight,
+      assemblyCenter: 1,
+    };
+  }
+
+  // 0.2–0.46 long collapse + fade previous copy.
+  if (local < 0.46) {
+    const collapse = seg(local, 0.2, 0.46);
+    const fade = 1 - collapse;
+    return {
+      visible: 1,
+      morph: 1,
+      hubCircleOpacity: 0,
+      plateExpand: 1 - collapse,
+      plateSide: prevSide,
+      cardIndex: prevIndex,
+      iconOpacity: fade,
+      textOpacity: fade,
+      faceLight,
+      assemblyCenter: 1,
+    };
+  }
+
+  // 0.46–0.52 soft collapsed beat — side swap while plate is closed.
+  if (local < 0.52) {
+    return {
+      visible: 1,
+      morph: 1,
+      hubCircleOpacity: 0,
+      plateExpand: 0,
+      plateSide,
+      cardIndex,
+      iconOpacity: 0,
+      textOpacity: 0,
+      faceLight,
+      assemblyCenter: 1,
+    };
+  }
+
+  // 0.52–1.0 long expand opposite + reveal content.
+  const plateExpand = seg(local, 0.52, 0.86);
+  const iconOpacity = seg(local, 0.58, 0.86);
+  const textOpacity = seg(local, 0.62, 0.92);
+  return {
+    visible: 1,
+    morph: 1,
+    hubCircleOpacity: 0,
+    plateExpand,
+    plateSide,
+    cardIndex,
+    iconOpacity,
+    textOpacity,
+    faceLight,
+    assemblyCenter: 1,
+  };
+}
+
 /** Phase label for tests / debug. */
 export function scrollPhaseAt(
   p: number
-): "settle" | "lines" | "buffer" | "unstick" {
+): "settle" | "lines" | "buffer" | "unstick" | "hub-expand" | "done" {
   if (p < SETTLE_AT) return "settle";
   if (p < LINES_COMPLETE_AT) return "lines";
   if (p <= UNSTICK_START) return "buffer";
-  return "unstick";
+  if (p < HUB_EXPAND_START) return "unstick";
+  if (p <= HUB_EXPAND_END) return "hub-expand";
+  return "done";
 }

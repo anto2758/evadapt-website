@@ -12,8 +12,10 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "rea
 
 import { useInnermostRingLift } from "@/components/concentric-circles-background";
 
+import { HubExpandCard, useHubCircleOpacity } from "./hub-expand-card";
 import { useLabScroll } from "./lab-scroll";
 import {
+  hubExpandStemOpacityAt,
   LINE_SCROLL,
   SETTLE_HUB_FRAC,
   stemStretchAt,
@@ -765,6 +767,15 @@ function DesktopMap({
 
   // Same innermost ring lift so black hub stays locked on DISC_CY.
   const hubLockY = useInnermostRingLift(scrollYProgress, reduceMotion);
+  const hubCircleOpacity = useHubCircleOpacity(
+    scrollYProgress,
+    !!reduceMotion
+  );
+  /** Stem tip tracks hub through unstick — fades after first expand card opens. */
+  const chromeExitOpacity = useTransform(scrollYProgress, (p) => {
+    if (reduceMotion) return 1;
+    return hubExpandStemOpacityAt(p);
+  });
 
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
@@ -833,7 +844,11 @@ function DesktopMap({
       */}
       <motion.div
         className="absolute inset-0 z-[1] lab-gpu-layer"
-        style={reduceMotion ? undefined : { y: unstickY }}
+        style={
+          reduceMotion
+            ? undefined
+            : { y: unstickY, opacity: chromeExitOpacity, translateZ: 0 }
+        }
       >
         <motion.div
           className="absolute inset-0 lab-gpu-layer"
@@ -1004,7 +1019,8 @@ function DesktopMap({
         </motion.div>
       </motion.div>
 
-      {/* Black hub disc — centre-slow with stem; above chrome so it stays on DISC_CY. */}
+      {/* Black hub disc — centre-slow with stem; above chrome so it stays on DISC_CY.
+          After deep scroll the disc fades as HubExpandCard morphs into the square. */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-[2] lab-gpu-layer"
         style={reduceMotion ? undefined : { y: centerSlowY }}
@@ -1018,12 +1034,19 @@ function DesktopMap({
             style={mapFrameStyle}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <motion.img
               src="/lab-mind-map-base.svg"
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full select-none"
               draggable={false}
+              style={
+                reduceMotion ? undefined : { opacity: hubCircleOpacity }
+              }
+            />
+            <HubExpandCard
+              scrollYProgress={scrollYProgress}
+              reduced={!!reduceMotion}
             />
           </div>
         </motion.div>

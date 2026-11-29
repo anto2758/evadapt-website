@@ -282,3 +282,130 @@ html::-webkit-scrollbar {
   border-radius: 999px;
   background: #a8b8c9;
 }
+
+/*
+ * Hub expand card (EW-86) — hub-expand-card.svg × 2.5.
+ * White plate under tile; face morphs #202020 ↔ #ECECEC with card tone.
+ */
+.hub-expand-plate {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(180deg, #f5f5f5 0%, #eaeaea 100%) border-box;
+  box-shadow:
+    0 0.5px 1px rgba(0, 0, 0, 0.02),
+    0 2.5px 5px rgba(0, 0, 0, 0.04),
+    0 1px 1.5px rgba(0, 0, 0, 0.04),
+    0 0.25px 0.5px rgba(0, 0, 0, 0.05),
+    0 5px 10px rgba(0, 0, 0, 0.03),
+    0 12px 28px rgba(40, 60, 90, 0.06);
+  z-index: 0;
+}
+
+.hub-expand-dark {
+  /* No wrapper shadow — grey (#ECECEC) face must show ZERO drop shadow.
+     Face shadow is animated only on .hub-expand-dark-face via Framer. */
+  z-index: 2;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hub-expand-dark-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  /* backgroundColor + boxShadow owned by Framer:
+     faceLight 0 → #202020 + shadow; faceLight 1 → #ECECEC + none.
+     Plate shadow stays on .hub-expand-plate only. */
+  background: #202020;
+  box-shadow: none;
+}
+
+.hub-expand-icon {
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hub-expand-text {
+  z-index: 1;
+  color: #1c2430;
+  pointer-events: none;
+  text-align: left;
+  /* Clip window only — inner block keeps full column width during morph. */
+  overflow: hidden;
+}
+
+.hub-expand-text-inner,
+.hub-expand-text-block {
+  /* Fixed layout width: never reflow to a narrow column mid-transition. */
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  text-align: left;
+  align-items: flex-start;
+}
+
+/* Category chip — same language as .lab-pill (icon + label). */
+.hub-expand-category {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  margin-bottom: 0.15rem;
+}
+
+.hub-expand-category-icon {
+  display: inline-flex;
+  color: #5a6b7d;
+  flex-shrink: 0;
+}
+
+.hub-expand-category-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a8a9c;
+  white-space: nowrap;
+}
+
+.hub-expand-title {
+  /* Match impact/timeline titles — medium, tracking-tight. */
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  color: #1c2430;
+  max-width: 16ch;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hub-expand-lead {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: #3a4656;
+  max-width: 32ch;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hub-expand-body {
+  font-size: 14.5px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+  color: #5a6b7d;
+  max-width: 38ch;
+  /* Soft wrap only at the full column — never mid-morph squash. */
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}

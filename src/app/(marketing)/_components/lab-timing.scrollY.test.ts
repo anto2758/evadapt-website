@@ -48,6 +48,19 @@ import {
   stemUnstickSvg,
   stemUnstickSvgFromMapPx,
   STEM_RELATIVE_EXIT_VH,
+  HUB_EXPAND_START,
+  HUB_EXPAND_END,
+  HUB_EXPAND_SPAN,
+  HUB_EXPAND_SCALE,
+  HUB_EXPAND_WHITE_COLLAPSED,
+  HUB_EXPAND_DARK,
+  HUB_EXPAND_PAD,
+  HUB_EXPAND_STEM_FADE_START,
+  HUB_EXPAND_STEM_FADE_END,
+  HUB_EXPAND_FIRST_OPEN_END,
+  hubExpandProgressAt,
+  hubExpandPoseAt,
+  hubExpandStemOpacityAt,
   CENTER_TRAVEL_VH,
 } from "./lab-timing.ts";
 
@@ -568,6 +581,146 @@ for (let index = 0; index < 4; index++) {
   }
 }
 
+// --- Hub expand card sequence (after deep-scroll unstick freeze) ---
+assert(
+  HUB_EXPAND_START > UNSTICK_END,
+  "hub expand must start after unstick freezes"
+);
+assert(
+  nearly(HUB_EXPAND_SCALE, 2.5),
+  `HUB_EXPAND_SCALE must be 2.5, got ${HUB_EXPAND_SCALE}`
+);
+assert(
+  nearly(HUB_EXPAND_DARK, 185 * HUB_EXPAND_SCALE),
+  "dark tile is svg×scale"
+);
+assert(
+  nearly(HUB_EXPAND_WHITE_COLLAPSED, HUB_EXPAND_DARK + 2 * HUB_EXPAND_PAD),
+  "collapsed plate = dark + padding"
+);
+assert(
+  nearly(HUB_EXPAND_SPAN, 520 / LAB_SCROLL_VH),
+  "expand span is ~520vh of runway"
+);
+assert(
+  hubExpandStemOpacityAt(HUB_EXPAND_START) === 1,
+  "stem visible at expand start"
+);
+assert(
+  hubExpandStemOpacityAt(
+    HUB_EXPAND_START + HUB_EXPAND_STEM_FADE_START * HUB_EXPAND_SPAN
+  ) === 1,
+  "stem holds through first-card open"
+);
+assert(
+  hubExpandStemOpacityAt(
+    HUB_EXPAND_START + HUB_EXPAND_STEM_FADE_END * HUB_EXPAND_SPAN
+  ) === 0,
+  "stem gone after first card expanded"
+);
+assert(
+  HUB_EXPAND_STEM_FADE_START >= HUB_EXPAND_FIRST_OPEN_END - 0.08 &&
+    HUB_EXPAND_STEM_FADE_END > HUB_EXPAND_STEM_FADE_START &&
+    HUB_EXPAND_STEM_FADE_END <= HUB_EXPAND_FIRST_OPEN_END + 0.08,
+  "stem fade window sits around first-open end"
+);
+assert(
+  HUB_EXPAND_END <= 1,
+  `HUB_EXPAND_END must fit runway, got ${HUB_EXPAND_END}`
+);
+assert(hubExpandProgressAt(UNSTICK_END) === 0, "no expand during unstick");
+assert(hubExpandProgressAt(HUB_EXPAND_START) === 0, "expand starts at 0");
+assert(hubExpandProgressAt(HUB_EXPAND_END) === 1, "expand complete at end");
+assert(hubExpandProgressAt(1) === 1, "deep freeze holds expand at 1");
+assert(
+  scrollPhaseAt((HUB_EXPAND_START + HUB_EXPAND_END) / 2) === "hub-expand",
+  "mid expand phase label"
+);
+assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
+
+{
+  const rest = hubExpandPoseAt(0);
+  assert(rest.visible === 0 && rest.morph === 0, "rest pose hidden");
+  assert(rest.hubCircleOpacity === 1, "hub disc visible at rest");
+  assert(rest.assemblyCenter === 0, "no assembly shift at rest");
+  assert(rest.faceLight === 0, "face starts dark");
+
+  const midMorph = hubExpandPoseAt(
+    HUB_EXPAND_START + 0.09 * HUB_EXPAND_SPAN
+  );
+  assert(midMorph.morph > 0 && midMorph.morph < 1, "morph mid");
+  assert(midMorph.hubCircleOpacity < 1, "hub disc fades during morph");
+  // Plate text column must NOT already be open while square is still morphing.
+  assert(
+    midMorph.plateExpand < 0.35,
+    "plate text expand lags morph (not pre-full-width)"
+  );
+  assert(midMorph.assemblyCenter < 0.2, "assembly still hub-centred mid-morph");
+
+  const firstOpen = hubExpandPoseAt(
+    HUB_EXPAND_START + 0.37 * HUB_EXPAND_SPAN
+  );
+  assert(firstOpen.cardIndex === 0, "first card is privacy");
+  assert(firstOpen.plateSide === 1, "first open to the right");
+  assert(firstOpen.plateExpand > 0.9, "first plate fully open");
+  assert(firstOpen.textOpacity > 0.9, "first text visible");
+  assert(firstOpen.iconOpacity > 0.9, "first icon visible");
+  assert(firstOpen.morph >= 1, "morph complete at first open");
+  assert(firstOpen.assemblyCenter > 0.85, "assembly viewport-centred after first");
+  assert(firstOpen.faceLight === 0, "card0 face stays dark");
+
+  // Sample through flips — must visit cards 1..3 and alternate sides.
+  const seen = new Set<number>();
+  const sides = new Map<number, number>();
+  for (let i = 0; i <= 300; i++) {
+    const p = HUB_EXPAND_START + (i / 300) * HUB_EXPAND_SPAN;
+    const pose = hubExpandPoseAt(p);
+    if (pose.plateExpand > 0.85 && pose.textOpacity > 0.85) {
+      seen.add(pose.cardIndex);
+      sides.set(pose.cardIndex, pose.plateSide);
+    }
+  }
+  assert(seen.has(0) && seen.has(1) && seen.has(2) && seen.has(3), "all 4 cards");
+  assert(sides.get(0) === 1, "card0 text on right");
+  assert(sides.get(1) === -1, "card1 text on left");
+  assert(sides.get(2) === 1, "card2 text on right");
+  assert(sides.get(3) === -1, "card3 text on left");
+
+  // Collapse beat exists between card 0 hold and card 1 open.
+  let sawCollapse = false;
+  for (let i = 0; i <= 120; i++) {
+    const p =
+      HUB_EXPAND_START +
+      (HUB_EXPAND_FIRST_OPEN_END + (i / 120) * 0.2) * HUB_EXPAND_SPAN;
+    const pose = hubExpandPoseAt(p);
+    if (pose.plateExpand < 0.15 && pose.morph >= 1) {
+      sawCollapse = true;
+      break;
+    }
+  }
+  assert(sawCollapse, "white plate collapses between flips");
+
+  // Face light morphs continuously into a light card (no snap to 1 mid-collapse).
+  let sawMidLight = false;
+  for (let i = 0; i <= 80; i++) {
+    const p =
+      HUB_EXPAND_START +
+      (HUB_EXPAND_FIRST_OPEN_END + (i / 80) * 0.22) * HUB_EXPAND_SPAN;
+    const pose = hubExpandPoseAt(p);
+    if (pose.faceLight > 0.15 && pose.faceLight < 0.9) {
+      sawMidLight = true;
+      break;
+    }
+  }
+  assert(sawMidLight, "faceLight eases black→grey (no snap)");
+
+  // After first open, assemblyCenter stays locked at 1.
+  const late = hubExpandPoseAt(
+    HUB_EXPAND_START + 0.7 * HUB_EXPAND_SPAN
+  );
+  assert(late.assemblyCenter === 1, "assembly stays centred through flips");
+}
+
 console.log(
   [
     "lab-timing.scrollY.test.ts PASS",
@@ -575,9 +728,11 @@ console.log(
     `SETTLE_RISE_VH=${SETTLE_RISE_VH}`,
     `LINES_COMPLETE_AT=${LINES_COMPLETE_AT}`,
     `UNSTICK_START=${UNSTICK_START}`,
+    `HUB_EXPAND_START=${HUB_EXPAND_START}`,
     `LAB_SCROLL_VH=${LAB_SCROLL_VH}`,
     `pin samples=${pinSamples.length}`,
     "dense scan=501",
     "ring-lift continuous",
+    "hub-expand sequence",
   ].join(" | ")
 );

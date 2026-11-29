@@ -27,6 +27,8 @@ import {
   MID_RING_FADE_START,
   midRingBetweenVhAt,
   OUTER_EXIT_VH,
+  HUB_EXPAND_END,
+  HUB_EXPAND_START,
   SETTLE_AT,
   SETTLE_RISE_PX,
   SETTLE_RISE_VH,
@@ -44,6 +46,13 @@ export {
   COMPOSITION_DOWN_PX,
   compositionYAt,
   easeCenterSlow,
+  HUB_EXPAND_END,
+  HUB_EXPAND_SCALE,
+  HUB_EXPAND_SPAN,
+  HUB_EXPAND_START,
+  hubExpandPoseAt,
+  hubExpandProgressAt,
+  hubExpandStemOpacityAt,
   INNER_FADE_START,
   innerFadeOpacityAt,
   isCompositionPinned,
@@ -334,7 +343,11 @@ function useSurfaceStageProgress(
             ? "lines"
             : next <= UNSTICK_START
               ? "buffer"
-              : "unstick";
+              : next < HUB_EXPAND_START
+                ? "unstick"
+                : next <= HUB_EXPAND_END
+                  ? "hub-expand"
+                  : "done";
     };
 
     measure();
