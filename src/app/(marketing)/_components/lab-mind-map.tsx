@@ -69,13 +69,14 @@ const VB = { w: 1290, h: 490 };
 const HUB_Y = 416;
 
 /**
- * Card rects — left scaled to match right (tr/br). Arms hit the right edge.
+ * Card rects — heights match native PNG face aspect (no stretch).
+ * Arms hit the right edge near each face’s vertical mid.
  */
 const CARD = {
-  tl: { x: 10, y: 1, w: 299, h: 168 },
+  tl: { x: 10, y: 1, w: 299, h: 146 },
   tr: { x: 981, y: 1, w: 299, h: 168 },
-  bl: { x: 10.5, y: 193.5, w: 298, h: 195 },
-  br: { x: 981.5, y: 193.5, w: 298, h: 195 },
+  bl: { x: 10.5, y: 193.5, w: 298, h: 179 },
+  br: { x: 981.5, y: 193.5, w: 298, h: 176 },
 } as const;
 
 const PILL = {
@@ -186,25 +187,83 @@ const CARD_ENTRANCE_NO_Y = {
 };
 
 /**
- * Raster left cards (nested SVG <image> failed to paint). PNGs include
- * Anton's layered drop shadow (filter pads from left-card-shadow.svg /
- * source filter0/filter1). Face aligns to CARD; shadow bleeds outside.
+ * Raster cards — PNGs include Anton's layered drop shadow. Face aligns to
+ * CARD; shadow bleeds outside. Sized with object-fit:contain so art scales
+ * uniformly (never squish/stretch) when the slot aspect drifts.
  */
+type CardPngSpec = {
+  src: string;
+  /** Design-unit face size inside the shadow box. */
+  face: { w: number; h: number };
+  /** Absolute shadow pads (design units). */
+  pad: { l: number; t: number; r: number; b: number };
+};
+
 const LEFT_CARD_PNG = {
   top: {
     src: "/lab-left-card-top.png",
-    // face 298×146 inside 319×167 shadow box
-    pad: { l: 10.5 / 298, t: 5.5 / 146, r: 10.5 / 298, b: 15.5 / 146 },
+    face: { w: 298, h: 146 },
+    pad: { l: 10.5, t: 5.5, r: 10.5, b: 15.5 },
   },
   bottom: {
     src: "/lab-left-card-bottom.png",
-    // face 299×179 inside 319×199 shadow box
-    pad: { l: 10 / 299, t: 5 / 179, r: 10 / 299, b: 15 / 179 },
+    face: { w: 299, h: 179 },
+    pad: { l: 10, t: 5, r: 10, b: 15 },
+  },
+} as const satisfies Record<string, CardPngSpec>;
+
+const RIGHT_CARD_PNG = {
+  top: {
+    src: "/lab-right-card-top.png",
+    face: { w: 299, h: 168 },
+    pad: { l: 10, t: 5, r: 10, b: 15 },
+  },
+  bottom: {
+    src: "/lab-right-card-bottom.png",
+    face: { w: 298, h: 176 },
+    pad: { l: 10.5, t: 5.5, r: 10.5, b: 15.5 },
+  },
+} as const satisfies Record<string, CardPngSpec>;
+
+/**
+ * Card copy. TL “Data privacy” is baked into the PNG — keep it, don’t overlay.
+ * Other three fill empty white halves to match that typography.
+ */
+const CARD_COPY = {
+  tl: {
+    title: "Data privacy",
+    support: "Keep your data locally or on EU servers",
+    side: "right" as const,
+    icon: "database" as const,
+    baked: true,
+  },
+  bl: {
+    title: "Operators stay in control",
+    support: "Approve every action before it runs",
+    side: "left" as const,
+    icon: "gauge" as const,
+    baked: false,
+  },
+  tr: {
+    title: "Early warning system",
+    support: "Spot drift before it becomes downtime",
+    side: "right" as const,
+    icon: "bell" as const,
+    baked: false,
+  },
+  br: {
+    title: "Calibration",
+    support: "Keep every reading true to the plant",
+    side: "left" as const,
+    icon: "sliders" as const,
+    baked: false,
   },
 } as const;
 
-function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
-  const { src, pad } = LEFT_CARD_PNG[panel];
+function CardArt({ spec }: { spec: CardPngSpec }) {
+  const { src, face, pad } = spec;
+  const shadowW = face.w + pad.l + pad.r;
+  const shadowH = face.h + pad.t + pad.b;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -214,50 +273,94 @@ function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
       draggable={false}
       className="pointer-events-none absolute max-w-none select-none"
       style={{
-        left: `${-pad.l * 100}%`,
-        top: `${-pad.t * 100}%`,
-        width: `${(1 + pad.l + pad.r) * 100}%`,
-        height: `${(1 + pad.t + pad.b) * 100}%`,
+        left: `${(-pad.l / face.w) * 100}%`,
+        top: `${(-pad.t / face.h) * 100}%`,
+        width: `${(shadowW / face.w) * 100}%`,
+        height: `${(shadowH / face.h) * 100}%`,
+        objectFit: "contain",
+        objectPosition: "center top",
       }}
     />
   );
 }
 
-/**
- * Raster right cards from store refs/right-cards-content.svg (343×428 @ 3×).
- * Same pad/bleed pattern as LEFT_CARD_PNG — Figma layered drop-shadow
- * (left-card-shadow.svg filter family) baked into the PNG.
- */
-const RIGHT_CARD_PNG = {
-  top: {
-    src: "/lab-right-card-top.png",
-    // face 299×168 inside 319×188 shadow box
-    pad: { l: 10 / 299, t: 5 / 168, r: 10 / 299, b: 15 / 168 },
-  },
-  bottom: {
-    src: "/lab-right-card-bottom.png",
-    // face 298×176 inside 319×197; stretch to CARD.br 298×195
-    pad: { l: 10.5 / 298, t: 5.5 / 176, r: 10.5 / 298, b: 15.5 / 176 },
-  },
-} as const;
+function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
+  return <CardArt spec={LEFT_CARD_PNG[panel]} />;
+}
 
 function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_PNG }) {
-  const { src, pad } = RIGHT_CARD_PNG[panel];
+  return <CardArt spec={RIGHT_CARD_PNG[panel]} />;
+}
+
+function CardCopyIcon({ kind }: { kind: (typeof CARD_COPY)[keyof typeof CARD_COPY]["icon"] }) {
+  const common = {
+    width: 18,
+    height: 18,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.6,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+  if (kind === "database") {
+    return (
+      <svg {...common}>
+        <ellipse cx="12" cy="5" rx="8" ry="3" />
+        <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+        <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+      </svg>
+    );
+  }
+  if (kind === "gauge") {
+    return (
+      <svg {...common}>
+        <path d="M12 15V9" />
+        <path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-4.2 7.6" />
+        <path d="M3.4 14A9 9 0 0 1 12 3" />
+        <circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (kind === "bell") {
+    return (
+      <svg {...common}>
+        <path d="M6.5 9a5.5 5.5 0 0 1 11 0c0 6 2.5 7.5 2.5 7.5H4S6.5 15 6.5 9" />
+        <path d="M10 19a2 2 0 0 0 4 0" />
+      </svg>
+    );
+  }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className="pointer-events-none absolute max-w-none select-none"
-      style={{
-        left: `${-pad.l * 100}%`,
-        top: `${-pad.t * 100}%`,
-        width: `${(1 + pad.l + pad.r) * 100}%`,
-        height: `${(1 + pad.t + pad.b) * 100}%`,
-      }}
-    />
+    <svg {...common}>
+      <path d="M4 7h10" />
+      <path d="M16 7h4" />
+      <circle cx="14" cy="7" r="2" />
+      <path d="M4 17h4" />
+      <path d="M10 17h10" />
+      <circle cx="10" cy="17" r="2" />
+    </svg>
+  );
+}
+
+function CardCopy({
+  cardKey,
+}: {
+  cardKey: keyof typeof CARD_COPY;
+}) {
+  const copy = CARD_COPY[cardKey];
+  if (copy.baked) return null;
+  return (
+    <div
+      className={`lab-map-card-copy lab-map-card-copy--${copy.side}`}
+      aria-hidden="false"
+    >
+      <span className="lab-map-card-copy__icon">
+        <CardCopyIcon kind={copy.icon} />
+      </span>
+      <p className="lab-map-card-copy__title">{copy.title}</p>
+      <p className="lab-map-card-copy__support">{copy.support}</p>
+    </div>
   );
 }
 
@@ -1002,6 +1105,7 @@ function DesktopMap({
                         variants={CARD_ENTRANCE_NO_Y}
                         initial={reduceMotion ? false : "hidden"}
                         animate="show"
+                        aria-label={`${CARD_COPY[cardKey].title}. ${CARD_COPY[cardKey].support}`}
                       >
                         {cardKey === "tl" ? (
                           <LeftCardArt panel="top" />
@@ -1012,6 +1116,7 @@ function DesktopMap({
                         ) : cardKey === "br" ? (
                           <RightCardArt panel="bottom" />
                         ) : null}
+                        <CardCopy cardKey={cardKey} />
                       </motion.div>
                     </div>
                   </div>
@@ -1062,26 +1167,34 @@ function MobileStack() {
           {
             icon: <IconLayers />,
             label: "Runs",
+            cardKey: "tl" as const,
             left: "top" as const,
             right: null,
+            height: CARD.tl.h,
           },
           {
             icon: <IconOrbit />,
             label: "Purpose",
+            cardKey: "bl" as const,
             left: "bottom" as const,
             right: null,
+            height: CARD.bl.h,
           },
           {
             icon: <IconSpark />,
             label: "Explore",
+            cardKey: "tr" as const,
             left: null,
             right: "top" as const,
+            height: CARD.tr.h,
           },
           {
             icon: <IconShield />,
             label: "Guards",
+            cardKey: "br" as const,
             left: null,
             right: "bottom" as const,
+            height: CARD.br.h,
           },
         ] as const
       ).map((pill, i) => (
@@ -1095,14 +1208,17 @@ function MobileStack() {
             </div>
           </div>
           <motion.div
-            className="lab-map-card lab-map-card--art relative h-[168px] w-full"
+            className="lab-map-card lab-map-card--art relative w-full"
+            style={{ height: pill.height }}
             custom={i}
             variants={CARD_ENTRANCE_NO_Y}
             initial={reduceMotion ? false : "hidden"}
             animate="show"
+            aria-label={`${CARD_COPY[pill.cardKey].title}. ${CARD_COPY[pill.cardKey].support}`}
           >
             {pill.left ? <LeftCardArt panel={pill.left} /> : null}
             {pill.right ? <RightCardArt panel={pill.right} /> : null}
+            <CardCopy cardKey={pill.cardKey} />
           </motion.div>
         </div>
       ))}
