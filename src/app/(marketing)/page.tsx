@@ -18,7 +18,10 @@ import {
 } from "@/components/concentric-circles-background";
 import LightRays from "@/components/light-rays";
 
+import { LabApplyCta } from "./_components/lab-apply-cta";
+import { LabImpactStats } from "./_components/lab-impact-stats";
 import { LabMindMap } from "./_components/lab-mind-map";
+import { LabRoadmapTimeline } from "./_components/lab-roadmap-timeline";
 import {
   LabScrollProvider,
   MID_RING_FRAC_NEAR_CENTRE,
@@ -36,6 +39,7 @@ import {
   useUnstickProgress,
 } from "./_components/lab-scroll";
 import { MarketingPageShell } from "./_components/marketing-page-shell";
+import { SiteFooter } from "./_components/site-footer";
 
 /**
  * Sticky-hold hub stays LOW (SETTLE_HUB_FRAC ≈ 0.72), matching the pre-gate
@@ -339,6 +343,11 @@ export default function MarketingPage() {
       <LabScrollProvider>
         <StickyLabStage />
       </LabScrollProvider>
+      {/* After sticky lab runway: impact → roadmap → apply → footer. */}
+      <LabImpactStats />
+      <LabRoadmapTimeline />
+      <LabApplyCta />
+      <SiteFooter />
     </MarketingPageShell>
   );
 }
