@@ -126,8 +126,10 @@ function synthOpacity(cx: number, cy: number): number {
   const dx = (cx - VB.w / 2) / (VB.w * 0.52);
   const dy = (cy - CARD_PAIR_CENTER) / (VB.h * 0.65);
   const r = Math.sqrt(dx * dx + dy * dy);
-  // Near-centre synths ~0.72; far edge ~0.16 — transparent wash outward.
-  return Math.max(0.16, Math.min(0.72, 1.05 - r * 0.9));
+  // Side columns sit far out (r≈1.0–1.24), so the old 0.16 floor made every
+  // plate hit the clamp and vanish on the light field. Raise the band so
+  // nearest ghosts ~0.88 and outer ones ~0.53 — still fading with distance.
+  return Math.max(0.48, Math.min(0.88, 2.45 - r * 1.55));
 }
 
 const SYNTH_CARDS = [
