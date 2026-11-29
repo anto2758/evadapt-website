@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import { useRef } from "react";
 
+import { BottomCirclesWash } from "./bottom-circles-wash";
 import { useMarketingScrollSurface } from "./marketing-page-shell";
 
 /**
@@ -33,9 +34,9 @@ const CHROME_SHADOW = [
   "0 5px 10px rgba(0, 0, 0, 0.03)",
 ].join(", ");
 
-/** Junction-node chrome from the mind map. */
-const NODE_CHROME_SHADOW =
-  "0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 4px 10px rgba(70, 100, 140, 0.08), 0 1px 2px rgba(40, 60, 90, 0.04)";
+/** Soft rail lift — matches mind-map connector atmosphere. */
+const STEM_RAIL_SHADOW =
+  "0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 4px 12px rgba(70, 100, 140, 0.08), 0 1px 2px rgba(40, 60, 90, 0.04)";
 
 const PHASES = [
   {
@@ -68,6 +69,11 @@ const PHASES = [
   },
 ] as const;
 
+/**
+ * Mini lab-map chrome tile.
+ * Current = white shell + #202020 face (dark site chrome shadows).
+ * Later = white shell + #ECECEC face (light map card).
+ */
 function TimelineNode({
   current,
   scale,
@@ -75,47 +81,83 @@ function TimelineNode({
   current: boolean;
   scale?: MotionValue<number>;
 }) {
-  // Current = hub dark square (white chrome + #202020 face + face shadow).
-  // Later = junction chrome node with centre peg.
-  if (current) {
-    return (
-      <motion.span
-        aria-hidden="true"
-        style={
-          scale
-            ? { scale, boxShadow: CHROME_SHADOW }
-            : { boxShadow: CHROME_SHADOW }
-        }
-        className="relative z-[2] flex h-8 w-8 items-center justify-center rounded-[10px] bg-white p-[3px]"
-      >
-        <span
-          className="flex h-full w-full items-center justify-center rounded-[7px] bg-[#202020]"
-          style={{ boxShadow: DARK_FACE_SHADOW }}
-        >
-          <span className="block h-1.5 w-1.5 rounded-full bg-white/90" />
-        </span>
-      </motion.span>
-    );
-  }
-
   return (
     <motion.span
       aria-hidden="true"
       style={
         scale
-          ? { scale, boxShadow: NODE_CHROME_SHADOW }
-          : { boxShadow: NODE_CHROME_SHADOW }
+          ? { scale, boxShadow: CHROME_SHADOW }
+          : { boxShadow: CHROME_SHADOW }
       }
-      className="relative z-[2] flex h-8 w-8 items-center justify-center rounded-[10px] border border-white/95 bg-[#FDFDFD]"
+      className="relative z-[2] block h-11 w-11 shrink-0 rounded-[12px] p-[3px]"
     >
-      <span className="block h-2 w-2 rounded-full bg-[#1c2430]/70" />
+      {/* Shell — same gradient rim as `.lab-map-card-shell` */}
+      <span
+        className="absolute inset-0 rounded-[12px]"
+        style={{
+          background: current
+            ? "linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(180deg, #f5f5f5 0%, #eaeaea 100%) border-box"
+            : "linear-gradient(#fafafb, #fafafb) padding-box, linear-gradient(180deg, #f5f5f5 0%, #eaeaea 100%) border-box",
+          border: "1px solid transparent",
+          boxShadow: CHROME_SHADOW,
+        }}
+      />
+      <span
+        className="relative flex h-full w-full items-center justify-center rounded-[9px]"
+        style={
+          current
+            ? { background: "#202020", boxShadow: DARK_FACE_SHADOW }
+            : { background: "#ececec", boxShadow: "none" }
+        }
+      >
+        <span
+          className={
+            current
+              ? "block h-2 w-2 rounded-full bg-white/90"
+              : "block h-2 w-2 rounded-full bg-[#1c2430]/55"
+          }
+        />
+      </span>
     </motion.span>
+  );
+}
+
+function PhaseCopy({
+  phase,
+  titleSize,
+}: {
+  phase: (typeof PHASES)[number];
+  titleSize: "desktop" | "mobile";
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-[12px] font-medium tracking-[-0.01em] text-[#7a8a9c]">
+        <span className="tabular-nums text-[#5a6b7d]">{phase.index}</span>
+        <span className="mx-1.5 text-[#b0bcc9]">·</span>
+        {phase.when}
+      </p>
+      <h3
+        className={
+          titleSize === "desktop"
+            ? phase.current
+              ? "m-0 text-[22px] font-medium tracking-[-0.03em] text-[#1c2430] sm:text-[24px]"
+              : "m-0 text-[22px] font-medium tracking-[-0.03em] text-[#2a3442] sm:text-[24px]"
+            : "m-0 text-[20px] font-medium tracking-[-0.03em] text-[#1c2430]"
+        }
+      >
+        {phase.title}
+      </h3>
+      <p className="m-0 max-w-[24ch] text-[14px] leading-relaxed tracking-[-0.01em] text-[#5a6b7d]">
+        {phase.support}
+      </p>
+    </div>
   );
 }
 
 /**
  * Roadmap under impact stats. Mind-map stem/node language + dark-face
- * shadows; quiet sentence-case labels; hierarchy only from the trim ref.
+ * chrome; quiet sentence-case labels; hierarchy only from the trim ref.
+ * Not the orange/dotted content-ref UI.
  */
 export function LabRoadmapTimeline() {
   const reduceMotion = useReducedMotion();
@@ -130,38 +172,40 @@ export function LabRoadmapTimeline() {
 
   const y = useTransform(scrollYProgress, [0, 1], [36, 0]);
   const opacity = useTransform(scrollYProgress, [0, 0.5], [0, 1]);
-  // Progress fill settles at ~1/8 (through the current node).
-  const stemDraw = useTransform(scrollYProgress, [0.2, 0.75], [0.04, 0.14]);
-  const nodeScale = useTransform(scrollYProgress, [0.2, 0.55], [0.78, 1]);
+  // Progress fill settles through the current (first) node (~1/8 of rail).
+  const stemDraw = useTransform(scrollYProgress, [0.2, 0.75], [0.06, 0.16]);
+  const nodeScale = useTransform(scrollYProgress, [0.2, 0.55], [0.82, 1]);
 
   return (
     <section
       ref={sectionRef}
       id="roadmap"
       aria-label="Roadmap"
-      className="relative z-[3] px-6 py-24 sm:px-10 sm:py-32 lg:px-16 lg:py-36"
+      className="relative z-[3] overflow-hidden px-6 py-24 sm:px-10 sm:py-32 lg:px-16 lg:py-36"
     >
+      {/* Circles underlay — ~2/5 peek behind timeline; not its own section. */}
+      <BottomCirclesWash />
       <motion.div
-        className="mx-auto max-w-[1100px]"
+        className="relative z-[2] mx-auto max-w-[1100px]"
         style={reduceMotion ? undefined : { y, opacity, translateZ: 0 }}
       >
         <p className="m-0 mb-14 text-[13px] font-medium tracking-[-0.01em] text-[#7a8a9c] sm:mb-16">
           Roadmap
         </p>
 
-        {/* Desktop: stem track + four phase nodes */}
+        {/* Desktop: chrome rail + drop stems + phase nodes */}
         <div className="relative hidden md:block">
-          {/* Stem track — chrome bar through node centres, not a hairline. */}
+          {/* Horizontal stem rail — chrome bar through node centres. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-[16px] right-[16px] top-[13px] z-0 h-[5px] overflow-hidden rounded-full bg-gradient-to-b from-[#e8eef5] to-[#d5deea]"
-            style={{ boxShadow: CHROME_SHADOW }}
+            className="pointer-events-none absolute left-[22px] right-[22px] top-[18px] z-0 h-[6px] overflow-hidden rounded-full bg-gradient-to-b from-[#eef3f9] to-[#d7e0ec]"
+            style={{ boxShadow: STEM_RAIL_SHADOW }}
           >
             <motion.div
               className="h-full origin-left rounded-full bg-[#202020]"
               style={
                 reduceMotion
-                  ? { scaleX: 0.14, boxShadow: DARK_FACE_SHADOW }
+                  ? { scaleX: 0.16, boxShadow: DARK_FACE_SHADOW }
                   : {
                       scaleX: stemDraw,
                       boxShadow: DARK_FACE_SHADOW,
@@ -173,31 +217,26 @@ export function LabRoadmapTimeline() {
 
           <ol className="relative z-[1] m-0 grid list-none grid-cols-4 gap-8 p-0">
             {PHASES.map((phase) => (
-              <li key={phase.index} className="flex flex-col gap-6">
+              <li key={phase.index} className="flex flex-col items-start">
                 <TimelineNode
                   current={phase.current}
                   scale={reduceMotion ? undefined : nodeScale}
                 />
-                <div className="flex flex-col gap-2.5">
-                  <p className="m-0 text-[12px] font-medium tracking-[-0.01em] text-[#7a8a9c]">
-                    <span className="tabular-nums text-[#5a6b7d]">
-                      {phase.index}
-                    </span>
-                    <span className="mx-1.5 text-[#b0bcc9]">·</span>
-                    {phase.when}
-                  </p>
-                  <h3
-                    className={
-                      phase.current
-                        ? "m-0 text-[22px] font-medium tracking-[-0.03em] text-[#1c2430] sm:text-[24px]"
-                        : "m-0 text-[22px] font-medium tracking-[-0.03em] text-[#2a3442] sm:text-[24px]"
-                    }
-                  >
-                    {phase.title}
-                  </h3>
-                  <p className="m-0 max-w-[24ch] text-[14px] leading-relaxed tracking-[-0.01em] text-[#5a6b7d]">
-                    {phase.support}
-                  </p>
+                {/* Vertical drop stem — same chrome language as the rail. */}
+                <span
+                  aria-hidden="true"
+                  className="ml-[17px] mt-0 block h-10 w-[5px] shrink-0 rounded-full bg-gradient-to-b from-[#e8eef5] to-[#d5deea]"
+                  style={{ boxShadow: CHROME_SHADOW }}
+                >
+                  {phase.current ? (
+                    <span
+                      className="block h-full w-full rounded-full bg-[#202020]"
+                      style={{ boxShadow: DARK_FACE_SHADOW }}
+                    />
+                  ) : null}
+                </span>
+                <div className="pt-1">
+                  <PhaseCopy phase={phase} titleSize="desktop" />
                 </div>
               </li>
             ))}
@@ -207,13 +246,16 @@ export function LabRoadmapTimeline() {
         {/* Mobile: vertical stem */}
         <ol className="m-0 flex list-none flex-col p-0 md:hidden">
           {PHASES.map((phase, i) => (
-            <li key={phase.index} className="relative flex gap-5 pb-11 last:pb-0">
-              <div className="relative flex w-8 shrink-0 flex-col items-center self-stretch">
+            <li
+              key={phase.index}
+              className="relative flex gap-5 pb-12 last:pb-0"
+            >
+              <div className="relative flex w-11 shrink-0 flex-col items-center self-stretch">
                 <TimelineNode current={phase.current} />
                 {i < PHASES.length - 1 ? (
                   <span
                     aria-hidden="true"
-                    className="mt-2 w-[5px] flex-1 overflow-hidden rounded-full bg-gradient-to-b from-[#e8eef5] to-[#d5deea]"
+                    className="mt-0 w-[5px] flex-1 overflow-hidden rounded-full bg-gradient-to-b from-[#e8eef5] to-[#d5deea]"
                     style={{ boxShadow: CHROME_SHADOW }}
                   >
                     {phase.current ? (
@@ -225,20 +267,8 @@ export function LabRoadmapTimeline() {
                   </span>
                 ) : null}
               </div>
-              <div className="flex flex-col gap-2 pb-1 pt-1">
-                <p className="m-0 text-[12px] font-medium tracking-[-0.01em] text-[#7a8a9c]">
-                  <span className="tabular-nums text-[#5a6b7d]">
-                    {phase.index}
-                  </span>
-                  <span className="mx-1.5 text-[#b0bcc9]">·</span>
-                  {phase.when}
-                </p>
-                <h3 className="m-0 text-[20px] font-medium tracking-[-0.03em] text-[#1c2430]">
-                  {phase.title}
-                </h3>
-                <p className="m-0 max-w-[32ch] text-[14px] leading-relaxed tracking-[-0.01em] text-[#5a6b7d]">
-                  {phase.support}
-                </p>
+              <div className="flex flex-col gap-2 pb-1 pt-2">
+                <PhaseCopy phase={phase} titleSize="mobile" />
               </div>
             </li>
           ))}
