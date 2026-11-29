@@ -14,8 +14,14 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   icons: {
     icon: [
-      { url: "/favicon.ico", type: "image/x-icon", sizes: "96x96" },
+      {
+        url: "/favicon.ico",
+        type: "image/x-icon",
+        sizes: "16x16 32x32 48x48 64x64 96x96",
+      },
+      { url: "/evadapt-logo-128.png", type: "image/png", sizes: "128x128" },
       { url: "/icon.png", type: "image/png", sizes: "192x192" },
+      { url: "/evadapt-logo.png", type: "image/png", sizes: "564x564" },
     ],
     shortcut: "/favicon.ico",
     apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
