@@ -434,42 +434,41 @@ html::-webkit-scrollbar {
 }
 
 /*
- * Pre-expand stem copy (EW-92) — word-by-word L then R flanking the stem,
- * after chrome unsticks and before hub/tile expand.
+ * Pre-expand stem copy (EW-92) — bigger type, inset from stem; left sits
+ * higher, right lower. Each side sticky→slow unstick (timing in lab-timing).
  */
 .pre-expand-stem-copy-inner {
   position: absolute;
-  left: 50%;
-  top: 42%;
-  width: min(920px, calc(100% - 48px));
-  transform: translate(-50%, -50%);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 56px;
-  align-items: start;
+  inset: 0;
   pointer-events: none;
 }
 
 .pre-expand-line {
+  position: absolute;
   margin: 0;
+  width: min(440px, 36vw);
   font-family: var(--font-lora), "Iowan Old Style", "Palatino Linotype", Palatino,
     serif;
-  font-size: clamp(17px, 1.55vw, 22px);
+  font-size: clamp(22px, 2.15vw, 30px);
   font-weight: 500;
   font-style: italic;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
+  letter-spacing: -0.025em;
+  line-height: 1.32;
   color: #2a3544;
 }
 
 .pre-expand-line--left {
+  /* Higher than hub mid; inset farther from the stem. */
+  top: 32%;
+  right: calc(50% + 88px);
   text-align: right;
-  padding-right: 8px;
 }
 
 .pre-expand-line--right {
+  /* Lower than hub mid; matching stem inset. */
+  top: 52%;
+  left: calc(50% + 88px);
   text-align: left;
-  padding-left: 8px;
 }
 
 .pre-expand-word {

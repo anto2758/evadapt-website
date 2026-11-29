@@ -66,13 +66,23 @@ import {
   PRE_EXPAND_SPAN,
   PRE_EXPAND_VH,
   PRE_EXPAND_LEFT_END,
+  PRE_EXPAND_LEFT_REVEAL_END,
+  PRE_EXPAND_LEFT_HOLD_END,
+  PRE_EXPAND_LEFT_UNSTICK_END,
   PRE_EXPAND_RIGHT_START,
   PRE_EXPAND_RIGHT_END,
+  PRE_EXPAND_RIGHT_REVEAL_START,
+  PRE_EXPAND_RIGHT_REVEAL_END,
+  PRE_EXPAND_RIGHT_HOLD_END,
+  PRE_EXPAND_RIGHT_UNSTICK_END,
+  PRE_EXPAND_UNSTICK_VH,
   PRE_EXPAND_LEFT_COPY,
   PRE_EXPAND_RIGHT_COPY,
   preExpandProgressAt,
   preExpandLeftProgressAt,
   preExpandRightProgressAt,
+  preExpandLeftPoseAt,
+  preExpandRightPoseAt,
   preExpandCopyOpacityAt,
   CENTER_TRAVEL_VH,
 } from "./lab-timing.ts";
@@ -137,7 +147,7 @@ assert(
   `gate must finish in the first half of the runway so exit can ease slowly (got ${UNSTICK_START})`
 );
 assert(
-  LAB_SCROLL_VH >= 1400,
+  LAB_SCROLL_VH >= 1700,
   `runway must fit unstick + ~${PRE_EXPAND_VH}vh pre-expand + expand (got ${LAB_SCROLL_VH})`
 );
 
@@ -154,12 +164,12 @@ assert(
   "right after settle must be lines phase"
 );
 assert(
-  SETTLE_AT * LAB_SCROLL_VH <= 70,
-  `settle must complete within ~70vh of scroll on the long runway, got ${SETTLE_AT * LAB_SCROLL_VH}vh`
+  SETTLE_AT * LAB_SCROLL_VH <= 80,
+  `settle must complete within ~80vh of scroll on the long runway, got ${SETTLE_AT * LAB_SCROLL_VH}vh`
 );
 assert(
-  LINE_SCROLL[0]!.start * LAB_SCROLL_VH <= 90,
-  `first line must start within ~90vh of scroll on the long runway, got ${LINE_SCROLL[0]!.start * LAB_SCROLL_VH}vh`
+  LINE_SCROLL[0]!.start * LAB_SCROLL_VH <= 100,
+  `first line must start within ~100vh of scroll on the long runway, got ${LINE_SCROLL[0]!.start * LAB_SCROLL_VH}vh`
 );
 
 // Phase order across the runway.
@@ -600,8 +610,8 @@ assert(
   "pre-expand starts when unstick freezes"
 );
 assert(
-  PRE_EXPAND_VH >= 140,
-  `pre-expand sticky distance must be long (~180vh), got ${PRE_EXPAND_VH}`
+  PRE_EXPAND_VH >= 300,
+  `pre-expand sticky distance must cover L+R sticky→unstick (~340vh), got ${PRE_EXPAND_VH}`
 );
 assert(
   nearly(PRE_EXPAND_SPAN, PRE_EXPAND_VH / LAB_SCROLL_VH),
@@ -612,8 +622,18 @@ assert(
   "hub expand is hard-gated on pre-expand end"
 );
 assert(
-  PRE_EXPAND_LEFT_END < PRE_EXPAND_RIGHT_START,
-  "left line finishes before right starts"
+  PRE_EXPAND_LEFT_UNSTICK_END <= PRE_EXPAND_RIGHT_REVEAL_START,
+  "right appears only after left has scrolled away"
+);
+assert(
+  PRE_EXPAND_LEFT_REVEAL_END < PRE_EXPAND_LEFT_HOLD_END &&
+    PRE_EXPAND_LEFT_HOLD_END < PRE_EXPAND_LEFT_UNSTICK_END,
+  "left: reveal → hold → unstick"
+);
+assert(
+  PRE_EXPAND_RIGHT_REVEAL_START < PRE_EXPAND_RIGHT_HOLD_END &&
+    PRE_EXPAND_RIGHT_HOLD_END < PRE_EXPAND_RIGHT_UNSTICK_END,
+  "right: reveal → hold → unstick"
 );
 assert(
   PRE_EXPAND_RIGHT_END < 1,
@@ -647,40 +667,48 @@ assert(
   preExpandLeftProgressAt(PRE_EXPAND_START) === 0,
   "left words start at 0"
 );
-assert(
-  nearly(
-    preExpandLeftProgressAt(
-      PRE_EXPAND_START + PRE_EXPAND_LEFT_END * PRE_EXPAND_SPAN
-    ),
-    1,
-    1e-9
-  ),
-  "left words complete at LEFT_END"
-);
-assert(
-  preExpandRightProgressAt(
-    PRE_EXPAND_START + PRE_EXPAND_LEFT_END * PRE_EXPAND_SPAN
-  ) === 0,
-  "right words still 0 while left finishes"
-);
-assert(
-  nearly(
-    preExpandRightProgressAt(
-      PRE_EXPAND_START + PRE_EXPAND_RIGHT_END * PRE_EXPAND_SPAN
-    ),
-    1,
-    1e-9
-  ) ||
-    preExpandRightProgressAt(
-      PRE_EXPAND_START + PRE_EXPAND_RIGHT_END * PRE_EXPAND_SPAN
-    ) >= 0.999,
-  "right words complete at RIGHT_END"
-);
+{
+  const midHold = PRE_EXPAND_START + 0.2 * PRE_EXPAND_SPAN;
+  const leftHold = preExpandLeftPoseAt(midHold);
+  assert(leftHold.wordProgress === 1, "left words full during sticky hold");
+  assert(leftHold.opacity === 1 && leftHold.yVh === 0, "left sticky mid hold");
+  assert(
+    preExpandRightPoseAt(midHold).opacity === 0,
+    "right still hidden while left is sticky"
+  );
+}
+{
+  const leftGoneAt =
+    PRE_EXPAND_START + PRE_EXPAND_LEFT_UNSTICK_END * PRE_EXPAND_SPAN;
+  const leftGone = preExpandLeftPoseAt(leftGoneAt);
+  assert(leftGone.opacity === 0, "left opacity 0 after unstick");
+  assert(
+    nearly(leftGone.yVh, -PRE_EXPAND_UNSTICK_VH, 1e-9),
+    "left traveled full unstick vh"
+  );
+  assert(
+    preExpandRightProgressAt(leftGoneAt) === 0,
+    "right words still 0 when left just finished leaving"
+  );
+}
+{
+  const rightHold =
+    PRE_EXPAND_START +
+    ((PRE_EXPAND_RIGHT_REVEAL_END + PRE_EXPAND_RIGHT_HOLD_END) / 2) *
+      PRE_EXPAND_SPAN;
+  const right = preExpandRightPoseAt(rightHold);
+  assert(right.wordProgress === 1, "right words full during sticky hold");
+  assert(right.opacity === 1 && right.yVh === 0, "right sticky mid hold");
+  assert(
+    preExpandLeftPoseAt(rightHold).opacity === 0,
+    "left stays gone while right is sticky"
+  );
+}
 assert(
   hubExpandProgressAt(
-    PRE_EXPAND_START + PRE_EXPAND_RIGHT_END * PRE_EXPAND_SPAN
+    PRE_EXPAND_START + PRE_EXPAND_RIGHT_UNSTICK_END * PRE_EXPAND_SPAN
   ) === 0,
-  "expand still 0 until both lines finish + settle"
+  "expand still 0 until right finishes + settle"
 );
 assert(
   hubExpandProgressAt(PRE_EXPAND_END - 0.0001) === 0,
@@ -692,7 +720,13 @@ assert(
 );
 assert(
   preExpandCopyOpacityAt((PRE_EXPAND_START + PRE_EXPAND_END) / 2) > 0.5,
-  "stem copy visible mid pre-expand"
+  "stem copy shell visible mid pre-expand"
+);
+// Legacy aliases still point at the gate edges.
+assert(PRE_EXPAND_LEFT_END === PRE_EXPAND_LEFT_UNSTICK_END, "left end alias");
+assert(
+  PRE_EXPAND_RIGHT_START === PRE_EXPAND_RIGHT_REVEAL_START,
+  "right start alias"
 );
 
 // --- Hub expand card sequence (after pre-expand copy finishes) ---

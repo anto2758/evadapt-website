@@ -8,15 +8,15 @@
  *   2. (SETTLE_AT, LINES_COMPLETE]    — connector strokes draw; composition PINNED
  *   3. (LINES_COMPLETE, UNSTICK]      — quiet buffer; still PINNED
  *   4. [UNSTICK_START, UNSTICK_END]   — ≈1:1 leave; centre shares unstick ease
- *   5. [PRE_EXPAND_START, PRE_EXPAND_END] — stem+hub hold; L then R word copy
+ *   5. [PRE_EXPAND_START, PRE_EXPAND_END] — L sticky→unstick, then R same
  *   6. [HUB_EXPAND_START, HUB_EXPAND_END] — hub → square + white plate cycle
  *   7. (HUB_EXPAND_END, 1]            — expand pose frozen
  *
  * Expand is HARD-GATED on pre-expand: HUB_EXPAND_START === PRE_EXPAND_END.
  */
 
-/** Scroll runway in vh — unstick + long pre-expand copy + fluid expand. */
-export const LAB_SCROLL_VH = 1500;
+/** Scroll runway in vh — unstick + L/R sticky copy + fluid expand. */
+export const LAB_SCROLL_VH = 1800;
 
 /**
  * Progress where the micro-rise finishes. Must end BEFORE any LINE_SCROLL
@@ -91,24 +91,41 @@ export const UNSTICK_SPAN = 100 / LAB_SCROLL_VH;
 export const UNSTICK_END = UNSTICK_START + UNSTICK_SPAN;
 
 /**
- * Pre-expand hold after unstick freezes: stem + black hub stay on screen while
- * left then right stem copy reveal word-by-word. Expand must not start until
- * PRE_EXPAND_END (both lines finished + short settle beat).
+ * Pre-expand after chrome unstick freezes: stem + hub stay while left copy
+ * reveals, sticks, then slowly unsticks; only once left has scrolled away does
+ * right appear and take the same sticky→slow-unstick fate. Expand stays gated
+ * until PRE_EXPAND_END.
  */
-export const PRE_EXPAND_VH = 180;
+export const PRE_EXPAND_VH = 340;
 export const PRE_EXPAND_START = UNSTICK_END;
 export const PRE_EXPAND_SPAN = PRE_EXPAND_VH / LAB_SCROLL_VH;
 export const PRE_EXPAND_END = PRE_EXPAND_START + PRE_EXPAND_SPAN;
 
 /**
- * Local windows inside pre-expand (0→1):
- *   left line word reveal → short gap → right line → settle before expand.
- * Expand progress stays 0 until PRE_EXPAND_END.
+ * Local windows inside pre-expand (0→1). Right must not start until left
+ * finish unsticking (PRE_EXPAND_LEFT_UNSTICK_END).
+ *
+ *   LEFT:  reveal → sticky hold → slow unstick
+ *   RIGHT: reveal → sticky hold → slow unstick → settle
  */
-export const PRE_EXPAND_LEFT_END = 0.42;
-export const PRE_EXPAND_RIGHT_START = 0.46;
-export const PRE_EXPAND_RIGHT_END = 0.9;
-export const PRE_EXPAND_SETTLE_START = 0.92;
+export const PRE_EXPAND_LEFT_REVEAL_END = 0.12;
+export const PRE_EXPAND_LEFT_HOLD_END = 0.28;
+export const PRE_EXPAND_LEFT_UNSTICK_END = 0.46;
+/** @deprecated Prefer PRE_EXPAND_LEFT_UNSTICK_END — left fully gone. */
+export const PRE_EXPAND_LEFT_END = PRE_EXPAND_LEFT_UNSTICK_END;
+
+export const PRE_EXPAND_RIGHT_REVEAL_START = 0.48;
+export const PRE_EXPAND_RIGHT_REVEAL_END = 0.6;
+export const PRE_EXPAND_RIGHT_HOLD_END = 0.76;
+export const PRE_EXPAND_RIGHT_UNSTICK_END = 0.94;
+/** @deprecated Prefer PRE_EXPAND_RIGHT_REVEAL_START. */
+export const PRE_EXPAND_RIGHT_START = PRE_EXPAND_RIGHT_REVEAL_START;
+/** @deprecated Prefer PRE_EXPAND_RIGHT_UNSTICK_END. */
+export const PRE_EXPAND_RIGHT_END = PRE_EXPAND_RIGHT_UNSTICK_END;
+export const PRE_EXPAND_SETTLE_START = 0.95;
+
+/** How far each line travels up while slowly unsticking (vh). */
+export const PRE_EXPAND_UNSTICK_VH = 36;
 
 /** @deprecated Alias — expand now starts only after pre-expand copy finishes. */
 export const HUB_EXPAND_BUFFER = PRE_EXPAND_SPAN;
@@ -486,34 +503,94 @@ export function preExpandProgressAt(p: number): number {
   return (p - PRE_EXPAND_START) / PRE_EXPAND_SPAN;
 }
 
-/** 0→1 word-reveal progress for the left stem line (runs first). */
-export function preExpandLeftProgressAt(p: number): number {
-  const e = preExpandProgressAt(p);
-  if (e <= 0) return 0;
-  if (e >= PRE_EXPAND_LEFT_END) return 1;
-  return e / PRE_EXPAND_LEFT_END;
+function smooth01(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
 }
 
-/** 0→1 word-reveal progress for the right stem line (runs after left). */
-export function preExpandRightProgressAt(p: number): number {
-  const e = preExpandProgressAt(p);
-  if (e <= PRE_EXPAND_RIGHT_START) return 0;
-  if (e >= PRE_EXPAND_RIGHT_END) return 1;
-  return (
-    (e - PRE_EXPAND_RIGHT_START) /
-    (PRE_EXPAND_RIGHT_END - PRE_EXPAND_RIGHT_START)
+function segment01(e: number, a: number, b: number): number {
+  if (b <= a) return e >= b ? 1 : 0;
+  if (e <= a) return 0;
+  if (e >= b) return 1;
+  return smooth01((e - a) / (b - a));
+}
+
+/** Per-side stem-copy pose: word reveal while sticky, then slow unstick. */
+export type PreExpandSidePose = {
+  /** 0→1 word-by-word reveal (holds at 1 through sticky + unstick). */
+  wordProgress: number;
+  /** Line opacity (1 while sticky; fades through unstick). */
+  opacity: number;
+  /** Vertical travel in vh (0 sticky; negative while slowly unsticking). */
+  yVh: number;
+};
+
+function sidePoseAt(
+  e: number,
+  revealStart: number,
+  revealEnd: number,
+  holdEnd: number,
+  unstickEnd: number
+): PreExpandSidePose {
+  if (e <= revealStart) {
+    return { wordProgress: 0, opacity: 0, yVh: 0 };
+  }
+  const wordProgress =
+    e >= revealEnd
+      ? 1
+      : smooth01((e - revealStart) / (revealEnd - revealStart));
+  if (e <= holdEnd) {
+    return { wordProgress, opacity: 1, yVh: 0 };
+  }
+  if (e >= unstickEnd) {
+    return { wordProgress: 1, opacity: 0, yVh: -PRE_EXPAND_UNSTICK_VH };
+  }
+  const u = segment01(e, holdEnd, unstickEnd);
+  return {
+    wordProgress: 1,
+    opacity: 1 - u,
+    yVh: -PRE_EXPAND_UNSTICK_VH * u,
+  };
+}
+
+export function preExpandLeftPoseAt(p: number): PreExpandSidePose {
+  return sidePoseAt(
+    preExpandProgressAt(p),
+    0,
+    PRE_EXPAND_LEFT_REVEAL_END,
+    PRE_EXPAND_LEFT_HOLD_END,
+    PRE_EXPAND_LEFT_UNSTICK_END
   );
 }
 
-/** Stem-copy presence: in after unstick, out as hub expand begins. */
+export function preExpandRightPoseAt(p: number): PreExpandSidePose {
+  return sidePoseAt(
+    preExpandProgressAt(p),
+    PRE_EXPAND_RIGHT_REVEAL_START,
+    PRE_EXPAND_RIGHT_REVEAL_END,
+    PRE_EXPAND_RIGHT_HOLD_END,
+    PRE_EXPAND_RIGHT_UNSTICK_END
+  );
+}
+
+/** 0→1 word-reveal progress for the left stem line (runs first). */
+export function preExpandLeftProgressAt(p: number): number {
+  return preExpandLeftPoseAt(p).wordProgress;
+}
+
+/** 0→1 word-reveal progress for the right stem line (after left is gone). */
+export function preExpandRightProgressAt(p: number): number {
+  return preExpandRightPoseAt(p).wordProgress;
+}
+
+/** Stem-copy shell presence: in after chrome unstick, out as hub expand begins. */
 export function preExpandCopyOpacityAt(p: number): number {
   const e = preExpandProgressAt(p);
   if (e <= 0) return 0;
-  const fadeIn = Math.min(1, e / 0.04);
-  if (p <= HUB_EXPAND_START) return fadeIn;
+  if (p <= HUB_EXPAND_START) return 1;
   const expand = (p - HUB_EXPAND_START) / HUB_EXPAND_SPAN;
   if (expand >= 0.08) return 0;
-  return fadeIn * (1 - expand / 0.08);
+  return 1 - expand / 0.08;
 }
 
 /**

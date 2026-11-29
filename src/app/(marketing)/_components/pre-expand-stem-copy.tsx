@@ -10,8 +10,8 @@ import {
   PRE_EXPAND_LEFT_COPY,
   PRE_EXPAND_RIGHT_COPY,
   preExpandCopyOpacityAt,
-  preExpandLeftProgressAt,
-  preExpandRightProgressAt,
+  preExpandLeftPoseAt,
+  preExpandRightPoseAt,
 } from "./lab-timing";
 
 function splitWords(copy: string): string[] {
@@ -60,17 +60,22 @@ function StemWord({
 function StemLine({
   words,
   align,
-  lineProgress,
+  wordProgress,
+  opacity,
+  y,
   reduced,
 }: {
   words: string[];
   align: "left" | "right";
-  lineProgress: MotionValue<number>;
+  wordProgress: MotionValue<number>;
+  opacity: MotionValue<number>;
+  y: MotionValue<string>;
   reduced: boolean;
 }) {
   return (
-    <p
+    <motion.p
       className={`pre-expand-line pre-expand-line--${align}`}
+      style={{ opacity, y, translateZ: 0 }}
       aria-hidden="true"
     >
       {words.map((word, i) => (
@@ -79,17 +84,18 @@ function StemLine({
           word={word}
           index={i}
           total={words.length}
-          lineProgress={lineProgress}
+          lineProgress={wordProgress}
           reduced={reduced}
         />
       ))}
-    </p>
+    </motion.p>
   );
 }
 
 /**
- * Post-unstick / pre-hub-expand stem copy: word-by-word LEFT, then RIGHT.
- * Expand progress stays gated at 0 until both lines finish (lab-timing).
+ * Post-unstick / pre-hub-expand stem copy.
+ * Left: word reveal → sticky → slow unstick. Right only after left is gone,
+ * then the same sticky→slow-unstick fate. Expand gated until both finish.
  */
 export function PreExpandStemCopy({
   scrollYProgress,
@@ -101,20 +107,36 @@ export function PreExpandStemCopy({
   const rootOpacity = useTransform(scrollYProgress, (p) =>
     reduced ? (preExpandCopyOpacityAt(p) > 0 ? 1 : 0) : preExpandCopyOpacityAt(p)
   );
-  const leftProgress = useTransform(scrollYProgress, (p) =>
-    reduced
-      ? preExpandLeftProgressAt(p) > 0
-        ? 1
-        : 0
-      : preExpandLeftProgressAt(p)
-  );
-  const rightProgress = useTransform(scrollYProgress, (p) =>
-    reduced
-      ? preExpandRightProgressAt(p) > 0
-        ? 1
-        : 0
-      : preExpandRightProgressAt(p)
-  );
+
+  const leftWord = useTransform(scrollYProgress, (p) => {
+    const pose = preExpandLeftPoseAt(p);
+    if (reduced) return pose.wordProgress > 0 ? 1 : 0;
+    return pose.wordProgress;
+  });
+  const leftOpacity = useTransform(scrollYProgress, (p) => {
+    const pose = preExpandLeftPoseAt(p);
+    if (reduced) return pose.opacity > 0.5 ? 1 : 0;
+    return pose.opacity;
+  });
+  const leftY = useTransform(scrollYProgress, (p) => {
+    if (reduced) return "0vh";
+    return `${preExpandLeftPoseAt(p).yVh}vh`;
+  });
+
+  const rightWord = useTransform(scrollYProgress, (p) => {
+    const pose = preExpandRightPoseAt(p);
+    if (reduced) return pose.wordProgress > 0 ? 1 : 0;
+    return pose.wordProgress;
+  });
+  const rightOpacity = useTransform(scrollYProgress, (p) => {
+    const pose = preExpandRightPoseAt(p);
+    if (reduced) return pose.opacity > 0.5 ? 1 : 0;
+    return pose.opacity;
+  });
+  const rightY = useTransform(scrollYProgress, (p) => {
+    if (reduced) return "0vh";
+    return `${preExpandRightPoseAt(p).yVh}vh`;
+  });
 
   return (
     <motion.div
@@ -126,13 +148,17 @@ export function PreExpandStemCopy({
         <StemLine
           words={LEFT_WORDS}
           align="left"
-          lineProgress={leftProgress}
+          wordProgress={leftWord}
+          opacity={leftOpacity}
+          y={leftY}
           reduced={reduced}
         />
         <StemLine
           words={RIGHT_WORDS}
           align="right"
-          lineProgress={rightProgress}
+          wordProgress={rightWord}
+          opacity={rightOpacity}
+          y={rightY}
           reduced={reduced}
         />
       </div>
