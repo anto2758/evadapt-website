@@ -644,7 +644,7 @@ function seg(e: number, a: number, b: number): number {
  *   0.12–0.36  text plate opens right (card 0) — SAME window as centering
  *   0.22–0.38  icon + text fade in
  *   then cards 1..3: plate stays full; square slides L↔R in ONE continuous
- *   motion (short dwell at ±1, edge momentum eases in/out, no mid dip)
+ *   motion (longer dwell at ±1 seats, edge momentum eases in/out, no mid dip)
  *
  * Grow + center share one interpolation (assemblyCenter latches with expand).
  * Card icons/copy crossfade via cardOpacities (no hard cut / flicker).
@@ -726,8 +726,12 @@ function easeSide(t: number): number {
  */
 export const HUB_EXPAND_FIRST_OPEN_END = 0.4;
 
-/** Flip-local windows: dwell → eased slide → dwell. */
-export const HUB_EXPAND_FLIP_DWELL = 0.14;
+/**
+ * Flip-local windows: dwell → eased slide → dwell.
+ * 0.22 each end ≈ 44% seat hold / 56% slide — longer readable hold at L/R
+ * without freezing the flip (was 0.14).
+ */
+export const HUB_EXPAND_FLIP_DWELL = 0.22;
 export const HUB_EXPAND_FLIP_SLIDE_END = 1 - HUB_EXPAND_FLIP_DWELL;
 
 export function hubExpandPoseAt(p: number): HubExpandPose {
@@ -790,7 +794,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
   const prevLight = faceLightForCard(prevIndex);
   const nextLight = faceLightForCard(nextIndex);
 
-  // Short dwell at previous L/R seat.
+  // Hold at previous L/R seat before the slide.
   if (local < HUB_EXPAND_FLIP_DWELL) {
     return {
       visible: 1,

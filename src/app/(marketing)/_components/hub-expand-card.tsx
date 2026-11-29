@@ -357,8 +357,12 @@ export function HubExpandCard({
     const g = plateGeom(m, 1, 1);
     return Math.max(0, g.height - 2 * g.pad);
   });
-  // Align category top with tile top (ref), not vertical centre.
-  const textTop = useTransform(darkSize, (tile) => -tile / 2);
+  // Text column sits in the plate content box (pad inset); stack is
+  // justify-center so copy is vertically balanced — not ceiling-glued.
+  const textTop = useTransform(morphS, (m) => {
+    const g = plateGeom(m, 1, 1);
+    return -g.height / 2 + g.pad;
+  });
 
   const faceBackground = useTransform(faceLightS, (light) =>
     lerpHex(FACE_DARK, FACE_LIGHT, light)
@@ -422,7 +426,7 @@ export function HubExpandCard({
         }}
       />
 
-      {/* Text column — top-aligned with tile; clip reveals full-width copy. */}
+      {/* Text column — vertically centred in plate; clip reveals full-width copy. */}
       <motion.div
         className="hub-expand-text absolute flex items-stretch overflow-hidden"
         style={{
@@ -435,13 +439,13 @@ export function HubExpandCard({
         }}
       >
         <motion.div
-          className="hub-expand-text-inner relative flex h-full shrink-0 flex-col justify-start"
+          className="hub-expand-text-inner relative flex h-full shrink-0 flex-col justify-center"
           style={{ width: textInnerWidth, minWidth: textInnerWidth }}
         >
           {HUB_EXPAND_CARDS.map((card, i) => (
             <motion.div
               key={card.title}
-              className="hub-expand-text-block absolute inset-0 flex flex-col justify-start"
+              className="hub-expand-text-block absolute inset-0 flex flex-col justify-center"
               style={{ opacity: cardOps[i] }}
             >
               <span className="hub-expand-category" aria-hidden="true">

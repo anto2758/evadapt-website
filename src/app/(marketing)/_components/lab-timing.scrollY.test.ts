@@ -58,6 +58,7 @@ import {
   HUB_EXPAND_STEM_FADE_START,
   HUB_EXPAND_STEM_FADE_END,
   HUB_EXPAND_FIRST_OPEN_END,
+  HUB_EXPAND_FLIP_DWELL,
   hubExpandProgressAt,
   hubExpandPoseAt,
   hubExpandStemOpacityAt,
@@ -890,7 +891,7 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
   );
   assert(late.assemblyCenter === 1, "assembly stays centred through flips");
 
-  // L↔R: dwell at seats, edge-slow continuous slide, icon crossfade (no blank).
+  // L↔R: longer dwell at seats, edge-slow continuous slide, icon crossfade (no blank).
   {
     const TEXT_W = 395 * 2.5 - (185 * 2.5 + 2 * 7.5 * 2.5);
     function tileOff(pose: ReturnType<typeof hubExpandPoseAt>): number {
@@ -912,11 +913,16 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
       samples.push(tileOff(pose));
     }
 
-    const dwellEnd = Math.floor(120 * 0.12);
+    assert(
+      HUB_EXPAND_FLIP_DWELL >= 0.2,
+      `flip dwell meaningfully long (got ${HUB_EXPAND_FLIP_DWELL})`
+    );
+    // Hold through most of the dwell window (leave a little headroom for sample quantisation).
+    const dwellEnd = Math.floor(120 * HUB_EXPAND_FLIP_DWELL * 0.9);
     for (let i = 1; i <= dwellEnd; i++) {
       assert(
         Math.abs(samples[i]! - samples[0]!) < 0.5,
-        "short dwell holds at previous L/R seat"
+        "dwell holds at previous L/R seat"
       );
     }
 

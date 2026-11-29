@@ -302,8 +302,8 @@ html::-webkit-scrollbar {
 /*
  * Hub expand card (EW-86) — hub-expand-card.svg × scale.
  * White plate under tile; face morphs #202020 ↔ #ECECEC with card tone.
- * Text layout: category+title+lead tight, larger gap before body
- * (media/hub-card-off-ref.png).
+ * Text layout: vertically centred in the plate; category+title+lead tight,
+ * larger gap before body (media/hub-text-ceiling-ref.png).
  */
 .hub-expand-plate {
   border: 1px solid transparent;
