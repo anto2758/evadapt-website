@@ -63,15 +63,21 @@ const VB = { w: 1290, h: 490 };
 const HUB_Y = 416;
 
 /**
- * Live HTML/CSS chrome (card-chrome-html.svg): outer 159² × 1.2.
+ * Live HTML/CSS chrome (card-chrome-html.svg): outer 159² × 1.2, then +15%
+ * for real cards. Dummies stay at the pre-bump size so reals read ~15% larger.
  * Shared TOP/BOT mids + symmetric hub edges → equal L/R gaps.
  */
-const CARD_OUTER = Math.round(159 * 1.2); // 191
+const CARD_BASE = Math.round(159 * 1.2); // 191
+const CARD_OUTER = Math.round(CARD_BASE * 1.15); // 220
+const CARD_DUMMY = CARD_BASE; // 191
+const CARD_GAP = 16; // uniform gutter between columns / dummy rows
+const CARD_PAIR_GAP = 14; // vertical gap between top/bottom reals
 const CARD_HUB_L = 309; // left cards' right edge
 const CARD_HUB_R = 981; // right cards' left edge (= 645 + (645 - 309))
-/** Shared column mids so L/R vertical spacing matches. */
-const CARD_TOP_MID = 79.5;
-const CARD_BOT_MID = 282.25;
+/** Keep the real-pair centre where the prior 191² stack sat. */
+const CARD_PAIR_CENTER = (79.5 + 282.25) / 2; // 180.875
+const CARD_TOP_MID = CARD_PAIR_CENTER - (CARD_OUTER + CARD_PAIR_GAP) / 2;
+const CARD_BOT_MID = CARD_PAIR_CENTER + (CARD_OUTER + CARD_PAIR_GAP) / 2;
 const CARD = {
   tl: {
     x: CARD_HUB_L - CARD_OUTER,
@@ -98,6 +104,57 @@ const CARD = {
     h: CARD_OUTER,
   },
 } as const;
+
+/**
+ * Synthetic blank cards — left column of 3, right mirrored.
+ * Vertical pitch = dummy + gap; column skewed by half a real step so
+ * dummy/real rows never share a top or bottom edge.
+ * Opacity falls with distance from the map (≈ viewport) centre.
+ */
+const SYNTH_PITCH = CARD_DUMMY + CARD_GAP;
+const SYNTH_SKEW = (CARD_OUTER + CARD_PAIR_GAP) / 2;
+const SYNTH_LEFT_X = CARD.tl.x - CARD_GAP - CARD_DUMMY;
+const SYNTH_RIGHT_X = CARD.tr.x + CARD_OUTER + CARD_GAP;
+const SYNTH_MIDS = [
+  CARD_TOP_MID - SYNTH_SKEW,
+  CARD_TOP_MID - SYNTH_SKEW + SYNTH_PITCH,
+  CARD_TOP_MID - SYNTH_SKEW + SYNTH_PITCH * 2,
+] as const;
+
+function synthOpacity(cx: number, cy: number): number {
+  const dx = (cx - VB.w / 2) / (VB.w * 0.52);
+  const dy = (cy - CARD_PAIR_CENTER) / (VB.h * 0.65);
+  const r = Math.sqrt(dx * dx + dy * dy);
+  // Near-centre synths ~0.72; far edge ~0.16 — transparent wash outward.
+  return Math.max(0.16, Math.min(0.72, 1.05 - r * 0.9));
+}
+
+const SYNTH_CARDS = [
+  ...SYNTH_MIDS.map((mid, i) => {
+    const x = SYNTH_LEFT_X;
+    const y = mid - CARD_DUMMY / 2;
+    return {
+      id: `synth-l${i}`,
+      x,
+      y,
+      w: CARD_DUMMY,
+      h: CARD_DUMMY,
+      opacity: synthOpacity(x + CARD_DUMMY / 2, mid),
+    };
+  }),
+  ...SYNTH_MIDS.map((mid, i) => {
+    const x = SYNTH_RIGHT_X;
+    const y = mid - CARD_DUMMY / 2;
+    return {
+      id: `synth-r${i}`,
+      x,
+      y,
+      w: CARD_DUMMY,
+      h: CARD_DUMMY,
+      opacity: synthOpacity(x + CARD_DUMMY / 2, mid),
+    };
+  }),
+] as const;
 
 /** Side tags match card categories (not the old Runs/Purpose/Explore/Guards). */
 const PILL = {
@@ -246,6 +303,16 @@ function CardChrome({ spec }: { spec: CardIconSpec }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Blank peripheral plate — same white chrome language, no face/icon. */
+function SynthCard() {
+  return (
+    <div
+      className="lab-map-card lab-map-card--synth relative h-full w-full"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -860,7 +927,39 @@ function DesktopMap({
             style={mapFrameStyle}
             data-lab-map-frame
           >
-            <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
+            <div
+              className="absolute inset-0 overflow-visible lab-gpu-layer"
+              style={chromeLiftStyle}
+            >
+              {/*
+                Synthetic side plates under connectors/reals. Skewed columns
+                + centre-distance fade (see SYNTH_CARDS). Left: 3 dummies.
+              */}
+              {SYNTH_CARDS.map((card, i) => (
+                <div
+                  key={card.id}
+                  className="pointer-events-none absolute"
+                  style={{
+                    left: `${(card.x / VB.w) * 100}%`,
+                    top: `${(card.y / VB.h) * 100}%`,
+                    width: `${(card.w / VB.w) * 100}%`,
+                    height: `${(card.h / VB.h) * 100}%`,
+                    opacity: card.opacity,
+                    zIndex: 0,
+                  }}
+                >
+                  <motion.div
+                    className="relative h-full w-full"
+                    custom={i}
+                    variants={CARD_ENTRANCE_NO_Y}
+                    initial={reduceMotion ? false : "hidden"}
+                    animate="show"
+                  >
+                    <SynthCard />
+                  </motion.div>
+                </div>
+              ))}
+
               {/* Forks + continuous stem. Never stretch forks. */}
               <svg
                 className="pointer-events-none absolute inset-0 h-full w-full overflow-visible lab-gpu-layer"
