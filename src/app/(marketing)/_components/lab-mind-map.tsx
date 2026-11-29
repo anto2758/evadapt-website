@@ -61,15 +61,18 @@ const VB = { w: 1290, h: 490 };
 const HUB_Y = 416;
 
 /**
- * Square art-only cards: white chrome sized to the art (+5.5 inset), not a
- * crop of the old wide white. Hub-facing edges kept so arms still meet the
- * rim; Y recentered on the prior mid. Face = white outer square.
+ * Uniform square cards (single chrome plate). Face = white plate size from
+ * card-chrome-square.svg (149), scaled up a bit. Hub-facing edges shared so
+ * arms meet one frame; Y recentered on prior mids.
  */
+const CARD_FACE = 164;
+const CARD_HUB_L = 309; // left cards' right edge
+const CARD_HUB_R = 981; // right cards' left edge
 const CARD = {
-  tl: { x: 160, y: -0.5, w: 149, h: 149 },
-  tr: { x: 981, y: 1.5, w: 167, h: 167 },
-  bl: { x: 130.5, y: 194, w: 178, h: 178 },
-  br: { x: 981.5, y: 193.5, w: 176, h: 176 },
+  tl: { x: CARD_HUB_L - CARD_FACE, y: 74 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
+  tr: { x: CARD_HUB_R, y: 85 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
+  bl: { x: CARD_HUB_L - CARD_FACE, y: 283 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
+  br: { x: CARD_HUB_R, y: 281.5 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
 } as const;
 
 const PILL = {
@@ -98,14 +101,14 @@ const FORK = {
 
 /** Arm only: T-end → card. Lives inside the per-branch shared transform group. */
 const ARM: readonly [string, string, string, string] = [
-  // 0 BL — Purpose (square right = 141.5+167, mid Y = 283)
-  "M532 185.5C515.431 185.5 502 198.931 502 215.5V253C502 269.569 488.569 283 472 283H308.5",
-  // 1 TL — Runs (square right = 171+138, mid Y = 74)
-  "M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V104C502.002 87.4315 488.57 74 472.002 74H309",
-  // 2 BR — Guards (square left = 981.5, mid Y = 281.5)
-  "M758 185.5C774.569 185.5 788 198.931 788 215.5V251.5C788 268.069 801.431 281.5 818 281.5H981.5",
-  // 3 TR — Explore (square left = 981, mid Y = 85)
-  "M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V115C787.001 98.4314 800.433 85 817.001 85H981",
+  // 0 BL — Purpose (hub edge CARD_HUB_L, mid Y = 283)
+  `M532 185.5C515.431 185.5 502 198.931 502 215.5V253C502 269.569 488.569 283 472 283H${CARD_HUB_L}`,
+  // 1 TL — Runs (hub edge CARD_HUB_L, mid Y = 74)
+  `M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V104C502.002 87.4315 488.57 74 472.002 74H${CARD_HUB_L}`,
+  // 2 BR — Guards (hub edge CARD_HUB_R, mid Y = 281.5)
+  `M758 185.5C774.569 185.5 788 198.931 788 215.5V251.5C788 268.069 801.431 281.5 818 281.5H${CARD_HUB_R}`,
+  // 3 TR — Explore (hub edge CARD_HUB_R, mid Y = 85)
+  `M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V115C787.001 98.4314 800.433 85 817.001 85H${CARD_HUB_R}`,
 ];
 
 /**
@@ -180,43 +183,29 @@ const CARD_ENTRANCE_NO_Y = {
 };
 
 /**
- * Square raster cards — white chrome rebuilt to hug the art; Anton's layered
- * drop shadow pads outside the face. Face aligns to CARD; shadow bleeds out.
- * object-fit:contain scales uniformly (never squish/stretch).
+ * Single-plate card PNGs: card-chrome-square.svg (white + dark/light face +
+ * full shadows in 218×215 viewBox) with art composited only in the inner
+ * rect. One <img> — no nested chrome, no CSS shadow stack.
+ *
+ * White plate in the template: 149×146 @ (34.5, 14.5). Face is a square of
+ * CARD_FACE; PNG scales so white.w → face, shadow bleeds outside.
  */
-type CardPngSpec = {
-  src: string;
-  /** Design-unit white-chrome face size (square). */
-  face: { w: number; h: number };
-  /** Absolute shadow pads (design units). */
-  pad: { l: number; t: number; r: number; b: number };
-};
+const PLATE = {
+  vb: { w: 218, h: 215 },
+  white: { x: 34.5, y: 14.5, w: 149, h: 146 },
+} as const;
 
-const LEFT_CARD_PNG = {
-  top: {
-    src: "/lab-left-card-top.png",
-    face: { w: 149, h: 149 },
-    pad: { l: 10, t: 5, r: 10, b: 15 },
-  },
-  bottom: {
-    src: "/lab-left-card-bottom.png",
-    face: { w: 178, h: 178 },
-    pad: { l: 10, t: 5, r: 10, b: 15 },
-  },
-} as const satisfies Record<string, CardPngSpec>;
+type CardPlateSpec = { src: string };
 
-const RIGHT_CARD_PNG = {
-  top: {
-    src: "/lab-right-card-top.png",
-    face: { w: 167, h: 167 },
-    pad: { l: 10, t: 5, r: 10, b: 15 },
-  },
-  bottom: {
-    src: "/lab-right-card-bottom.png",
-    face: { w: 176, h: 176 },
-    pad: { l: 10, t: 5, r: 10, b: 15 },
-  },
-} as const satisfies Record<string, CardPngSpec>;
+const LEFT_CARD_PLATE = {
+  top: { src: "/lab-left-card-top.png" },
+  bottom: { src: "/lab-left-card-bottom.png" },
+} as const satisfies Record<string, CardPlateSpec>;
+
+const RIGHT_CARD_PLATE = {
+  top: { src: "/lab-right-card-top.png" },
+  bottom: { src: "/lab-right-card-bottom.png" },
+} as const satisfies Record<string, CardPlateSpec>;
 
 const CARD_ARIA = {
   tl: "Runs",
@@ -225,36 +214,39 @@ const CARD_ARIA = {
   br: "Guards",
 } as const;
 
-function CardArt({ spec }: { spec: CardPngSpec }) {
-  const { src, face, pad } = spec;
-  const shadowW = face.w + pad.l + pad.r;
-  const shadowH = face.h + pad.t + pad.b;
+function CardArt({ spec }: { spec: CardPlateSpec }) {
+  const face = CARD_FACE;
+  const scale = face / PLATE.white.w;
+  const imgW = PLATE.vb.w * scale;
+  const imgH = PLATE.vb.h * scale;
+  const whiteH = PLATE.white.h * scale;
+  const left = -PLATE.white.x * scale;
+  const top = -PLATE.white.y * scale + (face - whiteH) / 2;
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={spec.src}
       alt=""
       aria-hidden="true"
       draggable={false}
       className="pointer-events-none absolute max-w-none select-none"
       style={{
-        left: `${(-pad.l / face.w) * 100}%`,
-        top: `${(-pad.t / face.h) * 100}%`,
-        width: `${(shadowW / face.w) * 100}%`,
-        height: `${(shadowH / face.h) * 100}%`,
-        objectFit: "contain",
-        objectPosition: "center center",
+        left: `${(left / face) * 100}%`,
+        top: `${(top / face) * 100}%`,
+        width: `${(imgW / face) * 100}%`,
+        height: `${(imgH / face) * 100}%`,
       }}
     />
   );
 }
 
-function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
-  return <CardArt spec={LEFT_CARD_PNG[panel]} />;
+function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PLATE }) {
+  return <CardArt spec={LEFT_CARD_PLATE[panel]} />;
 }
 
-function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_PNG }) {
-  return <CardArt spec={RIGHT_CARD_PNG[panel]} />;
+function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_PLATE }) {
+  return <CardArt spec={RIGHT_CARD_PLATE[panel]} />;
 }
 
 const SIDE_PILL_META: Record<
