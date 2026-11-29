@@ -19,15 +19,27 @@ import {
 } from "./lab-timing";
 
 /**
- * Vertical stem split/join: chrome stub (with forks) + centre-slow lower
- * overlap by STEM_JOIN_OVERLAP so layer drift hides seams (no visible poke).
- * Lab core + chevrons sit opaque ON TOP. Stretch extends the lower TOP past
- * the merge — fork curves never morph.
+ * Vertical stem split/join: chrome stub (forks' layer) owns merge → deep
+ * vertical; centre-slow lower tops well BELOW the merge inside that stub so
+ * the seam is a long pure-vertical overlap — never the curve crotch. When
+ * lower stretches, the join stays on that overlapping vertical. Lab core +
+ * chevrons sit opaque ON TOP. Fork curves never morph.
  */
 const STEM_HUB_Y = 402; // HUB_Y (416) − hub radius (14)
 const STEM_MERGE_Y = 215.5;
-/** Tens of SVG px of double-drawn join — hides seams when layers drift. */
-const STEM_JOIN_OVERLAP = 36;
+/**
+ * Chrome stub length below merge (pure vertical). Ends above Lab core
+ * (pill y≈356) so the stub does not run under the label.
+ */
+const STEM_STUB_DEPTH = 140;
+/**
+ * Double-drawn vertical length. Lower rest top = stubEnd − overlap, so the
+ * join sits STEM_STUB_DEPTH − STEM_JOIN_OVERLAP below the merge (~60px).
+ */
+const STEM_JOIN_OVERLAP = 80;
+const STEM_STUB_END_Y = STEM_MERGE_Y + STEM_STUB_DEPTH;
+/** Lower tops here at rest — well below merge, inside the stub. */
+const STEM_LOWER_REST_TOP = STEM_STUB_END_Y - STEM_JOIN_OVERLAP;
 const MAP_SCALE = 1.18;
 /**
  * Map frame height as dvh (see mapH below). Full unstick is −100vh; convert
@@ -637,16 +649,22 @@ function DesktopMap({
 
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
-  /** Chrome stub: merge → merge+overlap — same transform as forks (T sealed). */
-  const stemStubD = `M645 ${STEM_MERGE_Y}V${STEM_MERGE_Y + STEM_JOIN_OVERLAP}`;
+  /** Chrome stub: merge → deep vertical — same transform as forks (T sealed). */
+  const stemStubD = `M645 ${STEM_MERGE_Y}V${STEM_STUB_END_Y}`;
   /**
-   * Centre-slow lower: hub → merge+overlap. At rest overlaps the stub by
-   * STEM_JOIN_OVERLAP; stretch extends TOP past merge to follow forks.
+   * Centre-slow lower: hub → restTop (well below merge, inside stub).
+   * Overlap with stub is STEM_JOIN_OVERLAP of pure vertical. Stretch moves
+   * top continuously from restTop toward merge − unstick travel — so the
+   * seam stays on the overlapping vertical, never a jump at the crotch.
    */
-  const stemLowerBaseD = `M645 ${stemHubY}V${STEM_MERGE_Y + STEM_JOIN_OVERLAP}`;
+  const stemLowerBaseD = `M645 ${stemHubY}V${STEM_LOWER_REST_TOP}`;
   const stemLowerD = useTransform(unstickProgress, (eased) => {
     if (reduceMotion || eased <= 0) return stemLowerBaseD;
-    const top = STEM_MERGE_Y - STEM_UNSTICK_SVG * stemStretchAt(eased);
+    const t = stemStretchAt(eased);
+    // t=0 → STEM_LOWER_REST_TOP; t=1 → STEM_MERGE_Y − STEM_UNSTICK_SVG
+    const top =
+      STEM_LOWER_REST_TOP -
+      (STEM_LOWER_REST_TOP - STEM_MERGE_Y + STEM_UNSTICK_SVG) * t;
     return `M645 ${stemHubY}V${top}`;
   });
 
@@ -668,8 +686,8 @@ function DesktopMap({
   return (
     <div className="absolute inset-0 hidden md:block">
       {/*
-        Centre-slow lower stem — hub → join+overlap, stretches under Lab core
-        / chevrons. Overlaps chrome stub by STEM_JOIN_OVERLAP to hide seams.
+        Centre-slow lower stem — hub → restTop (below merge), stretches under
+        Lab core / chevrons. Long vertical overlap with chrome stub hides seams.
       */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-0 lab-gpu-layer"
@@ -709,8 +727,8 @@ function DesktopMap({
       </motion.div>
 
       {/*
-        Composition chrome — forks + stem stub (T sealed), chevrons, Lab core,
-        arms, cards. Stub overlaps lower stem so layer drift hides seams.
+        Composition chrome — forks + deep stem stub (T sealed), chevrons,
+        Lab core, arms, cards. Stub owns merge→deep vertical; overlaps lower.
       */}
       <motion.div
         className="absolute inset-0 z-[1] lab-gpu-layer"
@@ -725,7 +743,7 @@ function DesktopMap({
             style={mapFrameStyle}
           >
             <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
-              {/* Forks + vertical stub (merge→+overlap). Never stretch forks. */}
+              {/* Forks + vertical stub (merge→deep). Never stretch forks. */}
               <svg
                 className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
                 viewBox={`0 0 ${VB.w} ${VB.h}`}
