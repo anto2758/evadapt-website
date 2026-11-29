@@ -223,6 +223,44 @@ function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PNG }) {
   );
 }
 
+/**
+ * Raster right cards from store refs/right-cards-content.svg (343×428 @ 3×).
+ * Same pad/bleed pattern as LEFT_CARD_PNG — Figma layered drop-shadow
+ * (left-card-shadow.svg filter family) baked into the PNG.
+ */
+const RIGHT_CARD_PNG = {
+  top: {
+    src: "/lab-right-card-top.png",
+    // face 299×168 inside 319×188 shadow box
+    pad: { l: 10 / 299, t: 5 / 168, r: 10 / 299, b: 15 / 168 },
+  },
+  bottom: {
+    src: "/lab-right-card-bottom.png",
+    // face 298×176 inside 319×197; stretch to CARD.br 298×195
+    pad: { l: 10.5 / 298, t: 5.5 / 176, r: 10.5 / 298, b: 15.5 / 176 },
+  },
+} as const;
+
+function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_PNG }) {
+  const { src, pad } = RIGHT_CARD_PNG[panel];
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className="pointer-events-none absolute max-w-none select-none"
+      style={{
+        left: `${-pad.l * 100}%`,
+        top: `${-pad.t * 100}%`,
+        width: `${(1 + pad.l + pad.r) * 100}%`,
+        height: `${(1 + pad.t + pad.b) * 100}%`,
+      }}
+    />
+  );
+}
+
 const SIDE_PILL_META: Record<
   (typeof BRANCHES)[number]["pill"],
   { icon: string; label: string }
@@ -834,7 +872,6 @@ function DesktopMap({
                 viewBox={`0 0 ${VB.w} ${VB.h}`}
                 fill="none"
                 aria-hidden="true"
-                style={{ overflow: "visible" }}
               >
                 <ConnectorStroke
                   d={FORK.left}
@@ -960,11 +997,7 @@ function DesktopMap({
                       }}
                     >
                       <motion.div
-                        className={
-                          cardKey === "tl" || cardKey === "bl"
-                            ? "lab-map-card lab-map-card--art relative h-full w-full"
-                            : "lab-map-card relative h-full w-full overflow-hidden"
-                        }
+                        className="lab-map-card lab-map-card--art relative h-full w-full"
                         custom={branch.card}
                         variants={CARD_ENTRANCE_NO_Y}
                         initial={reduceMotion ? false : "hidden"}
@@ -974,6 +1007,10 @@ function DesktopMap({
                           <LeftCardArt panel="top" />
                         ) : cardKey === "bl" ? (
                           <LeftCardArt panel="bottom" />
+                        ) : cardKey === "tr" ? (
+                          <RightCardArt panel="top" />
+                        ) : cardKey === "br" ? (
+                          <RightCardArt panel="bottom" />
                         ) : null}
                       </motion.div>
                     </div>
@@ -1022,10 +1059,30 @@ function MobileStack() {
       <div className="lab-mobile-stem" aria-hidden="true" />
       {(
         [
-          { icon: <IconLayers />, label: "Runs", art: "top" as const },
-          { icon: <IconOrbit />, label: "Purpose", art: "bottom" as const },
-          { icon: <IconSpark />, label: "Explore", art: null },
-          { icon: <IconShield />, label: "Guards", art: null },
+          {
+            icon: <IconLayers />,
+            label: "Runs",
+            left: "top" as const,
+            right: null,
+          },
+          {
+            icon: <IconOrbit />,
+            label: "Purpose",
+            left: "bottom" as const,
+            right: null,
+          },
+          {
+            icon: <IconSpark />,
+            label: "Explore",
+            left: null,
+            right: "top" as const,
+          },
+          {
+            icon: <IconShield />,
+            label: "Guards",
+            left: null,
+            right: "bottom" as const,
+          },
         ] as const
       ).map((pill, i) => (
         <div key={pill.label} className="flex w-full flex-col items-center gap-4">
@@ -1038,17 +1095,14 @@ function MobileStack() {
             </div>
           </div>
           <motion.div
-            className={
-              pill.art
-                ? "lab-map-card lab-map-card--art relative h-[168px] w-full"
-                : "lab-map-card relative h-[168px] w-full overflow-hidden"
-            }
+            className="lab-map-card lab-map-card--art relative h-[168px] w-full"
             custom={i}
             variants={CARD_ENTRANCE_NO_Y}
             initial={reduceMotion ? false : "hidden"}
             animate="show"
           >
-            {pill.art ? <LeftCardArt panel={pill.art} /> : null}
+            {pill.left ? <LeftCardArt panel={pill.left} /> : null}
+            {pill.right ? <RightCardArt panel={pill.right} /> : null}
           </motion.div>
         </div>
       ))}
