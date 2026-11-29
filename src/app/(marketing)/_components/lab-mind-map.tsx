@@ -2,11 +2,12 @@
 
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import { useInnermostRingLift } from "@/components/concentric-circles-background";
 
@@ -20,25 +21,28 @@ import {
 
 /**
  * Vertical stem split/join: chrome stub (forks' layer) owns merge → deep
- * vertical; centre-slow lower tops well BELOW the merge inside that stub so
- * the seam is a long pure-vertical overlap — never the curve crotch. When
- * lower stretches, the join stays on that overlapping vertical. Lab core +
- * chevrons sit opaque ON TOP. Fork curves never morph.
+ * vertical; centre-slow lower tops BELOW the merge inside that stub so the
+ * seam is a long pure-vertical overlap — never the curve crotch. Stub runs
+ * under Lab core (opaque pill hides it); overlap stays continuous so
+ * merge V → mid chevron → lower stem show ZERO gaps. Fork curves never morph.
  */
 const STEM_HUB_Y = 402; // HUB_Y (416) − hub radius (14)
 const STEM_MERGE_Y = 215.5;
 /**
- * Chrome stub length below merge (pure vertical). Ends above Lab core
- * (pill y≈356) so the stub does not run under the label.
+ * Chrome stub length below merge (pure vertical). Past Lab core bottom
+ * (pill y=356 h=30 → 386) so stub + lower keep continuous underbelly cover.
  */
-const STEM_STUB_DEPTH = 140;
+const STEM_STUB_DEPTH = 180;
 /**
- * Double-drawn vertical length. Lower rest top = stubEnd − overlap, so the
- * join sits STEM_STUB_DEPTH − STEM_JOIN_OVERLAP below the merge (~60px).
+ * Double-drawn vertical length. Lower rest top = stubEnd − overlap ≈ 24px
+ * below merge — pure vertical join, long overlap through chevron + Lab core.
  */
-const STEM_JOIN_OVERLAP = 80;
+const STEM_JOIN_OVERLAP = 156;
+/** Stub also bites UP into the fork curves so the V crotch has no hairline gap. */
+const STEM_FORK_OVERLAP = 18;
 const STEM_STUB_END_Y = STEM_MERGE_Y + STEM_STUB_DEPTH;
-/** Lower tops here at rest — well below merge, inside the stub. */
+const STEM_STUB_TOP_Y = STEM_MERGE_Y - STEM_FORK_OVERLAP;
+/** Lower tops here at rest — below merge, deep inside the stub. */
 const STEM_LOWER_REST_TOP = STEM_STUB_END_Y - STEM_JOIN_OVERLAP;
 const MAP_SCALE = 1.18;
 /**
@@ -609,7 +613,12 @@ function ConnectorStroke({
   );
 }
 
-/** Post-merge vertical; starts only after forks have met at the junction. */
+/**
+ * Post-merge vertical. Framer `pathLength` + `pathOffset` (pathLength="1" /
+ * dasharray "1 1") desyncs under viewBox scale on pure-vertical strokes and
+ * can open visible seams. Drive dasharray from getTotalLength() in SVG user
+ * units; clear dashes when fully drawn (draw from path end → start).
+ */
 function StemStroke({
   d,
   progress,
@@ -617,20 +626,56 @@ function StemStroke({
   d: MotionValue<string> | string;
   progress: MotionValue<number>;
 }) {
-  const { pathLength, pathOffset, opacity } = useStrokeReveal(
+  const ref = useRef<SVGPathElement | null>(null);
+  const opacity = useTransform(
     progress,
-    FORK_DRAW_UNTIL,
-    1
+    [FORK_DRAW_UNTIL, FORK_DRAW_UNTIL + 0.012],
+    [0, 1],
+    { clamp: true }
   );
+  const dIsMotion = typeof d !== "string";
+  const dMotion = (dIsMotion ? d : progress) as MotionValue<string | number>;
+
+  const applyDash = (p: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const len = el.getTotalLength();
+    if (!(len > 0)) return;
+    const t = Math.min(
+      1,
+      Math.max(0, (p - FORK_DRAW_UNTIL) / (1 - FORK_DRAW_UNTIL))
+    );
+    if (t >= 1) {
+      el.removeAttribute("stroke-dasharray");
+      el.removeAttribute("stroke-dashoffset");
+      el.style.strokeDasharray = "";
+      el.style.strokeDashoffset = "";
+      return;
+    }
+    el.setAttribute("stroke-dasharray", `${len * t} ${len}`);
+    el.setAttribute("stroke-dashoffset", `${-len * (1 - t)}`);
+    el.style.strokeDasharray = "";
+    el.style.strokeDashoffset = "";
+  };
+
+  useLayoutEffect(() => {
+    applyDash(progress.get());
+  });
+
+  useMotionValueEvent(progress, "change", applyDash);
+  useMotionValueEvent(dMotion, "change", () => {
+    if (dIsMotion) applyDash(progress.get());
+  });
 
   return (
     <motion.path
+      ref={ref}
       d={d}
       fill="none"
       stroke={LINE_STROKE}
       strokeWidth={2}
       strokeLinecap="round"
-      style={{ pathLength, pathOffset, opacity }}
+      style={{ opacity }}
     />
   );
 }
@@ -785,10 +830,11 @@ function DesktopMap({
             <div className="absolute inset-0 lab-gpu-layer" style={chromeLiftStyle}>
               {/* Forks + vertical stub (merge→deep). Never stretch forks. */}
               <svg
-                className="pointer-events-none absolute inset-0 h-full w-full lab-gpu-layer"
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible lab-gpu-layer"
                 viewBox={`0 0 ${VB.w} ${VB.h}`}
                 fill="none"
                 aria-hidden="true"
+                style={{ overflow: "visible" }}
               >
                 <ConnectorStroke
                   d={FORK.left}
