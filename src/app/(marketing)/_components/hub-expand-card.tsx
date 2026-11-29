@@ -107,7 +107,7 @@ function lerpHex(a: string, b: string, t: number): string {
 
 function cardOpacityAt(s: HubExpandPose, i: number, reduced: boolean): number {
   if (reduced) return i === 0 ? 1 : 0;
-  return s.cardIndex === i ? 1 : 0;
+  return s.cardOpacities[i] ?? 0;
 }
 
 /**
@@ -123,20 +123,36 @@ function faceShadowAt(light: number): string {
 }
 
 /**
- * Live plate + tile geometry from morph + plateExpand.
+ * Live plate + tile geometry from morph + plateExpand + continuous plateSide.
  * Base plate tracks the growing square (never full-width while tile is small).
+ * `center` = plateSide × textExtra / 2 — continuous in plateSide so L↔R
+ * slides are one interpolation. With assemblyCenter=1, assemblyX = −center.
  */
-function plateGeom(morph: number, plateExpand: number, plateSide: number) {
+export function plateGeom(
+  morph: number,
+  plateExpand: number,
+  plateSide: number
+) {
   const tile = lerp(HUB_EXPAND_HUB_D, HUB_EXPAND_DARK, morph);
   const pad = HUB_EXPAND_PAD * morph;
   const base = tile + 2 * pad;
-  const width = base + plateExpand * HUB_EXPAND_TEXT_W;
+  const textExtra = plateExpand * HUB_EXPAND_TEXT_W;
+  const width = base + textExtra;
   const height = lerp(HUB_EXPAND_HUB_D, HUB_EXPAND_WHITE_H, morph);
   const radius = lerp(HUB_EXPAND_HUB_D / 2, HUB_EXPAND_PLATE_RX, morph);
-  const left =
-    plateSide >= 0 ? -tile / 2 - pad : tile / 2 + pad - width;
-  const center = left + width / 2;
-  return { tile, pad, base, width, height, radius, left, center };
+  const center = (plateSide * textExtra) / 2;
+  const left = center - width / 2;
+  return { tile, pad, base, width, height, radius, left, center, textExtra };
+}
+
+/** Tile (dark square) viewport offset — must stay continuous across flips. */
+export function hubTileOffset(
+  morph: number,
+  plateExpand: number,
+  plateSide: number,
+  assemblyCenter: number
+): number {
+  return -plateGeom(morph, plateExpand, plateSide).center * assemblyCenter;
 }
 
 /** Category icons — same language as mind-map side pills, sized for the plate. */
@@ -218,11 +234,11 @@ function PanelIcon({ kind }: { kind: CardIconKind }) {
 
 /**
  * Scroll-driven hub morph: black disc → square tile; white plate grows WITH
- * the square (hub-expand-card.svg × 2.5), then collapses and reopens on the
- * opposite side through all four cards. After the first full card the whole
- * assembly (plate + tile + copy) is viewport-centred.
+ * the square, then slides L↔R through all four cards with icon/copy crossfade.
+ * After the first open the whole assembly is viewport-centred.
  *
- * Framer only light-smooths scroll-driven values — motion shape stays f(scroll).
+ * Framer soft-smooths morph + face only — plateExpand / plateSide / assembly
+ * stay exact so side flips never desync into an edge jump or flicker.
  */
 export function HubExpandCard({
   scrollYProgress,
@@ -233,12 +249,8 @@ export function HubExpandCard({
 }) {
   const pose = useTransform(scrollYProgress, (p) => hubExpandPoseAt(p));
 
-  // Soft springs on continuous scalars — kills micro-snaps without inventing lag.
   const morphRaw = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 1 : s.morph
-  );
-  const plateExpandRaw = useTransform(pose, (s: HubExpandPose) =>
-    reduced ? 1 : s.plateExpand
   );
   const faceLightRaw = useTransform(pose, (s: HubExpandPose) =>
     reduced
@@ -247,13 +259,15 @@ export function HubExpandCard({
         : 0
       : s.faceLight
   );
-  const assemblyRaw = useTransform(pose, (s: HubExpandPose) =>
+  const morphS = useSpring(morphRaw, EXPAND_SMOOTH);
+  const faceLightS = useSpring(faceLightRaw, EXPAND_SMOOTH);
+
+  const plateExpandMV = useTransform(pose, (s: HubExpandPose) =>
+    reduced ? 1 : s.plateExpand
+  );
+  const assemblyMV = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 1 : s.assemblyCenter
   );
-  const morphS = useSpring(morphRaw, EXPAND_SMOOTH);
-  const plateExpandS = useSpring(plateExpandRaw, EXPAND_SMOOTH);
-  const faceLightS = useSpring(faceLightRaw, EXPAND_SMOOTH);
-  const assemblyS = useSpring(assemblyRaw, EXPAND_SMOOTH);
 
   const rootOpacity = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 0 : s.visible
@@ -263,9 +277,13 @@ export function HubExpandCard({
     reduced ? 1 : s.plateSide
   );
 
-  /** Shift so white plate centres in the viewport once assemblyCenter > 0. */
+  /**
+   * Shift = −plateCenter × assemblyCenter. With assemblyCenter latched at 1
+   * for the whole first-open expand window, width growth and centering are
+   * the same interpolation (plateGeom.center already tracks plateExpand).
+   */
   const assemblyX = useTransform(
-    [morphS, plateExpandS, plateSideMV, assemblyS],
+    [morphS, plateExpandMV, plateSideMV, assemblyMV],
     (vals: number[]) => {
       const [morph, expand, side, center] = vals as [
         number,
@@ -273,8 +291,7 @@ export function HubExpandCard({
         number,
         number,
       ];
-      const g = plateGeom(morph, expand, side);
-      return -g.center * center;
+      return hubTileOffset(morph, expand, side, center);
     }
   );
 
@@ -286,9 +303,8 @@ export function HubExpandCard({
   );
 
   const plateWidth = useTransform(
-    [morphS, plateExpandS, plateSideMV],
-    (vals: number[]) =>
-      plateGeom(vals[0]!, vals[1]!, vals[2]!).width
+    [morphS, plateExpandMV, plateSideMV],
+    (vals: number[]) => plateGeom(vals[0]!, vals[1]!, vals[2]!).width
   );
   const plateHeight = useTransform(morphS, (m) =>
     lerp(HUB_EXPAND_HUB_D, HUB_EXPAND_WHITE_H, m)
@@ -297,9 +313,8 @@ export function HubExpandCard({
     lerp(HUB_EXPAND_HUB_D / 2, HUB_EXPAND_PLATE_RX, m)
   );
   const plateLeft = useTransform(
-    [morphS, plateExpandS, plateSideMV],
-    (vals: number[]) =>
-      plateGeom(vals[0]!, vals[1]!, vals[2]!).left
+    [morphS, plateExpandMV, plateSideMV],
+    (vals: number[]) => plateGeom(vals[0]!, vals[1]!, vals[2]!).left
   );
   const plateOpacity = useTransform(morphS, (m) => Math.min(1, m * 1.35));
 
@@ -312,20 +327,22 @@ export function HubExpandCard({
 
   /**
    * Text column clip sits in the plate’s expanded pad.
-   * Clip width tracks plateExpand (reveal); INNER copy stays full column
-   * width so title/lead/body never squash word-per-line mid-morph.
+   * Clip width tracks plateExpand; INNER copy stays full column width.
+   * Continuous side: lerp left↔right text origin with plateSide.
    */
   const textClipLeft = useTransform(
-    [morphS, plateExpandS, plateSideMV],
+    [morphS, plateExpandMV, plateSideMV],
     (vals: number[]) => {
       const [morph, expand, side] = vals as [number, number, number];
       const g = plateGeom(morph, expand, side);
-      if (side < 0) return g.left + g.pad;
-      return g.tile / 2 + g.pad;
+      const rightOrigin = g.tile / 2 + g.pad;
+      const leftOrigin = g.left + g.pad;
+      const t = (side + 1) / 2; // 1 = right text, 0 = left text
+      return leftOrigin + (rightOrigin - leftOrigin) * t;
     }
   );
   const textClipWidth = useTransform(
-    [morphS, plateExpandS, plateSideMV],
+    [morphS, plateExpandMV, plateSideMV],
     (vals: number[]) => {
       const [morph, expand] = vals as [number, number, number];
       const g = plateGeom(morph, expand, 1);
@@ -334,16 +351,14 @@ export function HubExpandCard({
   );
   const textInnerWidth = useTransform(morphS, (m) => {
     const g = plateGeom(m, 1, 1);
-    return Math.max(0, HUB_EXPAND_TEXT_W - g.pad);
+    return Math.max(0, HUB_EXPAND_TEXT_W - g.pad * 1.15);
   });
   const textHeight = useTransform(morphS, (m) => {
     const g = plateGeom(m, 1, 1);
     return Math.max(0, g.height - 2 * g.pad);
   });
-  const textTop = useTransform(textHeight, (h) => -h / 2);
-  const textJustify = useTransform(plateSideMV, (side) =>
-    side < 0 ? "flex-end" : "flex-start"
-  );
+  // Align category top with tile top (ref), not vertical centre.
+  const textTop = useTransform(darkSize, (tile) => -tile / 2);
 
   const faceBackground = useTransform(faceLightS, (light) =>
     lerpHex(FACE_DARK, FACE_LIGHT, light)
@@ -407,7 +422,7 @@ export function HubExpandCard({
         }}
       />
 
-      {/* Text column — clip reveals full-width copy (no word-per-line squash). */}
+      {/* Text column — top-aligned with tile; clip reveals full-width copy. */}
       <motion.div
         className="hub-expand-text absolute flex items-stretch overflow-hidden"
         style={{
@@ -416,17 +431,17 @@ export function HubExpandCard({
           top: textTop,
           width: textClipWidth,
           height: textHeight,
-          justifyContent: textJustify as unknown as "flex-start" | "flex-end",
+          justifyContent: "flex-start",
         }}
       >
         <motion.div
-          className="hub-expand-text-inner relative flex h-full shrink-0 flex-col justify-center"
+          className="hub-expand-text-inner relative flex h-full shrink-0 flex-col justify-start"
           style={{ width: textInnerWidth, minWidth: textInnerWidth }}
         >
           {HUB_EXPAND_CARDS.map((card, i) => (
             <motion.div
               key={card.title}
-              className="hub-expand-text-block absolute inset-0 flex flex-nowrap flex-col justify-center gap-3 px-7"
+              className="hub-expand-text-block absolute inset-0 flex flex-col justify-start"
               style={{ opacity: cardOps[i] }}
             >
               <span className="hub-expand-category" aria-hidden="true">

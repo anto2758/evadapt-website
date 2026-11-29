@@ -655,7 +655,17 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
     midMorph.plateExpand < 0.35,
     "plate text expand lags morph (not pre-full-width)"
   );
-  assert(midMorph.assemblyCenter < 0.2, "assembly still hub-centred mid-morph");
+  assert(midMorph.assemblyCenter === 0, "assembly still hub-centred mid-morph");
+
+  // Mid first-open: grow + center share one interpolation.
+  const midOpen = hubExpandPoseAt(
+    HUB_EXPAND_START + 0.24 * HUB_EXPAND_SPAN
+  );
+  assert(midOpen.plateExpand > 0.15 && midOpen.plateExpand < 0.95, "mid open");
+  assert(
+    midOpen.assemblyCenter === 1,
+    "assembly centering on for whole expand window (synced with grow)"
+  );
 
   const firstOpen = hubExpandPoseAt(
     HUB_EXPAND_START + 0.37 * HUB_EXPAND_SPAN
@@ -666,41 +676,53 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
   assert(firstOpen.textOpacity > 0.9, "first text visible");
   assert(firstOpen.iconOpacity > 0.9, "first icon visible");
   assert(firstOpen.morph >= 1, "morph complete at first open");
-  assert(firstOpen.assemblyCenter > 0.85, "assembly viewport-centred after first");
+  assert(firstOpen.assemblyCenter === 1, "assembly viewport-centred after first");
   assert(firstOpen.faceLight === 0, "card0 face stays dark");
+  assert(
+    (firstOpen.cardOpacities[0] ?? 0) > 0.9,
+    "card0 opacity dominates at first open"
+  );
 
-  // Sample through flips — must visit cards 1..3 and alternate sides.
+  // Sample through flips — visit cards 1..3 at settled L/R seats.
   const seen = new Set<number>();
   const sides = new Map<number, number>();
   for (let i = 0; i <= 300; i++) {
     const p = HUB_EXPAND_START + (i / 300) * HUB_EXPAND_SPAN;
     const pose = hubExpandPoseAt(p);
-    if (pose.plateExpand > 0.85 && pose.textOpacity > 0.85) {
+    if (
+      pose.plateExpand > 0.85 &&
+      pose.textOpacity > 0.85 &&
+      Math.abs(Math.abs(pose.plateSide) - 1) < 0.01
+    ) {
       seen.add(pose.cardIndex);
       sides.set(pose.cardIndex, pose.plateSide);
     }
   }
   assert(seen.has(0) && seen.has(1) && seen.has(2) && seen.has(3), "all 4 cards");
-  assert(sides.get(0) === 1, "card0 text on right");
-  assert(sides.get(1) === -1, "card1 text on left");
-  assert(sides.get(2) === 1, "card2 text on right");
-  assert(sides.get(3) === -1, "card3 text on left");
+  assert(nearly(sides.get(0) ?? 0, 1, 0.02), "card0 text on right");
+  assert(nearly(sides.get(1) ?? 0, -1, 0.02), "card1 text on left");
+  assert(nearly(sides.get(2) ?? 0, 1, 0.02), "card2 text on right");
+  assert(nearly(sides.get(3) ?? 0, -1, 0.02), "card3 text on left");
 
-  // Collapse beat exists between card 0 hold and card 1 open.
-  let sawCollapse = false;
-  for (let i = 0; i <= 120; i++) {
-    const p =
-      HUB_EXPAND_START +
-      (HUB_EXPAND_FIRST_OPEN_END + (i / 120) * 0.2) * HUB_EXPAND_SPAN;
-    const pose = hubExpandPoseAt(p);
-    if (pose.plateExpand < 0.15 && pose.morph >= 1) {
-      sawCollapse = true;
-      break;
+  // Plate stays full during flips — no collapse / mid dip.
+  {
+    let minExpand = 1;
+    for (let i = 0; i <= 200; i++) {
+      const p =
+        HUB_EXPAND_START +
+        (HUB_EXPAND_FIRST_OPEN_END + (i / 200) * 0.25) * HUB_EXPAND_SPAN;
+      const pose = hubExpandPoseAt(p);
+      if (pose.morph >= 1 && pose.plateExpand < minExpand) {
+        minExpand = pose.plateExpand;
+      }
     }
+    assert(
+      minExpand > 0.99,
+      `plate stays full across first flip (min expand=${minExpand})`
+    );
   }
-  assert(sawCollapse, "white plate collapses between flips");
 
-  // Face light morphs continuously into a light card (no snap to 1 mid-collapse).
+  // Face light morphs continuously into a light card (no snap).
   let sawMidLight = false;
   for (let i = 0; i <= 80; i++) {
     const p =
@@ -719,7 +741,110 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
     HUB_EXPAND_START + 0.7 * HUB_EXPAND_SPAN
   );
   assert(late.assemblyCenter === 1, "assembly stays centred through flips");
+
+  // L↔R: dwell at seats, edge-slow continuous slide, icon crossfade (no blank).
+  {
+    const TEXT_W = 395 * 2.5 - (185 * 2.5 + 2 * 7.5 * 2.5);
+    function tileOff(pose: ReturnType<typeof hubExpandPoseAt>): number {
+      return (
+        (-(pose.plateSide * pose.plateExpand * TEXT_W) / 2) *
+        pose.assemblyCenter
+      );
+    }
+
+    const flipStart =
+      HUB_EXPAND_START + HUB_EXPAND_FIRST_OPEN_END * HUB_EXPAND_SPAN;
+    const cycle = (1 - HUB_EXPAND_FIRST_OPEN_END) / 3;
+    const flipEnd = flipStart + cycle * HUB_EXPAND_SPAN;
+    const samples: number[] = [];
+    for (let i = 0; i <= 120; i++) {
+      const p = flipStart + (i / 120) * (flipEnd - flipStart);
+      const pose = hubExpandPoseAt(p);
+      assert(pose.plateExpand === 1, "plate full during side switch");
+      samples.push(tileOff(pose));
+    }
+
+    const dwellEnd = Math.floor(120 * 0.12);
+    for (let i = 1; i <= dwellEnd; i++) {
+      assert(
+        Math.abs(samples[i]! - samples[0]!) < 0.5,
+        "short dwell holds at previous L/R seat"
+      );
+    }
+
+    let slideStart = -1;
+    let slideEnd = -1;
+    for (let i = 1; i < samples.length; i++) {
+      const d = samples[i]! - samples[i - 1]!;
+      if (d > 0.05) {
+        if (slideStart < 0) slideStart = i - 1;
+        slideEnd = i;
+      }
+    }
+    assert(
+      slideStart >= 0 && slideEnd > slideStart + 10,
+      "side slide spans many samples"
+    );
+    const steps: number[] = [];
+    for (let i = slideStart + 1; i <= slideEnd; i++) {
+      steps.push(samples[i]! - samples[i - 1]!);
+    }
+    const mean = steps.reduce((a, b) => a + b, 0) / steps.length;
+    assert(mean > 0, "tile moves continuously on first flip");
+    for (const s of steps) {
+      assert(s > 0, `no mid-dip reverse/zero (step=${s.toFixed(3)})`);
+    }
+    const n = steps.length;
+    const third = Math.max(1, Math.floor(n / 3));
+    const head = steps.slice(0, third).reduce((a, b) => a + b, 0) / third;
+    const mid =
+      steps.slice(third, n - third).reduce((a, b) => a + b, 0) /
+      Math.max(1, n - 2 * third);
+    const tail = steps.slice(n - third).reduce((a, b) => a + b, 0) / third;
+    assert(
+      head < mid && tail < mid,
+      `edge momentum slows (head=${head.toFixed(3)} mid=${mid.toFixed(3)} tail=${tail.toFixed(3)})`
+    );
+
+    let sawMidSide = false;
+    for (let i = 0; i <= 80; i++) {
+      const p = flipStart + (i / 80) * (flipEnd - flipStart);
+      const pose = hubExpandPoseAt(p);
+      if (Math.abs(pose.plateSide) < 0.15) {
+        sawMidSide = true;
+        break;
+      }
+    }
+    assert(sawMidSide, "plateSide passes through ~0 mid-slide (continuous)");
+
+    let minContent = 1;
+    for (let i = 0; i <= 80; i++) {
+      const p = flipStart + (i / 80) * (flipEnd - flipStart);
+      const pose = hubExpandPoseAt(p);
+      const sum = pose.cardOpacities.reduce((a, b) => a + b, 0);
+      if (sum < minContent) minContent = sum;
+    }
+    assert(
+      minContent > 0.95,
+      `icon/copy crossfade never blanks (min sum=${minContent})`
+    );
+
+    let prev = tileOff(hubExpandPoseAt(HUB_EXPAND_START));
+    let maxStep = 0;
+    for (let i = 1; i <= 800; i++) {
+      const p = HUB_EXPAND_START + (i / 800) * HUB_EXPAND_SPAN;
+      const off = tileOff(hubExpandPoseAt(p));
+      const step = Math.abs(off - prev);
+      if (step > maxStep) maxStep = step;
+      prev = off;
+    }
+    assert(
+      maxStep < TEXT_W / 8,
+      `tile offset continuous (max step ${maxStep.toFixed(3)}px)`
+    );
+  }
 }
+
 
 console.log(
   [

@@ -498,15 +498,15 @@ function seg(e: number, a: number, b: number): number {
 /**
  * Scroll-driven pose for the hub → square + white-plate sequence.
  *
- * Local e ∈ [0,1] (premium / fluid — long overlapping eases):
+ * Local e ∈ [0,1]:
  *   0.00–0.22  circle → square morph; white plate width tracks tile+pad
- *   0.12–0.36  text plate opens right (card 0) — overlaps end of morph
- *   0.24–0.40  icon + text in; assembly begins centering
- *   then for cards 1..3: long collapse → soft swap → long open
+ *   0.12–0.36  text plate opens right (card 0) — SAME window as centering
+ *   0.22–0.38  icon + text fade in
+ *   then cards 1..3: plate stays full; square slides L↔R in ONE continuous
+ *   motion (short dwell at ±1, edge momentum eases in/out, no mid dip)
  *
- * White plate never sits full-width while the tile is still a small square:
- * base plate = lerp(hub, tile+pad, morph); text width adds via plateExpand.
- * faceLight eases continuously across each flip (no colour/shadow snap).
+ * Grow + center share one interpolation (assemblyCenter latches with expand).
+ * Card icons/copy crossfade via cardOpacities (no hard cut / flicker).
  */
 export type HubExpandPose = {
   /** Overall presence (0 before start). */
@@ -517,11 +517,18 @@ export type HubExpandPose = {
   hubCircleOpacity: number;
   /** 0 = tile+pad only, 1 = full white plate (text column open). */
   plateExpand: number;
-  /** 1 = text right of PNG, -1 = text left of PNG. */
+  /**
+   * Continuous side bias ∈ [-1, 1]: +1 = tile left / text right,
+   * −1 = tile right / text left.
+   */
   plateSide: number;
-  /** Active card 0..3. */
+  /** Dominant card 0..3 (highest opacity). */
   cardIndex: number;
+  /** Per-card opacities for icon+copy crossfade (sum ≈ 1 when open). */
+  cardOpacities: readonly [number, number, number, number];
+  /** Global icon gate (first-open reveal); flips use cardOpacities. */
   iconOpacity: number;
+  /** Global text gate (first-open reveal); flips use cardOpacities. */
   textOpacity: number;
   /**
    * 0 = face #202020, 1 = face #ECECEC — continuous morph (no overlay snap).
@@ -529,11 +536,33 @@ export type HubExpandPose = {
    */
   faceLight: number;
   /**
-   * 0 = keep tile on hub centre; 1 = shift so the white plate is
-   * viewport-centred. Eases in as the first card finishes opening; stays 1.
+   * 0 = keep tile on hub centre; 1 = shift by −plateCenter so the white
+   * plate is viewport-centred. Latches on with first expand; stays 1.
    */
   assemblyCenter: number;
 };
+
+function emptyCardOps(): [number, number, number, number] {
+  return [0, 0, 0, 0];
+}
+
+function soloCardOps(index: number, amount: number): [number, number, number, number] {
+  const ops: [number, number, number, number] = [0, 0, 0, 0];
+  ops[Math.min(3, Math.max(0, index))] = amount;
+  return ops;
+}
+
+function blendCardOps(
+  prev: number,
+  next: number,
+  prevAmount: number,
+  nextAmount: number
+): [number, number, number, number] {
+  const ops: [number, number, number, number] = [0, 0, 0, 0];
+  ops[Math.min(3, Math.max(0, prev))] = prevAmount;
+  ops[Math.min(3, Math.max(0, next))] = nextAmount;
+  return ops;
+}
 
 const HUB_CARD_COUNT = 4;
 
@@ -544,11 +573,21 @@ function faceLightForCard(index: number): number {
   return HUB_CARD_FACE_LIGHT[Math.min(HUB_CARD_COUNT - 1, Math.max(0, index))]!;
 }
 
+/** Smoothstep — slows into both ends; velocity stays positive mid-path. */
+function easeSide(t: number): number {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+}
+
 /**
  * First-card local window ends here; flips for cards 1..3 fill the rest.
  * Keep in sync with hubExpandPoseAt branches + stem-fade window.
  */
 export const HUB_EXPAND_FIRST_OPEN_END = 0.4;
+
+/** Flip-local windows: dwell → eased slide → dwell. */
+export const HUB_EXPAND_FLIP_DWELL = 0.14;
+export const HUB_EXPAND_FLIP_SLIDE_END = 1 - HUB_EXPAND_FLIP_DWELL;
 
 export function hubExpandPoseAt(p: number): HubExpandPose {
   const e = hubExpandProgressAt(p);
@@ -560,6 +599,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
       plateExpand: 0,
       plateSide: 1,
       cardIndex: 0,
+      cardOpacities: emptyCardOps(),
       iconOpacity: 0,
       textOpacity: 0,
       faceLight: 0,
@@ -571,12 +611,13 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
   const morph = seg(e, 0, 0.22);
   const hubCircleOpacity = 1 - seg(e, 0, 0.14);
 
-  // Card 0 open (right). Text column opens overlapping the late morph.
+  // Card 0 open (right). Width growth + viewport centering share one window.
   if (e < HUB_EXPAND_FIRST_OPEN_END) {
     const plateExpand = seg(e, 0.12, 0.36);
-    const textOpacity = seg(e, 0.26, 0.38);
-    const iconOpacity = seg(e, 0.22, 0.36);
-    const assemblyCenter = seg(e, 0.3, 0.4);
+    const textOpacity = seg(e, 0.22, 0.38);
+    const iconOpacity = seg(e, 0.22, 0.38);
+    const content = Math.min(iconOpacity, textOpacity);
+    const assemblyCenter = e >= 0.12 ? 1 : 0;
     return {
       visible: 1,
       morph,
@@ -584,6 +625,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
       plateExpand,
       plateSide: 1,
       cardIndex: 0,
+      cardOpacities: soloCardOps(0, content),
       iconOpacity,
       textOpacity,
       faceLight: faceLightForCard(0),
@@ -591,27 +633,24 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
     };
   }
 
-  // Transitions for cards 1..3 — each cycle of remaining local progress.
+  // Cards 1..3: plate stays full; square slides L↔R continuously.
   const afterFirst = e - HUB_EXPAND_FIRST_OPEN_END;
   const cycle = (1 - HUB_EXPAND_FIRST_OPEN_END) / (HUB_CARD_COUNT - 1);
   const flipIndex = Math.min(
     HUB_CARD_COUNT - 2,
     Math.floor(afterFirst / cycle)
   );
-  const cardIndex = flipIndex + 1;
+  const nextIndex = flipIndex + 1;
   const local = (afterFirst - flipIndex * cycle) / cycle; // 0→1 inside cycle
-  // Odd cards (1,3) open left; even (2) open right.
-  const plateSide = cardIndex % 2 === 1 ? -1 : 1;
-  const prevIndex = cardIndex - 1;
+  // Odd cards (1,3) tile on right; even (2) tile on left.
+  const nextSide = nextIndex % 2 === 1 ? -1 : 1;
+  const prevIndex = nextIndex - 1;
   const prevSide = prevIndex % 2 === 1 ? -1 : 1;
   const prevLight = faceLightForCard(prevIndex);
-  const nextLight = faceLightForCard(cardIndex);
-  // Face colour/shadow eases across the whole flip (no mid-swap snap).
-  const faceLight =
-    prevLight + (nextLight - prevLight) * seg(local, 0.2, 0.78);
+  const nextLight = faceLightForCard(nextIndex);
 
-  // 0–0.2 hold previous fully open.
-  if (local < 0.2) {
+  // Short dwell at previous L/R seat.
+  if (local < HUB_EXPAND_FLIP_DWELL) {
     return {
       visible: 1,
       morph: 1,
@@ -619,6 +658,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
       plateExpand: 1,
       plateSide: prevSide,
       cardIndex: prevIndex,
+      cardOpacities: soloCardOps(prevIndex, 1),
       iconOpacity: 1,
       textOpacity: 1,
       faceLight: prevLight,
@@ -626,54 +666,45 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
     };
   }
 
-  // 0.2–0.46 long collapse + fade previous copy.
-  if (local < 0.46) {
-    const collapse = seg(local, 0.2, 0.46);
-    const fade = 1 - collapse;
+  // Continuous slide — edge ease slows into seats; no mid pause / collapse.
+  if (local < HUB_EXPAND_FLIP_SLIDE_END) {
+    const u = easeSide(
+      (local - HUB_EXPAND_FLIP_DWELL) /
+        (HUB_EXPAND_FLIP_SLIDE_END - HUB_EXPAND_FLIP_DWELL)
+    );
+    const plateSide = prevSide + (nextSide - prevSide) * u;
+    const faceLight = prevLight + (nextLight - prevLight) * u;
+    // True crossfade — both cards share opacity so mid never blanks.
+    const prevAmount = 1 - u;
+    const nextAmount = u;
+    const cardIndex = u < 0.5 ? prevIndex : nextIndex;
     return {
       visible: 1,
       morph: 1,
       hubCircleOpacity: 0,
-      plateExpand: 1 - collapse,
-      plateSide: prevSide,
-      cardIndex: prevIndex,
-      iconOpacity: fade,
-      textOpacity: fade,
-      faceLight,
-      assemblyCenter: 1,
-    };
-  }
-
-  // 0.46–0.52 soft collapsed beat — side swap while plate is closed.
-  if (local < 0.52) {
-    return {
-      visible: 1,
-      morph: 1,
-      hubCircleOpacity: 0,
-      plateExpand: 0,
+      plateExpand: 1,
       plateSide,
       cardIndex,
-      iconOpacity: 0,
-      textOpacity: 0,
+      cardOpacities: blendCardOps(prevIndex, nextIndex, prevAmount, nextAmount),
+      iconOpacity: 1,
+      textOpacity: 1,
       faceLight,
       assemblyCenter: 1,
     };
   }
 
-  // 0.52–1.0 long expand opposite + reveal content.
-  const plateExpand = seg(local, 0.52, 0.86);
-  const iconOpacity = seg(local, 0.58, 0.86);
-  const textOpacity = seg(local, 0.62, 0.92);
+  // Short dwell at next L/R seat.
   return {
     visible: 1,
     morph: 1,
     hubCircleOpacity: 0,
-    plateExpand,
-    plateSide,
-    cardIndex,
-    iconOpacity,
-    textOpacity,
-    faceLight,
+    plateExpand: 1,
+    plateSide: nextSide,
+    cardIndex: nextIndex,
+    cardOpacities: soloCardOps(nextIndex, 1),
+    iconOpacity: 1,
+    textOpacity: 1,
+    faceLight: nextLight,
     assemblyCenter: 1,
   };
 }
