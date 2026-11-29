@@ -61,26 +61,49 @@ const VB = { w: 1290, h: 490 };
 const HUB_Y = 416;
 
 /**
- * Uniform square cards (single chrome plate). Face = white plate size from
- * card-chrome-square.svg (149), scaled up a bit. Hub-facing edges shared so
- * arms meet one frame; Y recentered on prior mids.
+ * Live HTML/CSS chrome (card-chrome-html.svg): outer 159² × 1.2.
+ * Shared TOP/BOT mids + symmetric hub edges → equal L/R gaps.
  */
-const CARD_FACE = 164;
+const CARD_OUTER = Math.round(159 * 1.2); // 191
 const CARD_HUB_L = 309; // left cards' right edge
-const CARD_HUB_R = 981; // right cards' left edge
+const CARD_HUB_R = 981; // right cards' left edge (= 645 + (645 - 309))
+/** Shared column mids so L/R vertical spacing matches. */
+const CARD_TOP_MID = 79.5;
+const CARD_BOT_MID = 282.25;
 const CARD = {
-  tl: { x: CARD_HUB_L - CARD_FACE, y: 74 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
-  tr: { x: CARD_HUB_R, y: 85 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
-  bl: { x: CARD_HUB_L - CARD_FACE, y: 283 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
-  br: { x: CARD_HUB_R, y: 281.5 - CARD_FACE / 2, w: CARD_FACE, h: CARD_FACE },
+  tl: {
+    x: CARD_HUB_L - CARD_OUTER,
+    y: CARD_TOP_MID - CARD_OUTER / 2,
+    w: CARD_OUTER,
+    h: CARD_OUTER,
+  },
+  tr: {
+    x: CARD_HUB_R,
+    y: CARD_TOP_MID - CARD_OUTER / 2,
+    w: CARD_OUTER,
+    h: CARD_OUTER,
+  },
+  bl: {
+    x: CARD_HUB_L - CARD_OUTER,
+    y: CARD_BOT_MID - CARD_OUTER / 2,
+    w: CARD_OUTER,
+    h: CARD_OUTER,
+  },
+  br: {
+    x: CARD_HUB_R,
+    y: CARD_BOT_MID - CARD_OUTER / 2,
+    w: CARD_OUTER,
+    h: CARD_OUTER,
+  },
 } as const;
 
+/** Side tags match card categories (not the old Runs/Purpose/Explore/Guards). */
 const PILL = {
   hub: { x: 570, y: 356, w: 149, h: 30 },
-  runs: { x: 342, y: 59, w: 101, h: 30 },
-  purpose: { x: 342, y: 268, w: 101, h: 30 },
-  explore: { x: 835, y: 70, w: 101, h: 30 },
-  guards: { x: 835, y: 266.5, w: 101, h: 30 },
+  privacy: { x: 318, y: CARD_TOP_MID - 15, w: 128, h: 30 },
+  operators: { x: 292, y: CARD_BOT_MID - 15, w: 188, h: 30 },
+  warning: { x: 778, y: CARD_TOP_MID - 15, w: 168, h: 30 },
+  calibration: { x: 828, y: CARD_BOT_MID - 15, w: 118, h: 30 },
 } as const;
 
 /** Junction node boxes from exact SVG (chevron circles). */
@@ -101,29 +124,26 @@ const FORK = {
 
 /** Arm only: T-end → card. Lives inside the per-branch shared transform group. */
 const ARM: readonly [string, string, string, string] = [
-  // 0 BL — Purpose (hub edge CARD_HUB_L, mid Y = 283)
-  `M532 185.5C515.431 185.5 502 198.931 502 215.5V253C502 269.569 488.569 283 472 283H${CARD_HUB_L}`,
-  // 1 TL — Runs (hub edge CARD_HUB_L, mid Y = 74)
-  `M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V104C502.002 87.4315 488.57 74 472.002 74H${CARD_HUB_L}`,
-  // 2 BR — Guards (hub edge CARD_HUB_R, mid Y = 281.5)
-  `M758 185.5C774.569 185.5 788 198.931 788 215.5V251.5C788 268.069 801.431 281.5 818 281.5H${CARD_HUB_R}`,
-  // 3 TR — Explore (hub edge CARD_HUB_R, mid Y = 85)
-  `M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V115C787.001 98.4314 800.433 85 817.001 85H${CARD_HUB_R}`,
+  // 0 BL — Operators stay in control (hub edge CARD_HUB_L, mid Y = CARD_BOT_MID)
+  `M532 185.5C515.431 185.5 502 198.931 502 215.5V${CARD_BOT_MID - 30}C502 ${CARD_BOT_MID - 13.431} 488.569 ${CARD_BOT_MID} 472 ${CARD_BOT_MID}H${CARD_HUB_L}`,
+  // 1 TL — Data privacy (hub edge CARD_HUB_L, mid Y = CARD_TOP_MID)
+  `M532.002 185.5C515.433 185.5 502.002 172.069 502.002 155.5V${CARD_TOP_MID + 24.5}C502.002 ${CARD_TOP_MID + 7.9315} 488.57 ${CARD_TOP_MID} 472.002 ${CARD_TOP_MID}H${CARD_HUB_L}`,
+  // 2 BR — Calibration (hub edge CARD_HUB_R, mid Y = CARD_BOT_MID)
+  `M758 185.5C774.569 185.5 788 198.931 788 215.5V${CARD_BOT_MID - 30.75}C788 ${CARD_BOT_MID - 14.181} 801.431 ${CARD_BOT_MID} 818 ${CARD_BOT_MID}H${CARD_HUB_R}`,
+  // 3 TR — Early warning system (hub edge CARD_HUB_R, mid Y = CARD_TOP_MID)
+  `M757.001 185.5C773.57 185.5 787.001 172.069 787.001 155.5V${CARD_TOP_MID + 30}C787.001 ${CARD_TOP_MID + 13.4314} 800.433 ${CARD_TOP_MID} 817.001 ${CARD_TOP_MID}H${CARD_HUB_R}`,
 ];
 
 /**
  * Per-branch pack: connector arm + side pill + card share one transform.
- * cardKey indexes CARD / cardKeys; pill indexes SIDE_PILLS by key.
- */
-/**
- * Per-branch pack. wipe: stroke direction past the tag (card → hub).
+ * wipe: stroke direction past the tag (card → hub).
  * Left arms draw L→R; right arms draw R→L.
  */
 const BRANCHES = [
-  { arm: 0 as const, card: 2, pill: "purpose" as const, wipe: "ltr" as const },
-  { arm: 1 as const, card: 0, pill: "runs" as const, wipe: "ltr" as const },
-  { arm: 2 as const, card: 3, pill: "guards" as const, wipe: "rtl" as const },
-  { arm: 3 as const, card: 1, pill: "explore" as const, wipe: "rtl" as const },
+  { arm: 0 as const, card: 2, pill: "operators" as const, wipe: "ltr" as const },
+  { arm: 1 as const, card: 0, pill: "privacy" as const, wipe: "ltr" as const },
+  { arm: 2 as const, card: 3, pill: "calibration" as const, wipe: "rtl" as const },
+  { arm: 3 as const, card: 1, pill: "warning" as const, wipe: "rtl" as const },
 ] as const;
 
 /**
@@ -150,15 +170,14 @@ const ARM_DRAW_UNTIL = 0.55;
 const FORK_DRAW_UNTIL = 0.82;
 
 /**
- * Side-tag wipe windows (line progress). Measured so wipe starts when the
- * reverse-drawn arm tip hits the pill's card-side edge, and finishes ~12%
- * sooner than tip exit — wipe catches up if the stroke overshoots.
- *   ltr (Runs/Purpose): tip enters ~0.059, exits ~0.238
- *   rtl (Explore/Guards): tip enters ~0.074, exits ~0.268
+ * Side-tag wipe windows (line progress). Wider category labels → slightly
+ * earlier enter / later exit than the old 101-wide Runs/Purpose pills.
+ *   ltr (privacy / operators): tip enters ~0.04, exits ~0.28
+ *   rtl (warning / calibration): tip enters ~0.05, exits ~0.30
  */
 const PILL_WIPE = {
-  ltr: { start: 0.06, end: 0.22 },
-  rtl: { start: 0.075, end: 0.245 },
+  ltr: { start: 0.04, end: 0.26 },
+  rtl: { start: 0.05, end: 0.28 },
 } as const;
 /** Text/icon fade window after the shell is fully wiped open. */
 const PILL_TEXT_FADE = 0.08;
@@ -183,80 +202,67 @@ const CARD_ENTRANCE_NO_Y = {
 };
 
 /**
- * Single-plate card PNGs: card-chrome-square.svg (white + dark/light face +
- * full shadows in 218×215 viewBox) with art composited only in the inner
- * rect. One <img> — no nested chrome, no CSS shadow stack.
- *
- * White plate in the template: 149×146 @ (34.5, 14.5). Face is a square of
- * CARD_FACE; PNG scales so white.w → face, shadow bleeds outside.
+ * HTML/CSS chrome (card-chrome-html.svg) + hi-res icon PNG only.
+ * dark: white outer + #202020 face + face shadow
+ * light: #FAFAFB outer + #ECECEC face, no face shadow
  */
-const PLATE = {
-  vb: { w: 218, h: 215 },
-  white: { x: 34.5, y: 14.5, w: 149, h: 146 },
-} as const;
+type CardTone = "dark" | "light";
+type CardIconSpec = { src: string; tone: CardTone };
 
-type CardPlateSpec = { src: string };
+const LEFT_CARD_ICON = {
+  top: { src: "/lab-icon-privacy.png", tone: "dark" },
+  bottom: { src: "/lab-icon-operators.png", tone: "light" },
+} as const satisfies Record<string, CardIconSpec>;
 
-const LEFT_CARD_PLATE = {
-  top: { src: "/lab-left-card-top.png" },
-  bottom: { src: "/lab-left-card-bottom.png" },
-} as const satisfies Record<string, CardPlateSpec>;
-
-const RIGHT_CARD_PLATE = {
-  top: { src: "/lab-right-card-top.png" },
-  bottom: { src: "/lab-right-card-bottom.png" },
-} as const satisfies Record<string, CardPlateSpec>;
+const RIGHT_CARD_ICON = {
+  top: { src: "/lab-icon-warning.png", tone: "light" },
+  bottom: { src: "/lab-icon-calibration.png", tone: "dark" },
+} as const satisfies Record<string, CardIconSpec>;
 
 const CARD_ARIA = {
-  tl: "Runs",
-  bl: "Purpose",
-  tr: "Explore",
-  br: "Guards",
+  tl: "Data privacy",
+  bl: "Operators stay in control",
+  tr: "Early warning system",
+  br: "Calibration",
 } as const;
 
-function CardArt({ spec }: { spec: CardPlateSpec }) {
-  const face = CARD_FACE;
-  const scale = face / PLATE.white.w;
-  const imgW = PLATE.vb.w * scale;
-  const imgH = PLATE.vb.h * scale;
-  const whiteH = PLATE.white.h * scale;
-  const left = -PLATE.white.x * scale;
-  const top = -PLATE.white.y * scale + (face - whiteH) / 2;
-
+function CardChrome({ spec }: { spec: CardIconSpec }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={spec.src}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className="pointer-events-none absolute max-w-none select-none"
-      style={{
-        left: `${(left / face) * 100}%`,
-        top: `${(top / face) * 100}%`,
-        width: `${(imgW / face) * 100}%`,
-        height: `${(imgH / face) * 100}%`,
-      }}
-    />
+    <div
+      className={`lab-map-card lab-map-card--chrome lab-map-card--${spec.tone} relative h-full w-full`}
+    >
+      <div className="lab-map-card-shell" aria-hidden="true" />
+      <div className="lab-map-card-face" aria-hidden="true">
+        <div className="lab-map-card-face-clip">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={spec.src}
+            alt=""
+            draggable={false}
+            className="lab-map-card-icon"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
-function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_PLATE }) {
-  return <CardArt spec={LEFT_CARD_PLATE[panel]} />;
+function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_ICON }) {
+  return <CardChrome spec={LEFT_CARD_ICON[panel]} />;
 }
 
-function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_PLATE }) {
-  return <CardArt spec={RIGHT_CARD_PLATE[panel]} />;
+function RightCardArt({ panel }: { panel: keyof typeof RIGHT_CARD_ICON }) {
+  return <CardChrome spec={RIGHT_CARD_ICON[panel]} />;
 }
 
 const SIDE_PILL_META: Record<
   (typeof BRANCHES)[number]["pill"],
   { icon: string; label: string }
 > = {
-  purpose: { icon: "orbit", label: "Purpose" },
-  runs: { icon: "layers", label: "Runs" },
-  guards: { icon: "shield", label: "Guards" },
-  explore: { icon: "spark", label: "Explore" },
+  privacy: { icon: "shield", label: "Data privacy" },
+  operators: { icon: "orbit", label: "Operators stay in control" },
+  warning: { icon: "spark", label: "Early warning system" },
+  calibration: { icon: "layers", label: "Calibration" },
 };
 
 function Slot({
@@ -972,7 +978,7 @@ function DesktopMap({
                       }}
                     >
                       <motion.div
-                        className="lab-map-card lab-map-card--art relative h-full w-full"
+                        className="relative h-full w-full"
                         custom={branch.card}
                         variants={CARD_ENTRANCE_NO_Y}
                         initial={reduceMotion ? false : "hidden"}
@@ -1036,8 +1042,8 @@ function MobileStack() {
       {(
         [
           {
-            icon: <IconLayers />,
-            label: "Runs",
+            icon: <IconShield />,
+            label: "Data privacy",
             cardKey: "tl" as const,
             left: "top" as const,
             right: null,
@@ -1045,7 +1051,7 @@ function MobileStack() {
           },
           {
             icon: <IconOrbit />,
-            label: "Purpose",
+            label: "Operators stay in control",
             cardKey: "bl" as const,
             left: "bottom" as const,
             right: null,
@@ -1053,15 +1059,15 @@ function MobileStack() {
           },
           {
             icon: <IconSpark />,
-            label: "Explore",
+            label: "Early warning system",
             cardKey: "tr" as const,
             left: null,
             right: "top" as const,
             height: CARD.tr.h,
           },
           {
-            icon: <IconShield />,
-            label: "Guards",
+            icon: <IconLayers />,
+            label: "Calibration",
             cardKey: "br" as const,
             left: null,
             right: "bottom" as const,
@@ -1070,16 +1076,16 @@ function MobileStack() {
         ] as const
       ).map((pill, i) => (
         <div key={pill.label} className="flex w-full flex-col items-center gap-4">
-          <div className="w-[100px]">
-            <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5">
+          <div className="w-full max-w-[220px]">
+            <div className="lab-pill inline-flex w-full items-center justify-center gap-1.5 px-3">
               <span className="lab-pill-icon" aria-hidden="true">
                 {pill.icon}
               </span>
-              <span>{pill.label}</span>
+              <span className="text-center leading-tight">{pill.label}</span>
             </div>
           </div>
           <motion.div
-            className="lab-map-card lab-map-card--art relative mx-auto"
+            className="relative mx-auto"
             style={{ width: pill.height, height: pill.height }}
             custom={i}
             variants={CARD_ENTRANCE_NO_Y}
