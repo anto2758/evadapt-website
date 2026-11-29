@@ -179,6 +179,30 @@ const CARD_ENTRANCE_NO_Y = {
   }),
 };
 
+/**
+ * Source art: public/lab-left-cards.svg (viewBox 0 0 343 378).
+ * Top panel ≈ y14–160; bottom ≈ y184–363. Crop to each card face and
+ * stretch to the live CARD rect (right cards stay empty).
+ */
+const LEFT_CARD_ART = {
+  top: { viewBox: "34.5 14.5 298 146" },
+  bottom: { viewBox: "34 184 299 179" },
+} as const;
+
+function LeftCardArt({ panel }: { panel: keyof typeof LEFT_CARD_ART }) {
+  const { viewBox } = LEFT_CARD_ART[panel];
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      viewBox={viewBox}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <image href="/lab-left-cards.svg" width={343} height={378} />
+    </svg>
+  );
+}
+
 const SIDE_PILL_META: Record<
   (typeof BRANCHES)[number]["pill"],
   { icon: string; label: string }
@@ -874,12 +898,18 @@ function DesktopMap({
                       }}
                     >
                       <motion.div
-                        className="lab-map-card h-full w-full"
+                        className="lab-map-card relative h-full w-full overflow-hidden"
                         custom={branch.card}
                         variants={CARD_ENTRANCE_NO_Y}
                         initial={reduceMotion ? false : "hidden"}
                         animate="show"
-                      />
+                      >
+                        {cardKey === "tl" ? (
+                          <LeftCardArt panel="top" />
+                        ) : cardKey === "bl" ? (
+                          <LeftCardArt panel="bottom" />
+                        ) : null}
+                      </motion.div>
                     </div>
                   </div>
                 );
@@ -926,10 +956,10 @@ function MobileStack() {
       <div className="lab-mobile-stem" aria-hidden="true" />
       {(
         [
-          { icon: <IconLayers />, label: "Runs" },
-          { icon: <IconOrbit />, label: "Purpose" },
-          { icon: <IconSpark />, label: "Explore" },
-          { icon: <IconShield />, label: "Guards" },
+          { icon: <IconLayers />, label: "Runs", art: "top" as const },
+          { icon: <IconOrbit />, label: "Purpose", art: "bottom" as const },
+          { icon: <IconSpark />, label: "Explore", art: null },
+          { icon: <IconShield />, label: "Guards", art: null },
         ] as const
       ).map((pill, i) => (
         <div key={pill.label} className="flex w-full flex-col items-center gap-4">
@@ -942,12 +972,14 @@ function MobileStack() {
             </div>
           </div>
           <motion.div
-            className="lab-map-card h-[140px] w-full"
+            className="lab-map-card relative h-[140px] w-full overflow-hidden"
             custom={i}
             variants={CARD_ENTRANCE_NO_Y}
             initial={reduceMotion ? false : "hidden"}
             animate="show"
-          />
+          >
+            {pill.art ? <LeftCardArt panel={pill.art} /> : null}
+          </motion.div>
         </div>
       ))}
     </div>
