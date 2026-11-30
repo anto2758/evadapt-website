@@ -269,12 +269,14 @@ const FORK_DRAW_UNTIL = 0.82;
  * tip vs pill edges. Shared ltr/rtl windows left the tip ~15–40 SVG units
  * ahead of the shell on wider tags (EW-100). Wipe leads the tip by ~8–12
  * units across the horizontal passage so the line never sticks out past
- * the white edge (round-cap ~1px included). Operators tip starts mid-pill
- * (card hub at x=309, pill at 292) → negative start = already partially open.
+ * the white edge (round-cap ~1px included).
+ * Operators tip starts mid-pill (card hub at x=309, pill at 292) — keep
+ * start at 0 so the shell is fully collapsed until scroll wipe begins
+ * (EW-105); accept a brief tip lead at the very first frames.
  */
 const PILL_WIPE = {
-  operators: { start: -0.06, end: 0.285, dir: "ltr" as const },
-  privacy: { start: -0.005, end: 0.205, dir: "ltr" as const },
+  operators: { start: 0, end: 0.285, dir: "ltr" as const },
+  privacy: { start: 0, end: 0.205, dir: "ltr" as const },
   calibration: { start: 0.04, end: 0.25, dir: "rtl" as const },
   warning: { start: 0.04, end: 0.335, dir: "rtl" as const },
 } as const;
