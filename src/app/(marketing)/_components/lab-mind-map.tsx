@@ -232,14 +232,13 @@ const ARM: readonly [string, string, string, string] = [
 
 /**
  * Per-branch pack: connector arm + side pill + card share one transform.
- * wipe: stroke direction past the tag (card → hub).
- * Left arms draw L→R; right arms draw R→L.
+ * Wipe direction lives on PILL_WIPE[pill].dir (left L→R, right R→L).
  */
 const BRANCHES = [
-  { arm: 0 as const, card: 2, pill: "operators" as const, wipe: "ltr" as const },
-  { arm: 1 as const, card: 0, pill: "privacy" as const, wipe: "ltr" as const },
-  { arm: 2 as const, card: 3, pill: "calibration" as const, wipe: "rtl" as const },
-  { arm: 3 as const, card: 1, pill: "warning" as const, wipe: "rtl" as const },
+  { arm: 0 as const, card: 2, pill: "operators" as const },
+  { arm: 1 as const, card: 0, pill: "privacy" as const },
+  { arm: 2 as const, card: 3, pill: "calibration" as const },
+  { arm: 3 as const, card: 1, pill: "warning" as const },
 ] as const;
 
 /**
@@ -266,14 +265,18 @@ const ARM_DRAW_UNTIL = 0.55;
 const FORK_DRAW_UNTIL = 0.82;
 
 /**
- * Side-tag wipe windows (line progress). Wider category labels → slightly
- * earlier enter / later exit than the old 101-wide Runs/Purpose pills.
- *   ltr (privacy / operators): tip enters ~0.04, exits ~0.28
- *   rtl (warning / calibration): tip enters ~0.05, exits ~0.30
+ * Per-pill wipe windows (line progress), measured against reverse-drawn arm
+ * tip vs pill edges. Shared ltr/rtl windows left the tip ~15–40 SVG units
+ * ahead of the shell on wider tags (EW-100). Wipe leads the tip by ~8–12
+ * units across the horizontal passage so the line never sticks out past
+ * the white edge (round-cap ~1px included). Operators tip starts mid-pill
+ * (card hub at x=309, pill at 292) → negative start = already partially open.
  */
 const PILL_WIPE = {
-  ltr: { start: 0.04, end: 0.26 },
-  rtl: { start: 0.05, end: 0.28 },
+  operators: { start: -0.06, end: 0.285, dir: "ltr" as const },
+  privacy: { start: -0.005, end: 0.205, dir: "ltr" as const },
+  calibration: { start: 0.04, end: 0.25, dir: "rtl" as const },
+  warning: { start: 0.04, end: 0.335, dir: "rtl" as const },
 } as const;
 /** Text/icon fade window after the shell is fully wiped open. */
 const PILL_TEXT_FADE = 0.08;
@@ -416,32 +419,33 @@ const PILL_SHELL_CLASS =
 /**
  * Side tag: wipe the opaque shell with the stroke (L→R / R→L), then fade
  * icon+label only once the pill is fully revealed — never fade the shell
- * while the line draws behind.
+ * while the line draws behind. Window is per-pill so the wipe front stays
+ * ahead of (or synced with) the arm tip.
  */
 function PillWipeReveal({
   progress,
-  wipe,
+  pill,
   reduced,
   icon,
   label,
 }: {
   progress: MotionValue<number>;
-  wipe: "ltr" | "rtl";
+  pill: keyof typeof PILL_WIPE;
   reduced: boolean;
   icon: ReactNode;
   label: string;
 }) {
-  const { start, end } = PILL_WIPE[wipe];
+  const { start, end, dir } = PILL_WIPE[pill];
   const clipPath = useTransform(progress, (p) => {
     if (p <= start) {
-      return wipe === "ltr"
+      return dir === "ltr"
         ? "inset(0 100% 0 0)"
         : "inset(0 0 0 100%)";
     }
     if (p >= end) return "inset(0 0 0 0)";
     const t = (p - start) / (end - start);
     const hidden = (1 - t) * 100;
-    return wipe === "ltr"
+    return dir === "ltr"
       ? `inset(0 ${hidden}% 0 0)`
       : `inset(0 0 0 ${hidden}%)`;
   });
@@ -1124,7 +1128,7 @@ function DesktopMap({
                     >
                       <PillWipeReveal
                         progress={lineProgress[branch.arm]!}
-                        wipe={branch.wipe}
+                        pill={branch.pill}
                         reduced={!!reduceMotion}
                         icon={pillIcon(meta.icon)}
                         label={meta.label}
