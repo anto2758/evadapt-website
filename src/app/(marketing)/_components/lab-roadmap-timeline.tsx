@@ -4,6 +4,7 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -36,6 +37,22 @@ const CHROME_SHADOW = [
 /** Soft rail lift — matches mind-map connector atmosphere. */
 const STEM_RAIL_SHADOW =
   "0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 4px 12px rgba(70, 100, 140, 0.08), 0 1px 2px rgba(40, 60, 90, 0.04)";
+
+/**
+ * Same light Framer smooth as lab sticky runway — high stiffness / damping,
+ * low mass. Motion stays f(scroll); spring only softens wheel jitter.
+ */
+const LIGHT_SMOOTH = { stiffness: 380, damping: 44, mass: 0.3 } as const;
+
+/** Smoothstep — continuous velocity into both ends (no hard clamp snap). */
+function smooth01(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
+/** Stem settles through the current (first) node — ~1/8 of the rail. */
+const STEM_DRAW_START = 0.06;
+const STEM_DRAW_END = 0.16;
 
 const PHASES = [
   {
@@ -157,6 +174,9 @@ function PhaseCopy({
  * Roadmap under impact stats. Mind-map stem/node language + dark-face
  * chrome; quiet sentence-case labels; hierarchy only from the trim ref.
  * Not the orange/dotted content-ref UI.
+ *
+ * Scroll scrub matches lab quality: light-smoothed progress, smoothstep
+ * curves, full-section offset (no freeze-at-center gate on the rail).
  */
 export function LabRoadmapTimeline() {
   const reduceMotion = useReducedMotion();
@@ -166,14 +186,22 @@ export function LabRoadmapTimeline() {
   const { scrollYProgress } = useScroll({
     container: scrollSurface,
     target: sectionRef,
-    offset: ["start end", "center center"],
+    // Full section pass — former "center center" froze the rail mid-scroll.
+    offset: ["start end", "end start"],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [36, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [0, 1]);
-  // Progress fill settles through the current (first) node (~1/8 of rail).
-  const stemDraw = useTransform(scrollYProgress, [0.2, 0.75], [0.06, 0.16]);
-  const nodeScale = useTransform(scrollYProgress, [0.2, 0.55], [0.82, 1]);
+  const progress = useSpring(scrollYProgress, LIGHT_SMOOTH);
+
+  const y = useTransform(progress, (p) => (1 - smooth01((p - 0.05) / 0.48)) * 28);
+  const opacity = useTransform(progress, (p) => smooth01((p - 0.02) / 0.4));
+  // Continuous soft fill to the current-node mark — no snappy start/end.
+  const stemDraw = useTransform(progress, (p) => {
+    const t = smooth01((p - 0.1) / 0.55);
+    return STEM_DRAW_START + t * (STEM_DRAW_END - STEM_DRAW_START);
+  });
+  const nodeScale = useTransform(progress, (p) => {
+    return 0.86 + smooth01((p - 0.08) / 0.5) * 0.14;
+  });
 
   return (
     <section
@@ -202,7 +230,7 @@ export function LabRoadmapTimeline() {
               className="h-full origin-left rounded-full bg-[#202020]"
               style={
                 reduceMotion
-                  ? { scaleX: 0.16, boxShadow: DARK_FACE_SHADOW }
+                  ? { scaleX: STEM_DRAW_END, boxShadow: DARK_FACE_SHADOW }
                   : {
                       scaleX: stemDraw,
                       boxShadow: DARK_FACE_SHADOW,

@@ -4,11 +4,24 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import { useRef } from "react";
 
 import { useMarketingScrollSurface } from "./marketing-page-shell";
+
+/**
+ * Same light Framer smooth as lab sticky runway — high stiffness / damping,
+ * low mass. Motion stays f(scroll); spring only softens wheel jitter.
+ */
+const LIGHT_SMOOTH = { stiffness: 380, damping: 44, mass: 0.3 } as const;
+
+/** Smoothstep — continuous velocity into both ends (no hard clamp snap). */
+function smooth01(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
 
 const STATS = [
   {
@@ -26,6 +39,9 @@ const STATS = [
 /**
  * Post–hub-expand impact strip. Large figures scrub in with scroll;
  * subtle Framer rise/fade — not a dashboard of cards.
+ *
+ * Continuous soft scrub across the full section pass (no early plateau,
+ * no nested competing Y transforms).
  */
 export function LabImpactStats() {
   const reduceMotion = useReducedMotion();
@@ -35,12 +51,14 @@ export function LabImpactStats() {
   const { scrollYProgress } = useScroll({
     container: scrollSurface,
     target: sectionRef,
+    // Full section pass — freeze-at-center was a hard mid-scroll gate.
     offset: ["start end", "end start"],
   });
 
-  const y = useTransform(scrollYProgress, [0.1, 0.45], [36, 0]);
-  const opacity = useTransform(scrollYProgress, [0.08, 0.35], [0, 1]);
-  const numberY = useTransform(scrollYProgress, [0.15, 0.55], [28, 0]);
+  const progress = useSpring(scrollYProgress, LIGHT_SMOOTH);
+
+  const y = useTransform(progress, (p) => (1 - smooth01((p - 0.06) / 0.5)) * 28);
+  const opacity = useTransform(progress, (p) => smooth01((p - 0.03) / 0.42));
 
   return (
     <section
@@ -58,10 +76,9 @@ export function LabImpactStats() {
         }
       >
         {STATS.map((stat) => (
-          <motion.div
+          <div
             key={stat.label}
             className="flex max-w-[28rem] flex-col gap-3"
-            style={reduceMotion ? undefined : { y: numberY, translateZ: 0 }}
           >
             <p
               className="m-0 text-[72px] font-medium leading-[0.9] tracking-[-0.05em] text-[#1c2430] sm:text-[96px] lg:text-[112px]"
@@ -75,7 +92,7 @@ export function LabImpactStats() {
             <p className="m-0 max-w-[34ch] text-[15px] leading-relaxed tracking-[-0.01em] text-[#5a6b7d]">
               {stat.support}
             </p>
-          </motion.div>
+          </div>
         ))}
       </motion.div>
     </section>
