@@ -327,37 +327,83 @@ function useSurfaceStageProgress(
     const stage = stageRef.current;
     if (!container || !stage) return;
 
+    let raf = 0;
+    let lastWritten = -1;
+    let lastPhase = "";
+
+    const phaseFor = (next: number) =>
+      next < SETTLE_AT
+        ? "settle"
+        : next < LINES_COMPLETE_AT
+          ? "lines"
+          : next <= UNSTICK_START
+            ? "buffer"
+            : next < PRE_EXPAND_START
+              ? "unstick"
+              : next < HUB_EXPAND_START
+                ? "pre-expand"
+                : next <= HUB_EXPAND_END
+                  ? "hub-expand"
+                  : "done";
+
     const measure = () => {
       const max =
         stage.offsetHeight - container.clientHeight ||
         container.scrollHeight - container.clientHeight;
+      // Past the runway: progress is frozen at 1. Skip DOM writes + motion
+      // updates so impact/roadmap scroll is not paying for the lab stage.
+      if (max > 0 && container.scrollTop >= max - 0.5) {
+        if (progress.get() < 1) progress.set(1);
+        if (lastWritten !== 1) {
+          lastWritten = 1;
+          stage.dataset.labScrollProgress = "1.0000";
+        }
+        if (lastPhase !== "done") {
+          lastPhase = "done";
+          stage.dataset.labScrollPhase = "done";
+        }
+        stage.dataset.labOffscreen =
+          container.scrollTop > max + container.clientHeight * 0.25
+            ? "true"
+            : "false";
+        return;
+      }
+
       const raw = max <= 0 ? 0 : container.scrollTop / max;
       const next = Math.min(1, Math.max(0, raw));
       if (Math.abs(next - progress.get()) > 0.00005) {
         progress.set(next);
       }
-      stage.dataset.labScrollProgress = next.toFixed(4);
-      stage.dataset.labScrollPhase =
-        next < SETTLE_AT
-          ? "settle"
-          : next < LINES_COMPLETE_AT
-            ? "lines"
-            : next <= UNSTICK_START
-              ? "buffer"
-              : next < PRE_EXPAND_START
-                ? "unstick"
-                : next < HUB_EXPAND_START
-                  ? "pre-expand"
-                  : next <= HUB_EXPAND_END
-                    ? "hub-expand"
-                    : "done";
+      // Attribute writes only when the displayed value actually changes —
+      // unconditional dataset writes on every wheel tick caused layout thrash
+      // through the post-lab sections (stats / roadmap / apply).
+      const rounded = Number(next.toFixed(4));
+      if (rounded !== lastWritten) {
+        lastWritten = rounded;
+        stage.dataset.labScrollProgress = next.toFixed(4);
+      }
+      const phase = phaseFor(next);
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        stage.dataset.labScrollPhase = phase;
+      }
+      stage.dataset.labOffscreen = "false";
+    };
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
     };
 
     measure();
-    container.addEventListener("scroll", measure, { passive: true });
+    container.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
     return () => {
-      container.removeEventListener("scroll", measure);
+      if (raf) cancelAnimationFrame(raf);
+      container.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
     };
   }, [containerRef, stageRef, progress, ready]);
@@ -392,7 +438,7 @@ export function LabScrollProvider({ children }: { children: ReactNode }) {
       <div
         ref={stageRef}
         data-lab-scroll-stage
-        className="relative"
+        className="relative lab-scroll-stage"
         style={{ height: `${LAB_SCROLL_VH}vh` }}
       >
         {children}

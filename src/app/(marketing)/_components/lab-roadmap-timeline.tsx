@@ -4,9 +4,7 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
-  type MotionValue,
 } from "framer-motion";
 import { useRef } from "react";
 
@@ -37,12 +35,6 @@ const CHROME_SHADOW = [
 /** Soft rail lift — matches mind-map connector atmosphere. */
 const STEM_RAIL_SHADOW =
   "0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 4px 12px rgba(70, 100, 140, 0.08), 0 1px 2px rgba(40, 60, 90, 0.04)";
-
-/**
- * Same light Framer smooth as lab sticky runway — high stiffness / damping,
- * low mass. Motion stays f(scroll); spring only softens wheel jitter.
- */
-const LIGHT_SMOOTH = { stiffness: 380, damping: 44, mass: 0.3 } as const;
 
 /** Smoothstep — continuous velocity into both ends (no hard clamp snap). */
 function smooth01(t: number): number {
@@ -89,23 +81,14 @@ const PHASES = [
  * Mini lab-map chrome tile.
  * Current = white shell + #202020 face (dark site chrome shadows).
  * Later = white shell + #ECECEC face (light map card).
+ * Static size — no scroll-driven scale (multi-layer shadows + scale = paint thrash).
  */
-function TimelineNode({
-  current,
-  scale,
-}: {
-  current: boolean;
-  scale?: MotionValue<number>;
-}) {
+function TimelineNode({ current }: { current: boolean }) {
   return (
-    <motion.span
+    <span
       aria-hidden="true"
-      style={
-        scale
-          ? { scale, boxShadow: CHROME_SHADOW }
-          : { boxShadow: CHROME_SHADOW }
-      }
       className="relative z-[2] block h-11 w-11 shrink-0 rounded-[12px] p-[3px]"
+      style={{ boxShadow: CHROME_SHADOW }}
     >
       {/* Shell — same gradient rim as `.lab-map-card-shell` */}
       <span
@@ -134,7 +117,7 @@ function TimelineNode({
           }
         />
       </span>
-    </motion.span>
+    </span>
   );
 }
 
@@ -173,10 +156,11 @@ function PhaseCopy({
 /**
  * Roadmap under impact stats. Mind-map stem/node language + dark-face
  * chrome; quiet sentence-case labels; hierarchy only from the trim ref.
- * Not the orange/dotted content-ref UI.
  *
- * Scroll scrub matches lab quality: light-smoothed progress, smoothstep
- * curves, full-section offset (no freeze-at-center gate on the rail).
+ * Scroll contract for 60fps through this section:
+ * - motion = f(scroll) only — no Framer spring chasing the wheel
+ * - short enter settle, then held (no continuous Y while reading)
+ * - stem fill is the only continuous scrub; nodes stay static size
  */
 export function LabRoadmapTimeline() {
   const reduceMotion = useReducedMotion();
@@ -190,17 +174,19 @@ export function LabRoadmapTimeline() {
     offset: ["start end", "end start"],
   });
 
-  const progress = useSpring(scrollYProgress, LIGHT_SMOOTH);
-
-  const y = useTransform(progress, (p) => (1 - smooth01((p - 0.05) / 0.48)) * 28);
-  const opacity = useTransform(progress, (p) => smooth01((p - 0.02) / 0.4));
-  // Continuous soft fill to the current-node mark — no snappy start/end.
-  const stemDraw = useTransform(progress, (p) => {
-    const t = smooth01((p - 0.1) / 0.55);
+  // Enter settles in the first ~20% of the pass, then holds — avoids
+  // translating the whole rail while the user is reading it.
+  const y = useTransform(
+    scrollYProgress,
+    (p) => (1 - smooth01((p - 0.02) / 0.2)) * 18
+  );
+  const opacity = useTransform(scrollYProgress, (p) =>
+    smooth01((p - 0.01) / 0.16)
+  );
+  // Continuous soft fill to the current-node mark — pure scroll, no spring.
+  const stemDraw = useTransform(scrollYProgress, (p) => {
+    const t = smooth01((p - 0.08) / 0.5);
     return STEM_DRAW_START + t * (STEM_DRAW_END - STEM_DRAW_START);
-  });
-  const nodeScale = useTransform(progress, (p) => {
-    return 0.86 + smooth01((p - 0.08) / 0.5) * 0.14;
   });
 
   return (
@@ -211,7 +197,7 @@ export function LabRoadmapTimeline() {
       className="relative z-[3] px-6 py-24 sm:px-10 sm:py-32 lg:px-16 lg:py-36"
     >
       <motion.div
-        className="mx-auto max-w-[1100px]"
+        className="mx-auto max-w-[1100px] lab-gpu-layer"
         style={reduceMotion ? undefined : { y, opacity, translateZ: 0 }}
       >
         <p className="m-0 mb-14 text-[13px] font-medium tracking-[-0.01em] text-[#7a8a9c] sm:mb-16">
@@ -227,7 +213,7 @@ export function LabRoadmapTimeline() {
             style={{ boxShadow: STEM_RAIL_SHADOW }}
           >
             <motion.div
-              className="h-full origin-left rounded-full bg-[#202020]"
+              className="h-full origin-left rounded-full bg-[#202020] lab-gpu-layer"
               style={
                 reduceMotion
                   ? { scaleX: STEM_DRAW_END, boxShadow: DARK_FACE_SHADOW }
@@ -243,10 +229,7 @@ export function LabRoadmapTimeline() {
           <ol className="relative z-[1] m-0 grid list-none grid-cols-4 gap-8 p-0">
             {PHASES.map((phase) => (
               <li key={phase.index} className="flex flex-col items-start">
-                <TimelineNode
-                  current={phase.current}
-                  scale={reduceMotion ? undefined : nodeScale}
-                />
+                <TimelineNode current={phase.current} />
                 {/* Vertical drop stem — same chrome language as the rail. */}
                 <span
                   aria-hidden="true"

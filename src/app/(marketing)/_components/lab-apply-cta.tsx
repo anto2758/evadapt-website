@@ -24,11 +24,17 @@ export function LabApplyCta() {
   const { scrollYProgress } = useScroll({
     container: scrollSurface,
     target: sectionRef,
-    offset: ["start end", "center center"],
+    // Full pass — "center center" froze mid-scroll and kept remapping Y.
+    offset: ["start end", "end start"],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [40, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 0.55], [0, 1]);
+  // Short enter settle then hold — no continuous scrub while reading.
+  const y = useTransform(scrollYProgress, (p) =>
+    Math.max(0, (1 - Math.min(1, Math.max(0, (p - 0.02) / 0.2))) * 24)
+  );
+  const opacity = useTransform(scrollYProgress, (p) =>
+    Math.min(1, Math.max(0, (p - 0.01) / 0.16))
+  )
 
   return (
     <section

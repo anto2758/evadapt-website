@@ -204,6 +204,17 @@ html::-webkit-scrollbar {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+ * Sticky lab runway is off-screen once the surface has scrolled past it
+ * (impact / roadmap / apply). Skip painting the sticky trap so that pass
+ * stays compositor-cheap; reverse scroll clears data-lab-offscreen.
+ */
+.lab-scroll-stage[data-lab-offscreen="true"] [data-lab-sticky-hold] {
+  content-visibility: hidden;
+  contain-intrinsic-size: auto 100dvh;
+  pointer-events: none;
+}
+
 /* Lab mind-map — soft white glass cards + connector chrome. */
 .lab-glass-card {
   position: relative;

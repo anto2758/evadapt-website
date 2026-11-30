@@ -4,18 +4,11 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { useRef } from "react";
 
 import { useMarketingScrollSurface } from "./marketing-page-shell";
-
-/**
- * Same light Framer smooth as lab sticky runway — high stiffness / damping,
- * low mass. Motion stays f(scroll); spring only softens wheel jitter.
- */
-const LIGHT_SMOOTH = { stiffness: 380, damping: 44, mass: 0.3 } as const;
 
 /** Smoothstep — continuous velocity into both ends (no hard clamp snap). */
 function smooth01(t: number): number {
@@ -37,11 +30,10 @@ const STATS = [
 ] as const;
 
 /**
- * Post–hub-expand impact strip. Large figures scrub in with scroll;
- * subtle Framer rise/fade — not a dashboard of cards.
+ * Post–hub-expand impact strip. Large figures scrub in with scroll.
  *
- * Continuous soft scrub across the full section pass (no early plateau,
- * no nested competing Y transforms).
+ * Pure f(scroll) — no Framer spring (springs here competed with the
+ * roadmap scrub and lagged the wheel through this pass).
  */
 export function LabImpactStats() {
   const reduceMotion = useReducedMotion();
@@ -55,10 +47,14 @@ export function LabImpactStats() {
     offset: ["start end", "end start"],
   });
 
-  const progress = useSpring(scrollYProgress, LIGHT_SMOOTH);
-
-  const y = useTransform(progress, (p) => (1 - smooth01((p - 0.06) / 0.5)) * 28);
-  const opacity = useTransform(progress, (p) => smooth01((p - 0.03) / 0.42));
+  // Short enter, then hold — no continuous Y while the section is mid-viewport.
+  const y = useTransform(
+    scrollYProgress,
+    (p) => (1 - smooth01((p - 0.02) / 0.22)) * 18
+  );
+  const opacity = useTransform(scrollYProgress, (p) =>
+    smooth01((p - 0.01) / 0.18)
+  );
 
   return (
     <section
@@ -68,7 +64,7 @@ export function LabImpactStats() {
       className="relative z-[3] px-6 py-28 sm:px-10 sm:py-36 lg:px-16 lg:py-40"
     >
       <motion.div
-        className="mx-auto flex max-w-[1100px] flex-col gap-16 md:flex-row md:items-end md:justify-between md:gap-10"
+        className="mx-auto flex max-w-[1100px] flex-col gap-16 lab-gpu-layer md:flex-row md:items-end md:justify-between md:gap-10"
         style={
           reduceMotion
             ? undefined
