@@ -110,7 +110,8 @@ const CARD = {
  * Synthetic blank cards — left column of 3, right mirrored.
  * Vertical pitch = dummy + gap; column skewed by half a real step so
  * dummy/real rows never share a top or bottom edge.
- * Opacity falls with distance from the map (≈ viewport) centre.
+ * Fade is CSS mask only (never element opacity) so chrome/face shadows
+ * wash out with the plate instead of flattening.
  */
 const SYNTH_PITCH = CARD_DUMMY + CARD_GAP;
 const SYNTH_SKEW = (CARD_OUTER + CARD_PAIR_GAP) / 2;
@@ -121,14 +122,32 @@ const SYNTH_MIDS = [
   CARD_TOP_MID - SYNTH_SKEW + SYNTH_PITCH,
   CARD_TOP_MID - SYNTH_SKEW + SYNTH_PITCH * 2,
 ] as const;
+/** Extra box around each dummy so the mask covers chrome/face shadow bleed. */
+const SYNTH_SHADOW_PAD_PX = 40;
 
-function synthOpacity(cx: number, cy: number): number {
+/**
+ * Centre-distance edge mask — outer rim → transparent, inner rim → peak.
+ * Peak falls with |dx|/|dy| so mid plates read stronger than top/bot.
+ * Face tones stay full #fff / #ECECEC / #202020; no opacity / no tint fade.
+ */
+function synthEdgeMask(
+  cx: number,
+  cy: number,
+  side: "left" | "right",
+): string {
   const dx = (cx - VB.w / 2) / (VB.w * 0.52);
   const dy = (cy - CARD_PAIR_CENTER) / (VB.h * 0.65);
-  const r = Math.sqrt(dx * dx + dy * dy);
-  // Side columns sit at r≈1.0–1.24. Steep falloff so the nearest ghost
-  // reads ~0.90 and the outer ones clearly wash out (~0.22 / ~0.49).
-  return Math.max(0.18, Math.min(0.92, 3.76 - r * 2.86));
+  const ax = Math.abs(dx);
+  const ay = Math.abs(dy);
+  const peak = Math.max(0.3, Math.min(0.92, 1.5 - ax * 0.5 - ay * 0.5));
+  const soft = (peak * 0.1).toFixed(3);
+  const hard = peak.toFixed(3);
+  // Strong wash across most of the padded box; only the centre-facing
+  // third keeps near-peak alpha (shadows included via wrapper pad).
+  if (side === "left") {
+    return `linear-gradient(90deg, transparent 0%, rgba(0,0,0,${soft}) 32%, rgba(0,0,0,${hard}) 100%)`;
+  }
+  return `linear-gradient(270deg, transparent 0%, rgba(0,0,0,${soft}) 32%, rgba(0,0,0,${hard}) 100%)`;
 }
 
 /** Blank face tones — same chrome stack as real cards; mix white/grey/black. */
@@ -153,7 +172,8 @@ const SYNTH_CARDS = [
       y,
       w: CARD_DUMMY,
       h: CARD_DUMMY,
-      opacity: synthOpacity(x + CARD_DUMMY / 2, mid),
+      side: "left" as const,
+      mask: synthEdgeMask(x + CARD_DUMMY / 2, mid, "left"),
       tone: SYNTH_TONES[i],
     };
   }),
@@ -166,7 +186,8 @@ const SYNTH_CARDS = [
       y,
       w: CARD_DUMMY,
       h: CARD_DUMMY,
-      opacity: synthOpacity(x + CARD_DUMMY / 2, mid),
+      side: "right" as const,
+      mask: synthEdgeMask(x + CARD_DUMMY / 2, mid, "right"),
       tone: SYNTH_TONES[3 + i],
     };
   }),
@@ -952,18 +973,27 @@ function DesktopMap({
             >
               {/*
                 Synthetic side plates under connectors/reals. Skewed columns
-                + centre-distance fade (see SYNTH_CARDS). Left: 3 dummies.
+                + mask-based centre-distance fade (see SYNTH_CARDS). Left: 3
+                dummies. No element opacity — mask keeps real chrome shadows.
               */}
-              {SYNTH_CARDS.map((card, i) => (
+              {SYNTH_CARDS.map((card, i) => {
+                const pad = SYNTH_SHADOW_PAD_PX;
+                return (
                 <div
                   key={card.id}
-                  className="pointer-events-none absolute"
+                  className="pointer-events-none absolute box-border"
                   style={{
-                    left: `${(card.x / VB.w) * 100}%`,
-                    top: `${(card.y / VB.h) * 100}%`,
-                    width: `${(card.w / VB.w) * 100}%`,
-                    height: `${(card.h / VB.h) * 100}%`,
-                    opacity: card.opacity,
+                    left: `calc(${(card.x / VB.w) * 100}% - ${pad}px)`,
+                    top: `calc(${(card.y / VB.h) * 100}% - ${pad}px)`,
+                    width: `calc(${(card.w / VB.w) * 100}% + ${pad * 2}px)`,
+                    height: `calc(${(card.h / VB.h) * 100}% + ${pad * 2}px)`,
+                    padding: pad,
+                    WebkitMaskImage: card.mask,
+                    maskImage: card.mask,
+                    WebkitMaskSize: "100% 100%",
+                    maskSize: "100% 100%",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
                     zIndex: 0,
                   }}
                 >
@@ -977,7 +1007,8 @@ function DesktopMap({
                     <SynthCard tone={card.tone} />
                   </motion.div>
                 </div>
-              ))}
+                );
+              })}
 
               {/* Forks + continuous stem. Never stretch forks. */}
               <svg
