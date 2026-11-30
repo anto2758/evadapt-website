@@ -29,6 +29,7 @@ import {
   OUTER_EXIT_VH,
   HUB_EXPAND_END,
   HUB_EXPAND_START,
+  HUB_EXIT_END,
   PRE_EXPAND_START,
   SETTLE_AT,
   SETTLE_RISE_PX,
@@ -51,6 +52,11 @@ export {
   HUB_EXPAND_SCALE,
   HUB_EXPAND_SPAN,
   HUB_EXPAND_START,
+  HUB_EXIT_END,
+  HUB_EXIT_SPAN,
+  HUB_EXIT_START,
+  HUB_EXIT_VH,
+  hubExpandExitProgressAt,
   hubExpandPoseAt,
   hubExpandProgressAt,
   hubExpandStemOpacityAt,
@@ -344,7 +350,9 @@ function useSurfaceStageProgress(
                 ? "pre-expand"
                 : next <= HUB_EXPAND_END
                   ? "hub-expand"
-                  : "done";
+                  : next <= HUB_EXIT_END
+                    ? "hub-exit"
+                    : "done";
 
     const measure = () => {
       const max =

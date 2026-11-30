@@ -10,13 +10,14 @@
  *   4. [UNSTICK_START, UNSTICK_END]   — slow leave (~1.6× scroll); centre shares ease
  *   5. [PRE_EXPAND_START, PRE_EXPAND_END] — L sticky→unstick, then R same
  *   6. [HUB_EXPAND_START, HUB_EXPAND_END] — hub → square + white plate cycle
- *   7. (HUB_EXPAND_END, 1]            — expand pose frozen
+ *   7. [HUB_EXIT_START, HUB_EXIT_END] — Calibration fade/scale/collapse exit
+ *   8. (HUB_EXIT_END, 1]              — exit pose frozen at invisible
  *
  * Expand is HARD-GATED on pre-expand: HUB_EXPAND_START === PRE_EXPAND_END.
  */
 
-/** Scroll runway in vh — unstick + L/R sticky copy + fluid expand. */
-export const LAB_SCROLL_VH = 1800;
+/** Scroll runway in vh — unstick + L/R sticky copy + fluid expand + exit. */
+export const LAB_SCROLL_VH = 2000;
 
 /**
  * Progress where the micro-rise finishes. Must end BEFORE any LINE_SCROLL
@@ -139,6 +140,16 @@ export const HUB_EXPAND_START = PRE_EXPAND_END;
  */
 export const HUB_EXPAND_SPAN = 520 / LAB_SCROLL_VH;
 export const HUB_EXPAND_END = HUB_EXPAND_START + HUB_EXPAND_SPAN;
+
+/**
+ * Post-Calibration continuous exit (~120vh). Cards finish at HUB_EXPAND_END;
+ * this window fades / scales / collapses the seated plate before sticky
+ * release — no opacity cliff into the next section.
+ */
+export const HUB_EXIT_VH = 120;
+export const HUB_EXIT_START = HUB_EXPAND_END;
+export const HUB_EXIT_SPAN = HUB_EXIT_VH / LAB_SCROLL_VH;
+export const HUB_EXIT_END = HUB_EXIT_START + HUB_EXIT_SPAN;
 
 /** Evadapt stem copy — left first, then right (word-by-word). */
 export const PRE_EXPAND_LEFT_COPY =
@@ -600,11 +611,22 @@ export function preExpandCopyOpacityAt(p: number): number {
  * Linear 0→1 hub-expand progress. Scroll-scrubbed (no outer ease) so flips
  * stay under the wheel; sub-phases ease inside hubExpandPoseAt.
  * HARD GATE: stays 0 through the whole pre-expand copy window.
+ * Caps at 1 once cards finish — exit is a separate window after.
  */
 export function hubExpandProgressAt(p: number): number {
   if (p <= HUB_EXPAND_START) return 0;
   if (p >= HUB_EXPAND_END) return 1;
   return (p - HUB_EXPAND_START) / HUB_EXPAND_SPAN;
+}
+
+/**
+ * Linear 0→1 post-Calibration exit progress. Starts only after all four
+ * cards have seated (HUB_EXPAND_END); freezes at 1 past HUB_EXIT_END.
+ */
+export function hubExpandExitProgressAt(p: number): number {
+  if (p <= HUB_EXIT_START) return 0;
+  if (p >= HUB_EXIT_END) return 1;
+  return (p - HUB_EXIT_START) / HUB_EXIT_SPAN;
 }
 
 /** Stem/chrome opacity 1→0 after the first card has opened. */
@@ -655,8 +677,10 @@ function seg(e: number, a: number, b: number): number {
  * Card icons/copy crossfade via cardOpacities (no hard cut / flicker).
  */
 export type HubExpandPose = {
-  /** Overall presence (0 before start). */
+  /** Overall presence (0 before start; fades 1→0 over hub-exit). */
   visible: number;
+  /** Uniform scale of the assembly (1 seated; eases down over hub-exit). */
+  scale: number;
   /** 0 = resting hub circle, 1 = full dark square. */
   morph: number;
   /** Opacity of the original SVG hub disc (fades as morph starts). */
@@ -750,11 +774,30 @@ export function hubExpandPlateSideForCard(index: number): number {
 export const HUB_EXPAND_FLIP_DWELL = 0.32;
 export const HUB_EXPAND_FLIP_SLIDE_END = 1 - HUB_EXPAND_FLIP_DWELL;
 
+/** Seated Calibration pose — shared by end-of-expand dwell and exit start. */
+function hubExpandSeatedCalibration(): HubExpandPose {
+  return {
+    visible: 1,
+    scale: 1,
+    morph: 1,
+    hubCircleOpacity: 0,
+    plateExpand: 1,
+    plateSide: hubExpandPlateSideForCard(HUB_CARD_COUNT - 1),
+    cardIndex: HUB_CARD_COUNT - 1,
+    cardOpacities: soloCardOps(HUB_CARD_COUNT - 1, 1),
+    iconOpacity: 1,
+    textOpacity: 1,
+    faceLight: faceLightForCard(HUB_CARD_COUNT - 1),
+    assemblyCenter: 1,
+  };
+}
+
 export function hubExpandPoseAt(p: number): HubExpandPose {
   const e = hubExpandProgressAt(p);
   if (e <= 0) {
     return {
       visible: 0,
+      scale: 1,
       morph: 0,
       hubCircleOpacity: 1,
       plateExpand: 0,
@@ -765,6 +808,22 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
       textOpacity: 0,
       faceLight: 0,
       assemblyCenter: 0,
+    };
+  }
+
+  // Post-Calibration exit — continuous fade / scale / plate collapse.
+  // Must run before the sticky runway ends so release never hard-cuts.
+  const exit = hubExpandExitProgressAt(p);
+  if (exit > 0) {
+    const t = easeExpand(exit);
+    const seated = hubExpandSeatedCalibration();
+    return {
+      ...seated,
+      visible: 1 - t,
+      scale: 1 - 0.14 * t,
+      // Collapse text column first; tile stays square (no card redesign).
+      plateExpand: 1 - t,
+      textOpacity: 1 - t,
     };
   }
 
@@ -781,6 +840,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
     const assemblyCenter = e >= 0.12 ? 1 : 0;
     return {
       visible: 1,
+      scale: 1,
       morph,
       hubCircleOpacity,
       plateExpand,
@@ -814,6 +874,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
   if (local < HUB_EXPAND_FLIP_DWELL) {
     return {
       visible: 1,
+      scale: 1,
       morph: 1,
       hubCircleOpacity: 0,
       plateExpand: 1,
@@ -841,6 +902,7 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
     const cardIndex = u < 0.5 ? prevIndex : nextIndex;
     return {
       visible: 1,
+      scale: 1,
       morph: 1,
       hubCircleOpacity: 0,
       plateExpand: 1,
@@ -854,9 +916,10 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
     };
   }
 
-  // Short dwell at next L/R seat.
+  // Short dwell at next L/R seat (Calibration when nextIndex === 3).
   return {
     visible: 1,
+    scale: 1,
     morph: 1,
     hubCircleOpacity: 0,
     plateExpand: 1,
@@ -880,6 +943,7 @@ export function scrollPhaseAt(
   | "unstick"
   | "pre-expand"
   | "hub-expand"
+  | "hub-exit"
   | "done" {
   if (p < SETTLE_AT) return "settle";
   if (p < LINES_COMPLETE_AT) return "lines";
@@ -887,5 +951,6 @@ export function scrollPhaseAt(
   if (p < PRE_EXPAND_START) return "unstick";
   if (p < HUB_EXPAND_START) return "pre-expand";
   if (p <= HUB_EXPAND_END) return "hub-expand";
+  if (p <= HUB_EXIT_END) return "hub-exit";
   return "done";
 }

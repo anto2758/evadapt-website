@@ -61,6 +61,11 @@ import {
   HUB_EXPAND_FIRST_OPEN_END,
   HUB_EXPAND_FLIP_DWELL,
   HUB_EXPAND_SIDE_FLIP_AT,
+  HUB_EXIT_END,
+  HUB_EXIT_SPAN,
+  HUB_EXIT_START,
+  HUB_EXIT_VH,
+  hubExpandExitProgressAt,
   hubExpandPlateSideForCard,
   hubExpandProgressAt,
   hubExpandPoseAt,
@@ -151,8 +156,8 @@ assert(
   `gate must finish in the first half of the runway so exit can ease slowly (got ${UNSTICK_START})`
 );
 assert(
-  LAB_SCROLL_VH >= 1700,
-  `runway must fit unstick + ~${PRE_EXPAND_VH}vh pre-expand + expand (got ${LAB_SCROLL_VH})`
+  LAB_SCROLL_VH >= 1900,
+  `runway must fit unstick + ~${PRE_EXPAND_VH}vh pre-expand + expand + exit (got ${LAB_SCROLL_VH})`
 );
 
 for (const w of LINE_SCROLL) {
@@ -778,6 +783,18 @@ assert(
   "expand span is ~520vh of runway"
 );
 assert(
+  nearly(HUB_EXIT_SPAN, HUB_EXIT_VH / LAB_SCROLL_VH),
+  "exit span is HUB_EXIT_VH of runway"
+);
+assert(
+  HUB_EXIT_VH >= 120,
+  `exit runway long enough for continuous fade (got ${HUB_EXIT_VH})`
+);
+assert(
+  nearly(HUB_EXIT_START, HUB_EXPAND_END),
+  "exit starts the instant Calibration seats"
+);
+assert(
   hubExpandStemOpacityAt(HUB_EXPAND_START) === 1,
   "stem visible at expand start"
 );
@@ -800,18 +817,29 @@ assert(
   "stem fade window sits around first-open end"
 );
 assert(
-  HUB_EXPAND_END <= 1,
-  `HUB_EXPAND_END must fit runway, got ${HUB_EXPAND_END}`
+  HUB_EXPAND_END < HUB_EXIT_END && HUB_EXIT_END <= 1,
+  `exit must fit after expand on runway (end=${HUB_EXIT_END})`
+);
+assert(
+  (1 - HUB_EXIT_END) * LAB_SCROLL_VH >= 10,
+  "invisible hold buffer before sticky release"
 );
 assert(hubExpandProgressAt(UNSTICK_END) === 0, "no expand during unstick");
 assert(hubExpandProgressAt(HUB_EXPAND_START) === 0, "expand starts at 0");
 assert(hubExpandProgressAt(HUB_EXPAND_END) === 1, "expand complete at end");
 assert(hubExpandProgressAt(1) === 1, "deep freeze holds expand at 1");
+assert(hubExpandExitProgressAt(HUB_EXPAND_END) === 0, "no exit until seated");
+assert(hubExpandExitProgressAt(HUB_EXIT_END) === 1, "exit complete at end");
+assert(hubExpandExitProgressAt(1) === 1, "deep freeze holds exit at 1");
 assert(
   scrollPhaseAt((HUB_EXPAND_START + HUB_EXPAND_END) / 2) === "hub-expand",
   "mid expand phase label"
 );
-assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
+assert(
+  scrollPhaseAt((HUB_EXIT_START + HUB_EXIT_END) / 2) === "hub-exit",
+  "mid exit phase label"
+);
+assert(scrollPhaseAt(HUB_EXIT_END + 0.01) === "done", "after exit done");
 
 {
   const rest = hubExpandPoseAt(0);
@@ -1066,6 +1094,52 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
       `tile offset continuous (max step ${maxStep.toFixed(3)}px)`
     );
   }
+
+  // Calibration seats fully before exit — no early fade of earlier cards.
+  const seated = hubExpandPoseAt(HUB_EXPAND_END);
+  assert(seated.cardIndex === 3, "Calibration seated at expand end");
+  assert(seated.visible === 1 && seated.scale === 1, "Calibration full presence");
+  assert(seated.plateExpand === 1, "Calibration plate fully open");
+  assert(
+    (seated.cardOpacities[3] ?? 0) === 1,
+    "Calibration content fully on at seat"
+  );
+
+  // Continuous exit — opacity / scale / plate never cliff over scroll.
+  {
+    let prevVis = seated.visible;
+    let prevScale = seated.scale;
+    let prevPlate = seated.plateExpand;
+    let sawMid = false;
+    for (let i = 1; i <= 200; i++) {
+      const p = HUB_EXIT_START + (i / 200) * HUB_EXIT_SPAN;
+      const pose = hubExpandPoseAt(p);
+      assert(pose.cardIndex === 3, "exit keeps Calibration card");
+      assert(pose.visible <= prevVis + 1e-9, "visible never rises on exit");
+      assert(pose.scale <= prevScale + 1e-9, "scale never rises on exit");
+      assert(
+        pose.plateExpand <= prevPlate + 1e-9,
+        "plate never re-opens on exit"
+      );
+      const dVis = prevVis - pose.visible;
+      const dScale = prevScale - pose.scale;
+      const dPlate = prevPlate - pose.plateExpand;
+      assert(dVis < 0.08, `visible step too large (${dVis})`);
+      assert(dScale < 0.03, `scale step too large (${dScale})`);
+      assert(dPlate < 0.08, `plate step too large (${dPlate})`);
+      if (pose.visible > 0.2 && pose.visible < 0.8) sawMid = true;
+      prevVis = pose.visible;
+      prevScale = pose.scale;
+      prevPlate = pose.plateExpand;
+    }
+    assert(sawMid, "exit opacity passes through mid values (no hard cut)");
+    const gone = hubExpandPoseAt(HUB_EXIT_END);
+    assert(gone.visible === 0, "invisible at exit end");
+    assert(gone.plateExpand === 0, "plate collapsed at exit end");
+    assert(gone.scale < 0.9, "scaled down at exit end");
+    const deep = hubExpandPoseAt(1);
+    assert(deep.visible === 0 && deep.plateExpand === 0, "deep freeze stays gone");
+  }
 }
 
 
@@ -1077,10 +1151,12 @@ console.log(
     `LINES_COMPLETE_AT=${LINES_COMPLETE_AT}`,
     `UNSTICK_START=${UNSTICK_START}`,
     `HUB_EXPAND_START=${HUB_EXPAND_START}`,
+    `HUB_EXIT_END=${HUB_EXIT_END}`,
     `LAB_SCROLL_VH=${LAB_SCROLL_VH}`,
     `pin samples=${pinSamples.length}`,
     "dense scan=501",
     "ring-lift continuous",
     "hub-expand sequence",
+    "hub-exit continuous",
   ].join(" | ")
 );

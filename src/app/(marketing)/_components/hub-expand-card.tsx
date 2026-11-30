@@ -274,6 +274,9 @@ export function HubExpandCard({
   const rootOpacity = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 0 : s.visible
   );
+  const rootScale = useTransform(pose, (s: HubExpandPose) =>
+    reduced ? 1 : s.scale
+  );
 
   const plateSideMV = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 1 : s.plateSide
@@ -408,6 +411,7 @@ export function HubExpandCard({
       className="hub-expand pointer-events-none absolute left-1/2 top-[84.9%] z-[6] lab-gpu-layer"
       style={{
         opacity: rootOpacity,
+        scale: rootScale,
         x: assemblyX,
         translateZ: 0,
         width: 0,
