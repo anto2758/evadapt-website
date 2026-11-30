@@ -971,7 +971,7 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
     }
 
     assert(
-      HUB_EXPAND_FLIP_DWELL >= 0.2,
+      HUB_EXPAND_FLIP_DWELL >= 0.3,
       `flip dwell meaningfully long (got ${HUB_EXPAND_FLIP_DWELL})`
     );
     // Hold through most of the dwell window (leave a little headroom for sample quantisation).

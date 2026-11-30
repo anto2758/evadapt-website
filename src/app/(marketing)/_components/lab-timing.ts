@@ -744,10 +744,10 @@ export function hubExpandPlateSideForCard(index: number): number {
 
 /**
  * Cycle-local windows: dwell → eased content (and maybe side) slide → dwell.
- * 0.22 each end ≈ 44% seat hold / 56% slide — longer readable hold at seats
- * without freezing the motion (was 0.14).
+ * 0.32 each end ≈ 64% seat hold / 36% slide — long post-extend scroll buffer
+ * before the next card moves (was 0.22; earlier 0.14).
  */
-export const HUB_EXPAND_FLIP_DWELL = 0.22;
+export const HUB_EXPAND_FLIP_DWELL = 0.32;
 export const HUB_EXPAND_FLIP_SLIDE_END = 1 - HUB_EXPAND_FLIP_DWELL;
 
 export function hubExpandPoseAt(p: number): HubExpandPose {
