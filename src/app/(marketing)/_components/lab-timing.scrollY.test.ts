@@ -60,6 +60,8 @@ import {
   HUB_EXPAND_STEM_FADE_END,
   HUB_EXPAND_FIRST_OPEN_END,
   HUB_EXPAND_FLIP_DWELL,
+  HUB_EXPAND_SIDE_FLIP_AT,
+  hubExpandPlateSideForCard,
   hubExpandProgressAt,
   hubExpandPoseAt,
   hubExpandStemOpacityAt,
@@ -856,7 +858,13 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
     "card0 opacity dominates at first open"
   );
 
-  // Sample through flips — visit cards 1..3 at settled L/R seats.
+  // Sample through cycles — visit cards 0..3 at settled ±1 seats.
+  // Side flips once only: cards 0–1 at +1, cards 2–3 at −1.
+  assert(HUB_EXPAND_SIDE_FLIP_AT === 2, "single side flip at card index 2");
+  assert(hubExpandPlateSideForCard(0) === 1, "card0 side helper +1");
+  assert(hubExpandPlateSideForCard(1) === 1, "card1 side helper +1");
+  assert(hubExpandPlateSideForCard(2) === -1, "card2 side helper −1");
+  assert(hubExpandPlateSideForCard(3) === -1, "card3 side helper −1");
   const seen = new Set<number>();
   const sides = new Map<number, number>();
   for (let i = 0; i <= 300; i++) {
@@ -873,11 +881,11 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
   }
   assert(seen.has(0) && seen.has(1) && seen.has(2) && seen.has(3), "all 4 cards");
   assert(nearly(sides.get(0) ?? 0, 1, 0.02), "card0 text on right");
-  assert(nearly(sides.get(1) ?? 0, -1, 0.02), "card1 text on left");
-  assert(nearly(sides.get(2) ?? 0, 1, 0.02), "card2 text on right");
-  assert(nearly(sides.get(3) ?? 0, -1, 0.02), "card3 text on left");
+  assert(nearly(sides.get(1) ?? 0, 1, 0.02), "card1 stays text on right");
+  assert(nearly(sides.get(2) ?? 0, -1, 0.02), "card2 text on left after flip");
+  assert(nearly(sides.get(3) ?? 0, -1, 0.02), "card3 stays text on left");
 
-  // Plate stays full during flips — no collapse / mid dip.
+  // Plate stays full during cycles — no collapse / mid dip.
   {
     let minExpand = 1;
     for (let i = 0; i <= 200; i++) {
@@ -891,7 +899,7 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
     }
     assert(
       minExpand > 0.99,
-      `plate stays full across first flip (min expand=${minExpand})`
+      `plate stays full across first cycle (min expand=${minExpand})`
     );
   }
 
@@ -915,7 +923,8 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
   );
   assert(late.assemblyCenter === 1, "assembly stays centred through flips");
 
-  // L↔R: longer dwell at seats, edge-slow continuous slide, icon crossfade (no blank).
+  // Same-side cycle (0→1): plateSide latched; content still crossfades.
+  // Single L↔R flip (1→2): dwell + edge-slow slide + crossfade (no blank).
   {
     const TEXT_W = 395 * 2.5 - (185 * 2.5 + 2 * 7.5 * 2.5);
     function tileOff(pose: ReturnType<typeof hubExpandPoseAt>): number {
@@ -925,9 +934,33 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
       );
     }
 
-    const flipStart =
-      HUB_EXPAND_START + HUB_EXPAND_FIRST_OPEN_END * HUB_EXPAND_SPAN;
     const cycle = (1 - HUB_EXPAND_FIRST_OPEN_END) / 3;
+    const sameSideStart =
+      HUB_EXPAND_START + HUB_EXPAND_FIRST_OPEN_END * HUB_EXPAND_SPAN;
+    const sameSideEnd = sameSideStart + cycle * HUB_EXPAND_SPAN;
+    for (let i = 0; i <= 80; i++) {
+      const p = sameSideStart + (i / 80) * (sameSideEnd - sameSideStart);
+      const pose = hubExpandPoseAt(p);
+      assert(pose.plateExpand === 1, "plate full during same-side cycle");
+      assert(
+        nearly(pose.plateSide, 1, 0.02),
+        "card0→1 keeps plateSide +1 (no flip)"
+      );
+    }
+    let minSameSideContent = 1;
+    for (let i = 0; i <= 80; i++) {
+      const p = sameSideStart + (i / 80) * (sameSideEnd - sameSideStart);
+      const pose = hubExpandPoseAt(p);
+      const sum = pose.cardOpacities.reduce((a, b) => a + b, 0);
+      if (sum < minSameSideContent) minSameSideContent = sum;
+    }
+    assert(
+      minSameSideContent > 0.95,
+      `same-side crossfade never blanks (min sum=${minSameSideContent})`
+    );
+
+    // Only the 1→2 cycle moves the plate (second cycle after first open).
+    const flipStart = sameSideEnd;
     const flipEnd = flipStart + cycle * HUB_EXPAND_SPAN;
     const samples: number[] = [];
     for (let i = 0; i <= 120; i++) {
@@ -968,7 +1001,7 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
       steps.push(samples[i]! - samples[i - 1]!);
     }
     const mean = steps.reduce((a, b) => a + b, 0) / steps.length;
-    assert(mean > 0, "tile moves continuously on first flip");
+    assert(mean > 0, "tile moves continuously on the single side flip");
     for (const s of steps) {
       assert(s > 0, `no mid-dip reverse/zero (step=${s.toFixed(3)})`);
     }
@@ -1006,6 +1039,18 @@ assert(scrollPhaseAt(HUB_EXPAND_END + 0.01) === "done", "after expand done");
       minContent > 0.95,
       `icon/copy crossfade never blanks (min sum=${minContent})`
     );
+
+    // After flip, card 2→3 stays on −1 (no second slide).
+    const afterFlipStart = flipEnd;
+    const afterFlipEnd = afterFlipStart + cycle * HUB_EXPAND_SPAN;
+    for (let i = 0; i <= 80; i++) {
+      const p = afterFlipStart + (i / 80) * (afterFlipEnd - afterFlipStart);
+      const pose = hubExpandPoseAt(p);
+      assert(
+        nearly(pose.plateSide, -1, 0.02),
+        "card2→3 keeps plateSide −1 (no second flip)"
+      );
+    }
 
     let prev = tileOff(hubExpandPoseAt(HUB_EXPAND_START));
     let maxStep = 0;

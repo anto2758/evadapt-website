@@ -24,7 +24,8 @@ type CardIconKind = "shield" | "spark" | "orbit" | "layers";
 
 /**
  * Four theme cards — PNG in the tile, copy on the white plate.
- * Order: TL → TR → BL → BR. Odd indices open text on the left.
+ * Order: TL → TR → BL → BR. Cards 0–1 open text on the right; after the
+ * single side flip (1→2) cards 2–3 open text on the left.
  * Light-tone tiles morph the face #202020 → #ECECEC (never overlay grey on black).
  * Icon paths share lab-icon-* (HTML/CSS chrome + contain-fit); icon worker owns assets.
  */
@@ -234,11 +235,12 @@ function PanelIcon({ kind }: { kind: CardIconKind }) {
 
 /**
  * Scroll-driven hub morph: black disc → square tile; white plate grows WITH
- * the square, then slides L↔R through all four cards with icon/copy crossfade.
+ * the square, then cycles four cards with icon/copy crossfade. The dark
+ * square flips L↔R once (between cards 2 and 3); same-side cycles stay put.
  * After the first open the whole assembly is viewport-centred.
  *
  * Framer soft-smooths morph + face only — plateExpand / plateSide / assembly
- * stay exact so side flips never desync into an edge jump or flicker.
+ * stay exact so the side flip never desyncs into an edge jump or flicker.
  */
 export function HubExpandCard({
   scrollYProgress,

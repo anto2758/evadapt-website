@@ -134,8 +134,8 @@ export const HUB_EXPAND_BUFFER = PRE_EXPAND_SPAN;
 export const HUB_EXPAND_START = PRE_EXPAND_END;
 
 /**
- * Progress span for hub morph + first open + three flip cycles (~520vh).
- * Extra runway so morph / plate / face / flips ease — no wheel-race snaps.
+ * Progress span for hub morph + first open + three card cycles (~520vh).
+ * Extra runway so morph / plate / face / the one side flip ease — no snaps.
  */
 export const HUB_EXPAND_SPAN = 520 / LAB_SCROLL_VH;
 export const HUB_EXPAND_END = HUB_EXPAND_START + HUB_EXPAND_SPAN;
@@ -646,8 +646,10 @@ function seg(e: number, a: number, b: number): number {
  *   0.00–0.22  circle → square morph; white plate width tracks tile+pad
  *   0.12–0.36  text plate opens right (card 0) — SAME window as centering
  *   0.22–0.38  icon + text fade in
- *   then cards 1..3: plate stays full; square slides L↔R in ONE continuous
- *   motion (longer dwell at ±1 seats, edge momentum eases in/out, no mid dip)
+ *   then cards 1..3: plate stays full; icons/copy crossfade each cycle.
+ *   Side flips ONCE only — between cards 1→2 (indices). Cards 0–1 seat at
+ *   +1 (tile left / text right); cards 2–3 seat at −1. Same-side cycles
+ *   keep plateSide latched; the one L↔R slide keeps dwell + edge ease.
  *
  * Grow + center share one interpolation (assemblyCenter latches with expand).
  * Card icons/copy crossfade via cardOpacities (no hard cut / flicker).
@@ -724,15 +726,26 @@ function easeSide(t: number): number {
 }
 
 /**
- * First-card local window ends here; flips for cards 1..3 fill the rest.
+ * First-card local window ends here; cycles for cards 1..3 fill the rest.
  * Keep in sync with hubExpandPoseAt branches + stem-fade window.
  */
 export const HUB_EXPAND_FIRST_OPEN_END = 0.4;
 
 /**
- * Flip-local windows: dwell → eased slide → dwell.
- * 0.22 each end ≈ 44% seat hold / 56% slide — longer readable hold at L/R
- * without freezing the flip (was 0.14).
+ * Only card index ≥ this seats the tile on the opposite side.
+ * Cards 0–1 stay +1; the single L↔R slide runs on the 1→2 cycle.
+ */
+export const HUB_EXPAND_SIDE_FLIP_AT = 2;
+
+/** plateSide for a settled card: +1 before the flip index, −1 from it on. */
+export function hubExpandPlateSideForCard(index: number): number {
+  return index < HUB_EXPAND_SIDE_FLIP_AT ? 1 : -1;
+}
+
+/**
+ * Cycle-local windows: dwell → eased content (and maybe side) slide → dwell.
+ * 0.22 each end ≈ 44% seat hold / 56% slide — longer readable hold at seats
+ * without freezing the motion (was 0.14).
  */
 export const HUB_EXPAND_FLIP_DWELL = 0.22;
 export const HUB_EXPAND_FLIP_SLIDE_END = 1 - HUB_EXPAND_FLIP_DWELL;
@@ -781,7 +794,8 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
     };
   }
 
-  // Cards 1..3: plate stays full; square slides L↔R continuously.
+  // Cards 1..3: plate stays full; content crossfades each cycle.
+  // Side flips once only (card 1→2); same-side cycles latch plateSide.
   const afterFirst = e - HUB_EXPAND_FIRST_OPEN_END;
   const cycle = (1 - HUB_EXPAND_FIRST_OPEN_END) / (HUB_CARD_COUNT - 1);
   const flipIndex = Math.min(
@@ -790,10 +804,9 @@ export function hubExpandPoseAt(p: number): HubExpandPose {
   );
   const nextIndex = flipIndex + 1;
   const local = (afterFirst - flipIndex * cycle) / cycle; // 0→1 inside cycle
-  // Odd cards (1,3) tile on right; even (2) tile on left.
-  const nextSide = nextIndex % 2 === 1 ? -1 : 1;
   const prevIndex = nextIndex - 1;
-  const prevSide = prevIndex % 2 === 1 ? -1 : 1;
+  const prevSide = hubExpandPlateSideForCard(prevIndex);
+  const nextSide = hubExpandPlateSideForCard(nextIndex);
   const prevLight = faceLightForCard(prevIndex);
   const nextLight = faceLightForCard(nextIndex);
 
