@@ -66,17 +66,20 @@ export const Navbar = ({ scrolled }: NavbarProps) => {
               scrolled ? "gap-7 text-sm lg:gap-10" : "gap-8 text-sm lg:gap-11",
             ].join(" ")}
           >
-            <Link href="/tools" className="hover:text-black transition-colors">
+            <Link
+              href="/simulations"
+              className="hover:text-black transition-colors"
+            >
               Simulations
             </Link>
             <Link
-              href="/#resources"
+              href="/world-models"
               className="hover:text-black transition-colors"
             >
               World models
             </Link>
             <Link
-              href="/#use-cases"
+              href="/safety"
               className="hover:text-black transition-colors"
             >
               Safety

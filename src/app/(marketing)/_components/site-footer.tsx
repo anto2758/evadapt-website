@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const PRODUCT = [
-  { href: "/tools", label: "Simulations" },
-  { href: "/#resources", label: "World models" },
-  { href: "/#use-cases", label: "Safety" },
+  { href: "/simulations", label: "Simulations" },
+  { href: "/world-models", label: "World models" },
+  { href: "/safety", label: "Safety" },
 ] as const;
 
 const COMPANY = [
