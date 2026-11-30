@@ -429,8 +429,9 @@ html::-webkit-scrollbar {
 }
 
 /*
- * Pre-expand stem copy (EW-92) — bigger type, inset from stem; left sits
- * higher, right lower. Each side sticky→slow unstick (timing in lab-timing).
+ * Pre-expand stem copy — bigger type, inset from stem. Left hangs above the
+ * hub node; right first line level with the node (EW-97). Sticky→slow unstick
+ * timing lives in lab-timing.
  */
 .pre-expand-stem-copy-inner {
   position: absolute;
@@ -453,15 +454,15 @@ html::-webkit-scrollbar {
 }
 
 .pre-expand-line--left {
-  /* Higher than hub mid; inset farther from the stem. */
+  /* Above hub mid; last line meets the node. */
   top: 28%;
   right: calc(50% + 120px);
   text-align: right;
 }
 
 .pre-expand-line--right {
-  /* Lower than hub mid; matching stem inset. */
-  top: 54%;
+  /* First-line optical center on the hub node (was 54%, too low). */
+  top: 40%;
   left: calc(50% + 120px);
   text-align: left;
 }
