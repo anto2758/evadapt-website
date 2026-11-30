@@ -14,31 +14,40 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <BriefPage eyebrow="Legal" title="Terms" meta="Nov 2026">
-      <p>
-        This site is provided by Evadapt for information about our work on adaptive
-        control for living processes. Content may change as the product develops.
-      </p>
-
-      <h2>Use of the site</h2>
-      <p>
-        You may browse and share public pages. Do not scrape, overload, or attempt
-        to break the site. Product access, if offered later, will have its own
-        agreement.
-      </p>
-
-      <h2>No warranty</h2>
-      <p>
-        Marketing copy and demos are illustrative. They are not a guarantee of
-        performance on any plant, batch, or process. Laboratory and pilot results
-        depend on the specific setup.
-      </p>
-
-      <h2>Contact</h2>
-      <p>
-        <a href="mailto:hello@evadapt.com">hello@evadapt.com</a> · Copenhagen,
-        Denmark.
-      </p>
-    </BriefPage>
+    <BriefPage
+      title="Terms"
+      lead="This site is provided by Evadapt for information about our work on adaptive control for living processes. Content may change as the product develops."
+      sections={[
+        {
+          title: "Use of the site",
+          body: (
+            <p>
+              You may browse and share public pages. Do not scrape, overload, or
+              attempt to break the site. Product access, if offered later, will
+              have its own agreement.
+            </p>
+          ),
+        },
+        {
+          title: "No warranty",
+          body: (
+            <p>
+              Marketing copy and demos are illustrative. They are not a guarantee
+              of performance on any plant, batch, or process. Laboratory and
+              pilot results depend on the specific setup.
+            </p>
+          ),
+        },
+        {
+          title: "Contact",
+          body: (
+            <p>
+              <a href="mailto:hello@evadapt.com">hello@evadapt.com</a> ·
+              Copenhagen, Denmark.
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }

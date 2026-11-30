@@ -15,17 +15,30 @@ export const metadata: Metadata = {
 
 export default function SafetyPage() {
   return (
-    <BriefPage eyebrow="Product" title="Safety" meta="Design principle">
-      <p>
-        Nothing ships without a human gate. The system can propose; the plant
-        decides. Pause, edit, or refuse in one step — supervision stays with the
-        people who know the process.
-      </p>
-      <p>
-        Early warning watches live signals for slow drift while there is still
-        time to act. Alerts carry context, not noise, so operators can intervene
-        before a batch is lost.
-      </p>
-    </BriefPage>
+    <BriefPage
+      title="Safety"
+      lead="Nothing ships without a human gate. The system can propose; the plant decides."
+      sections={[
+        {
+          title: "Human gates",
+          body: (
+            <p>
+              Pause, edit, or refuse in one step — supervision stays with the
+              people who know the process. Automation never skips the operator.
+            </p>
+          ),
+        },
+        {
+          title: "Early warning",
+          body: (
+            <p>
+              Live signals are watched for slow drift while there is still time
+              to act. Alerts carry context, not noise, so operators can intervene
+              before a batch is lost.
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }
