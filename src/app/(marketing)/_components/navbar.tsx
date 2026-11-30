@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import GhostButton from "@/components/ui/ghost-button";
 import Button1 from "./button1";
 
 type NavbarProps = {
@@ -100,10 +99,11 @@ export const Navbar = ({ scrolled }: NavbarProps) => {
               scrolled ? "gap-2" : "gap-3",
             ].join(" ")}
           >
-            <span className="hidden sm:inline-flex">
-              <GhostButton label="Log in" style={{ color: "#000000" }} />
-            </span>
-            <Button1 theme={"light"} buttonText={"Open the lab"} />
+            <Button1
+              theme={"light"}
+              buttonText={"Apply to work with us"}
+              buttonUrl="/#apply"
+            />
           </div>
         </div>
       </div>
