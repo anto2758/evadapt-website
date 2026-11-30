@@ -263,16 +263,18 @@ const CHEVRON_STROKE = "#7A8494";
  */
 const ARM_DRAW_UNTIL = 0.55;
 const FORK_DRAW_UNTIL = 0.82;
+/**
+ * Arm tip lag behind side-tag wipe (line progress). Wipe starts at 0 fully
+ * collapsed (EW-105); stroke waits so its tip never leads the white shell —
+ * including Operators, where the tip begins mid-pill (EW-100).
+ */
+const ARM_TIP_LAG = 0.06;
 
 /**
  * Per-pill wipe windows (line progress), measured against reverse-drawn arm
- * tip vs pill edges. Shared ltr/rtl windows left the tip ~15–40 SVG units
- * ahead of the shell on wider tags (EW-100). Wipe leads the tip by ~8–12
- * units across the horizontal passage so the line never sticks out past
- * the white edge (round-cap ~1px included).
- * Operators tip starts mid-pill (card hub at x=309, pill at 292) — keep
- * start at 0 so the shell is fully collapsed until scroll wipe begins
- * (EW-105); accept a brief tip lead at the very first frames.
+ * tip vs pill edges. Wipe `start` stays ≥ 0 so the shell is fully collapsed
+ * at rest (EW-105). ARM_TIP_LAG + ease-out wipe keep the stroke tucked under
+ * the wipe front (EW-100).
  */
 const PILL_WIPE = {
   operators: { start: 0, end: 0.285, dir: "ltr" as const },
@@ -446,7 +448,9 @@ function PillWipeReveal({
     }
     if (p >= end) return "inset(0 0 0 0)";
     const t = (p - start) / (end - start);
-    const hidden = (1 - t) * 100;
+    // Ease-out: shell races ahead early so the lagged tip stays covered.
+    const eased = 1 - (1 - t) * (1 - t);
+    const hidden = (1 - eased) * 100;
     return dir === "ltr"
       ? `inset(0 ${hidden}% 0 0)`
       : `inset(0 0 0 ${hidden}%)`;
@@ -663,7 +667,10 @@ function useStrokeReveal(
   return { pathLength, pathOffset, opacity };
 }
 
-/** Static arm stroke; draws card → T on the first ARM_DRAW_UNTIL of progress. */
+/**
+ * Static arm stroke; draws card → T on [ARM_TIP_LAG, ARM_DRAW_UNTIL] so the
+ * tip trails the side-tag wipe (never sticks out past the white edge).
+ */
 function ArmStroke({
   d,
   progress,
@@ -675,19 +682,19 @@ function ArmStroke({
 }) {
   const pathLength = useTransform(
     progress,
-    [0, ARM_DRAW_UNTIL],
+    [ARM_TIP_LAG, ARM_DRAW_UNTIL],
     [0, 1],
     { clamp: true }
   );
   const pathOffset = useTransform(
     progress,
-    [0, ARM_DRAW_UNTIL],
+    [ARM_TIP_LAG, ARM_DRAW_UNTIL],
     [1, 0],
     { clamp: true }
   );
   const opacity = useTransform(
     progress,
-    [0, 0.012],
+    [ARM_TIP_LAG, ARM_TIP_LAG + 0.012],
     [0, 1],
     { clamp: true }
   );
@@ -1106,7 +1113,7 @@ function DesktopMap({
                     className="absolute inset-0 lab-gpu-layer"
                   >
                     <svg
-                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
                       viewBox={`0 0 ${VB.w} ${VB.h}`}
                       fill="none"
                       aria-hidden="true"
@@ -1119,13 +1126,12 @@ function DesktopMap({
                     </svg>
 
                     <div
-                      className="absolute"
+                      className="absolute z-[2]"
                       style={{
                         left: `${(pill.x / VB.w) * 100}%`,
                         top: `${(pill.y / VB.h) * 100}%`,
                         width: `${(pill.w / VB.w) * 100}%`,
                         height: `${(pill.h / VB.h) * 100}%`,
-                        zIndex: 1,
                       }}
                     >
                       <PillWipeReveal
