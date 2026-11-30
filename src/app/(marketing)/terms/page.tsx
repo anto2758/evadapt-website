@@ -42,7 +42,7 @@ export default function TermsPage() {
           title: "Contact",
           body: (
             <p>
-              <a href="mailto:hello@evadapt.com">hello@evadapt.com</a> ·
+              <a href="mailto:joao@evadapt.eu">joao@evadapt.eu</a> ·
               Copenhagen, Denmark.
             </p>
           ),

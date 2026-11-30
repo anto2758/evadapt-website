@@ -62,7 +62,7 @@ export function LabApplyCta() {
           <Button1
             theme="light"
             buttonText="Apply to work with us"
-            buttonUrl="mailto:hello@evadapt.com?subject=Apply%20to%20work%20with%20us"
+            buttonUrl="mailto:joao@evadapt.eu?subject=Apply%20to%20work%20with%20us"
           />
         </div>
       </motion.div>

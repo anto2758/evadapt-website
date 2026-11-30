@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           body: (
             <p>
               Questions about privacy:{" "}
-              <a href="mailto:hello@evadapt.com">hello@evadapt.com</a>. We are
+              <a href="mailto:joao@evadapt.eu">joao@evadapt.eu</a>. We are
               based in Copenhagen, Denmark.
             </p>
           ),

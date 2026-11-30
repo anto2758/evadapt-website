@@ -8,7 +8,7 @@ const PRODUCT = [
 
 const COMPANY = [
   { href: "/#apply", label: "Careers" },
-  { href: "mailto:hello@evadapt.com", label: "Contact" },
+  { href: "mailto:joao@evadapt.eu", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
 ] as const;
@@ -44,7 +44,7 @@ export function SiteFooter() {
             and safer runs.
           </p>
           <p className="m-0 text-[12px] text-[#7a8a9c]">
-            Copenhagen · hello@evadapt.com
+            Copenhagen · joao@evadapt.eu
           </p>
         </div>
 
