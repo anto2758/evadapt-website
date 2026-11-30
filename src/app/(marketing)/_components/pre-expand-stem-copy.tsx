@@ -2,9 +2,11 @@
 
 import {
   motion,
+  useMotionValueEvent,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { useRef } from "react";
 
 import {
   PRE_EXPAND_LEFT_COPY,
@@ -107,40 +109,54 @@ export function PreExpandStemCopy({
   const rootOpacity = useTransform(scrollYProgress, (p) =>
     reduced ? (preExpandCopyOpacityAt(p) > 0 ? 1 : 0) : preExpandCopyOpacityAt(p)
   );
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useMotionValueEvent(rootOpacity, "change", (o) => {
+    const el = rootRef.current;
+    if (!el) return;
+    const next = o < 0.01 ? "true" : "false";
+    if (el.dataset.labPaintSkip === next) return;
+    el.dataset.labPaintSkip = next;
+  });
 
-  const leftWord = useTransform(scrollYProgress, (p) => {
-    const pose = preExpandLeftPoseAt(p);
+  // One pose sample per side — avoid re-running poseAt 3× per scroll tick.
+  const leftPose = useTransform(scrollYProgress, (p) =>
+    preExpandLeftPoseAt(p)
+  );
+  const rightPose = useTransform(scrollYProgress, (p) =>
+    preExpandRightPoseAt(p)
+  );
+
+  const leftWord = useTransform(leftPose, (pose) => {
     if (reduced) return pose.wordProgress > 0 ? 1 : 0;
     return pose.wordProgress;
   });
-  const leftOpacity = useTransform(scrollYProgress, (p) => {
-    const pose = preExpandLeftPoseAt(p);
+  const leftOpacity = useTransform(leftPose, (pose) => {
     if (reduced) return pose.opacity > 0.5 ? 1 : 0;
     return pose.opacity;
   });
-  const leftY = useTransform(scrollYProgress, (p) => {
+  const leftY = useTransform(leftPose, (pose) => {
     if (reduced) return "0vh";
-    return `${preExpandLeftPoseAt(p).yVh}vh`;
+    return `${pose.yVh}vh`;
   });
 
-  const rightWord = useTransform(scrollYProgress, (p) => {
-    const pose = preExpandRightPoseAt(p);
+  const rightWord = useTransform(rightPose, (pose) => {
     if (reduced) return pose.wordProgress > 0 ? 1 : 0;
     return pose.wordProgress;
   });
-  const rightOpacity = useTransform(scrollYProgress, (p) => {
-    const pose = preExpandRightPoseAt(p);
+  const rightOpacity = useTransform(rightPose, (pose) => {
     if (reduced) return pose.opacity > 0.5 ? 1 : 0;
     return pose.opacity;
   });
-  const rightY = useTransform(scrollYProgress, (p) => {
+  const rightY = useTransform(rightPose, (pose) => {
     if (reduced) return "0vh";
-    return `${preExpandRightPoseAt(p).yVh}vh`;
+    return `${pose.yVh}vh`;
   });
 
   return (
     <motion.div
-      className="pre-expand-stem-copy pointer-events-none absolute inset-0 z-[4] lab-gpu-layer"
+      ref={rootRef}
+      className="pre-expand-stem-copy pointer-events-none absolute inset-0 z-[4] lab-gpu-root lab-gpu-layer"
+      data-lab-paint-skip="true"
       style={{ opacity: rootOpacity, translateZ: 0 }}
       aria-hidden="true"
     >

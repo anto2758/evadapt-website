@@ -450,7 +450,9 @@ function PillWipeReveal({
     const t = (p - start) / (end - start);
     // Ease-out: shell races ahead early so the lagged tip stays covered.
     const eased = 1 - (1 - t) * (1 - t);
-    const hidden = (1 - eased) * 100;
+    // Quantize to 0.5% so mid-wipe scroll doesn't rewrite clip-path every
+    // sub-pixel tick (same visual envelope, fewer style invalidations).
+    const hidden = Math.round((1 - eased) * 200) / 2;
     return dir === "ltr"
       ? `inset(0 ${hidden}% 0 0)`
       : `inset(0 0 0 ${hidden}%)`;
@@ -782,6 +784,12 @@ function StemStroke({
   progress: MotionValue<number>;
 }) {
   const ref = useRef<SVGPathElement | null>(null);
+  const cacheRef = useRef({
+    len: 0,
+    d: "",
+    full: false,
+    dash: "",
+  });
   const opacity = useTransform(
     progress,
     [FORK_DRAW_UNTIL, FORK_DRAW_UNTIL + 0.012],
@@ -794,33 +802,61 @@ function StemStroke({
   const applyDash = (p: number) => {
     const el = ref.current;
     if (!el) return;
-    const len = el.getTotalLength();
+    // Opacity hides the stem until the fork window — skip getTotalLength
+    // and attribute writes for the long arm-draw stretch of the runway.
+    if (p < FORK_DRAW_UNTIL) {
+      if (!cacheRef.current.full && cacheRef.current.dash === "") return;
+      cacheRef.current.full = false;
+      cacheRef.current.dash = "";
+      el.style.strokeDasharray = "";
+      el.style.strokeDashoffset = "";
+      return;
+    }
+    const dAttr = el.getAttribute("d") ?? "";
+    const cache = cacheRef.current;
+    if (dAttr !== cache.d) {
+      cache.d = dAttr;
+      cache.len = el.getTotalLength();
+      cache.full = false;
+      cache.dash = "";
+    }
+    const len = cache.len;
     if (!(len > 0)) return;
     const t = Math.min(
       1,
       Math.max(0, (p - FORK_DRAW_UNTIL) / (1 - FORK_DRAW_UNTIL))
     );
     if (t >= 1) {
-      el.removeAttribute("stroke-dasharray");
-      el.removeAttribute("stroke-dashoffset");
-      el.style.strokeDasharray = "";
-      el.style.strokeDashoffset = "";
+      if (cache.full) return;
+      cache.full = true;
+      cache.dash = "";
+      // Prefer style clears over removeAttribute — one write path, no
+      // double attribute+style thrash on every fully-drawn frame.
+      el.style.strokeDasharray = "none";
+      el.style.strokeDashoffset = "0";
       return;
     }
+    cache.full = false;
+    // Quantize dash to ~0.25px so tiny progress deltas don't rewrite style.
+    const drawn = Math.round(len * t * 4) / 4;
+    const dash = `${drawn} ${len}`;
+    if (dash === cache.dash) return;
+    cache.dash = dash;
     // Grow from path start (crotch) toward end (hub).
-    el.setAttribute("stroke-dasharray", `${len * t} ${len}`);
-    el.setAttribute("stroke-dashoffset", "0");
-    el.style.strokeDasharray = "";
-    el.style.strokeDashoffset = "";
+    el.style.strokeDasharray = dash;
+    el.style.strokeDashoffset = "0";
   };
 
   useLayoutEffect(() => {
     applyDash(progress.get());
-  });
+  }, [progress]);
 
   useMotionValueEvent(progress, "change", applyDash);
   useMotionValueEvent(dMotion, "change", () => {
-    if (dIsMotion) applyDash(progress.get());
+    if (dIsMotion) {
+      cacheRef.current.d = "";
+      applyDash(progress.get());
+    }
   });
 
   return (
@@ -900,27 +936,48 @@ function DesktopMap({
   // Tip at hub rim after chromeLift (STEM_LIFT_SVG ≈ 58, not the old 105).
   const stemHubY = STEM_HUB_Y + STEM_LIFT_SVG;
   const mapFrameRef = useRef<HTMLDivElement | null>(null);
+  const chromeLayerRef = useRef<HTMLDivElement | null>(null);
   /** Live SVG stretch from measured map px — keeps tip on hub when px-cap binds. */
   const stemStretchSvg = useMotionValue(STEM_UNSTICK_SVG_FALLBACK);
 
   useLayoutEffect(() => {
     const el = mapFrameRef.current;
     if (!el) return;
+    let raf = 0;
     const measure = () => {
-      const mapHPx = el.getBoundingClientRect().height;
+      // offsetHeight avoids getBoundingClientRect layout thrash on resize.
+      const mapHPx = el.offsetHeight;
       const viewportHPx = window.innerHeight;
       const next = stemUnstickSvgFromMapPx(mapHPx, viewportHPx, VB.h);
-      if (next > 0) stemStretchSvg.set(next);
+      if (next > 0 && next !== stemStretchSvg.get()) stemStretchSvg.set(next);
+    };
+    const schedule = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
     };
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(schedule);
     ro.observe(el);
-    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", schedule);
     };
   }, [stemStretchSvg]);
+
+  // Once chrome has fully exited, skip painting card shadows / masks / SVG.
+  useMotionValueEvent(chromeExitOpacity, "change", (o) => {
+    const el = chromeLayerRef.current;
+    if (!el) return;
+    const skip = o < 0.02;
+    const next = skip ? "true" : "false";
+    if (el.dataset.labPaintSkip === next) return;
+    el.dataset.labPaintSkip = next;
+  });
 
   /**
    * One continuous stem on the forks' layer: V merge → hub rim.
@@ -963,7 +1020,9 @@ function DesktopMap({
         chevrons, Lab core, arms, cards. Stem never on a second GPU layer.
       */}
       <motion.div
-        className="absolute inset-0 z-[1] lab-gpu-layer"
+        ref={chromeLayerRef}
+        className="absolute inset-0 z-[1] lab-gpu-root lab-gpu-layer"
+        data-lab-paint-skip="false"
         style={
           reduceMotion
             ? undefined
@@ -971,17 +1030,17 @@ function DesktopMap({
         }
       >
         <motion.div
-          className="absolute inset-0 lab-gpu-layer"
+          className="absolute inset-0"
           style={reduceMotion ? undefined : { y: hubLockY }}
         >
           <div
             ref={mapFrameRef}
-            className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
+            className="absolute left-1/2 -translate-x-1/2"
             style={mapFrameStyle}
             data-lab-map-frame
           >
             <div
-              className="absolute inset-0 overflow-visible lab-gpu-layer"
+              className="absolute inset-0 overflow-visible"
               style={chromeLiftStyle}
             >
               {/*
@@ -1023,14 +1082,22 @@ function DesktopMap({
                 );
               })}
 
-              {/* Forks + continuous stem. Never stretch forks. */}
+              {/* Forks + continuous stem + all arms in ONE SVG (fewer layers). */}
               <svg
-                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible lab-gpu-layer"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
                 viewBox={`0 0 ${VB.w} ${VB.h}`}
                 fill="none"
                 aria-hidden="true"
                 style={{ overflow: "visible" }}
               >
+                {BRANCHES.map((branch) => (
+                  <ArmStroke
+                    key={`arm-${branch.pill}`}
+                    d={ARM[branch.arm]}
+                    progress={lineProgress[branch.arm]!}
+                    reduced={!!reduceMotion}
+                  />
+                ))}
                 <ConnectorStroke
                   d={FORK.left}
                   progress={stemProgress}
@@ -1108,23 +1175,7 @@ function DesktopMap({
                 const pill = PILL[branch.pill];
                 const meta = SIDE_PILL_META[branch.pill];
                 return (
-                  <div
-                    key={branch.pill}
-                    className="absolute inset-0 lab-gpu-layer"
-                  >
-                    <svg
-                      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-                      viewBox={`0 0 ${VB.w} ${VB.h}`}
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <ArmStroke
-                        d={ARM[branch.arm]}
-                        progress={lineProgress[branch.arm]!}
-                        reduced={!!reduceMotion}
-                      />
-                    </svg>
-
+                  <div key={branch.pill} className="absolute inset-0">
                     <div
                       className="absolute z-[2]"
                       style={{
@@ -1183,15 +1234,15 @@ function DesktopMap({
       {/* Black hub disc — centre-slow with stem; above chrome so it stays on DISC_CY.
           After deep scroll the disc fades as HubExpandCard morphs into the square. */}
       <motion.div
-        className="pointer-events-none absolute inset-0 z-[2] lab-gpu-layer"
-        style={reduceMotion ? undefined : { y: centerSlowY }}
+        className="pointer-events-none absolute inset-0 z-[2] lab-gpu-root lab-gpu-layer"
+        style={reduceMotion ? undefined : { y: centerSlowY, translateZ: 0 }}
       >
         <motion.div
-          className="absolute inset-0 lab-gpu-layer"
+          className="absolute inset-0"
           style={reduceMotion ? undefined : { y: hubLockY }}
         >
           <div
-            className="absolute left-1/2 -translate-x-1/2 lab-gpu-layer"
+            className="absolute left-1/2 -translate-x-1/2"
             style={mapFrameStyle}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

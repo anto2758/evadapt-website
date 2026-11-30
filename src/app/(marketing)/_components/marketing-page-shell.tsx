@@ -63,6 +63,7 @@ export function MarketingPageShell({ children }: { children: ReactNode }) {
     if (!surface) return;
     // Prefer the marketing scroll surface; also watch window in case the
     // height chain breaks and the document becomes the real scroller.
+    let raf = 0;
     const syncScrolled = () => {
       const next =
         Math.max(
@@ -73,12 +74,20 @@ export function MarketingPageShell({ children }: { children: ReactNode }) {
         ) > 12;
       setScrolled((current) => (current === next ? current : next));
     };
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        syncScrolled();
+      });
+    };
     syncScrolled();
-    surface.addEventListener("scroll", syncScrolled, { passive: true });
-    window.addEventListener("scroll", syncScrolled, { passive: true });
+    surface.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      surface.removeEventListener("scroll", syncScrolled);
-      window.removeEventListener("scroll", syncScrolled);
+      if (raf) cancelAnimationFrame(raf);
+      surface.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 

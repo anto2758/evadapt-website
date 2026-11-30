@@ -2,10 +2,12 @@
 
 import {
   motion,
+  useMotionValueEvent,
   useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { useRef } from "react";
 
 import {
   HUB_EXPAND_DARK,
@@ -115,12 +117,22 @@ function cardOpacityAt(s: HubExpandPose, i: number, reduced: boolean): number {
  * Face shadow string for a continuous light amount.
  * light=0 → full dark-face shadow; light=1 → literally none (no residual grey shadow).
  */
+/** Quantized shadow strings — identical envelope, far fewer style rewrites. */
+const FACE_SHADOW_STEPS = 32;
+const FACE_SHADOW_CACHE: string[] = Array.from(
+  { length: FACE_SHADOW_STEPS + 1 },
+  (_, i) => {
+    const strength = 1 - i / FACE_SHADOW_STEPS;
+    if (strength < 0.01) return "none";
+    return FACE_SHADOW_LAYERS.map(
+      (l) => `0 ${l.y}px ${l.blur}px rgba(0, 0, 0, ${l.alpha * strength})`
+    ).join(", ");
+  }
+);
+
 function faceShadowAt(light: number): string {
-  const strength = Math.max(0, 1 - light);
-  if (strength < 0.01) return "none";
-  return FACE_SHADOW_LAYERS.map(
-    (l) => `0 ${l.y}px ${l.blur}px rgba(0, 0, 0, ${l.alpha * strength})`
-  ).join(", ");
+  const q = Math.round(Math.max(0, Math.min(1, light)) * FACE_SHADOW_STEPS);
+  return FACE_SHADOW_CACHE[q] ?? "none";
 }
 
 /**
@@ -277,6 +289,14 @@ export function HubExpandCard({
   const rootScale = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 1 : s.scale
   );
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useMotionValueEvent(rootOpacity, "change", (o) => {
+    const el = rootRef.current;
+    if (!el) return;
+    const next = o < 0.01 ? "true" : "false";
+    if (el.dataset.labPaintSkip === next) return;
+    el.dataset.labPaintSkip = next;
+  });
 
   const plateSideMV = useTransform(pose, (s: HubExpandPose) =>
     reduced ? 1 : s.plateSide
@@ -408,7 +428,9 @@ export function HubExpandCard({
 
   return (
     <motion.div
-      className="hub-expand pointer-events-none absolute left-1/2 top-[84.9%] z-[6] lab-gpu-layer"
+      ref={rootRef}
+      className="hub-expand pointer-events-none absolute left-1/2 top-[84.9%] z-[6] lab-gpu-root lab-gpu-layer"
+      data-lab-paint-skip="true"
       style={{
         opacity: rootOpacity,
         scale: rootScale,

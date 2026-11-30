@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -97,12 +97,23 @@ function StickyLabStage() {
   const midRingOpacity = useMidRingFadeOpacity(unstickProgress, reduceMotion);
 
   const [raysOn, setRaysOn] = useState(true);
+  const exitingRingsRef = useRef<HTMLDivElement | null>(null);
   useMotionValueEvent(unstickProgress, "change", (u) => {
-    setRaysOn(u < RAYS_OFF_AT);
+    const next = u < RAYS_OFF_AT;
+    setRaysOn((on) => (on === next ? on : next));
   });
   useEffect(() => {
     setRaysOn(unstickProgress.get() < RAYS_OFF_AT);
   }, [unstickProgress]);
+
+  // When exit-fade hits ~0, skip painting SVG ring filters (invisible cost).
+  useMotionValueEvent(midRingOpacity, "change", (o) => {
+    const el = exitingRingsRef.current;
+    if (!el) return;
+    const next = o < 0.02 ? "true" : "false";
+    if (el.dataset.labPaintSkip === next) return;
+    el.dataset.labPaintSkip = next;
+  });
 
   const circlesStyle = {
     top: CIRCLES_LAYER_TOP,
@@ -123,7 +134,7 @@ function StickyLabStage() {
         Scale stays 1 — no elastic zoom after the gate.
       */}
       <motion.div
-        className="absolute inset-0 lab-gpu-layer"
+        className="absolute inset-0 lab-gpu-root lab-gpu-layer"
         data-lab-composition
         style={
           reduceMotion
@@ -147,6 +158,15 @@ function StickyLabStage() {
           </div>
         </div>
 
+        {/*
+          Exit-fading rings share one paint-skip host so SVG feGaussianBlur
+          filters stop once opacity hits ~0 (same fade curve, no retune).
+        */}
+        <div
+          ref={exitingRingsRef}
+          className="pointer-events-none absolute inset-0"
+          data-lab-paint-skip="false"
+        >
         {/*
           Outermost ring leaves with chrome (unstick) and fades on the same
           opacity curve as mid rings — sharp at rest, soft only while exiting.
@@ -275,7 +295,9 @@ function StickyLabStage() {
           </div>
         </motion.div>
 
-        {/*
+                </div>
+
+{/*
           Hero rides settleY with the low composition: resting sits in the
           calm lower hero band (air under nav, hub/cards lower). Tiny rise
           then sticky hold; leaves only with unstickY after lines + buffer.

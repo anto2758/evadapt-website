@@ -194,14 +194,19 @@ html::-webkit-scrollbar {
 }
 
 /*
- * Stable compositor layer for scroll-driven map chrome.
+ * Stable compositor hint for scroll-driven map chrome.
  * Do not set `transform` here — Framer Motion owns translateY; a CSS
  * transform would clobber it and reintroduce detach/flicker.
+ * Avoid nesting `isolation: isolate` on every chrome node (stacking-context
+ * tax on mid Macs) — only roots use `.lab-gpu-root`.
  */
 .lab-gpu-layer {
   backface-visibility: hidden;
-  isolation: isolate;
   -webkit-font-smoothing: antialiased;
+}
+
+.lab-gpu-root {
+  isolation: isolate;
 }
 
 /*
@@ -213,6 +218,29 @@ html::-webkit-scrollbar {
   content-visibility: hidden;
   contain-intrinsic-size: auto 100dvh;
   pointer-events: none;
+}
+
+/*
+ * Chrome fully faded (post hub-expand) or ring wrappers at opacity ~0:
+ * skip paint + drop invisible multi-layer shadows / SVG filters.
+ */
+[data-lab-paint-skip="true"] {
+  content-visibility: hidden;
+  contain-intrinsic-size: auto 100dvh;
+  pointer-events: none;
+}
+
+[data-lab-paint-skip="true"] .lab-map-card-shell,
+[data-lab-paint-skip="true"] .lab-map-card-face,
+[data-lab-paint-skip="true"] .lab-pill,
+[data-lab-paint-skip="true"] .hub-expand-plate,
+[data-lab-paint-skip="true"] .hub-expand-dark-face {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+[data-lab-map-frame] {
+  contain: layout;
 }
 
 /* Lab mind-map — soft white glass cards + connector chrome. */

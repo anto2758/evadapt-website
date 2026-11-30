@@ -334,8 +334,15 @@ function useSurfaceStageProgress(
     if (!container || !stage) return;
 
     let raf = 0;
+    let resizeRaf = 0;
     let lastWritten = -1;
     let lastPhase = "";
+    let lastOffscreen = "";
+    // Cache layout boxes — reading offsetHeight/clientHeight every wheel
+    // tick forces style recalc on mid Macs during the sticky runway.
+    let stageH = stage.offsetHeight;
+    let clientH = container.clientHeight;
+    let scrollH = container.scrollHeight;
 
     const phaseFor = (next: number) =>
       next < SETTLE_AT
@@ -354,10 +361,14 @@ function useSurfaceStageProgress(
                     ? "hub-exit"
                     : "done";
 
+    const setOffscreen = (value: "true" | "false") => {
+      if (value === lastOffscreen) return;
+      lastOffscreen = value;
+      stage.dataset.labOffscreen = value;
+    };
+
     const measure = () => {
-      const max =
-        stage.offsetHeight - container.clientHeight ||
-        container.scrollHeight - container.clientHeight;
+      const max = stageH - clientH || scrollH - clientH;
       // Past the runway: progress is frozen at 1. Skip DOM writes + motion
       // updates so impact/roadmap scroll is not paying for the lab stage.
       if (max > 0 && container.scrollTop >= max - 0.5) {
@@ -370,10 +381,9 @@ function useSurfaceStageProgress(
           lastPhase = "done";
           stage.dataset.labScrollPhase = "done";
         }
-        stage.dataset.labOffscreen =
-          container.scrollTop > max + container.clientHeight * 0.25
-            ? "true"
-            : "false";
+        setOffscreen(
+          container.scrollTop > max + clientH * 0.25 ? "true" : "false"
+        );
         return;
       }
 
@@ -395,7 +405,7 @@ function useSurfaceStageProgress(
         lastPhase = phase;
         stage.dataset.labScrollPhase = phase;
       }
-      stage.dataset.labOffscreen = "false";
+      setOffscreen("false");
     };
 
     const onScroll = () => {
@@ -406,13 +416,29 @@ function useSurfaceStageProgress(
       });
     };
 
-    measure();
+    const refreshBoxes = () => {
+      stageH = stage.offsetHeight;
+      clientH = container.clientHeight;
+      scrollH = container.scrollHeight;
+      measure();
+    };
+
+    const onResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        refreshBoxes();
+      });
+    };
+
+    refreshBoxes();
     container.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       container.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", onResize);
     };
   }, [containerRef, stageRef, progress, ready]);
 
